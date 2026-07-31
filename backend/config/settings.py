@@ -8,7 +8,10 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BASE_DIR.parent
 
-load_dotenv(REPO_ROOT / ".env")
+# override=True so editing .env actually takes effect locally. Without it a
+# stale exported variable silently wins and you debug the wrong database.
+# On Railway there is no .env file, so the platform's environment still rules.
+load_dotenv(REPO_ROOT / ".env", override=True)
 
 
 def env(key: str, default: str = "") -> str:
@@ -144,6 +147,15 @@ CELERY_TASK_TIME_LIMIT = 600  # 10 minutes max per task
 
 # Fail fast when the broker is down. The API falls back to running analysis
 # inline, so a request must not block on twenty reconnect attempts first.
+# A rediss:// URL alone leaves kombu with "no ssl options, defaulting to
+# insecure SSL behaviour" — encrypted but unverified, so a MITM still works.
+# Managed Redis (Upstash) uses public CAs, so require verification.
+if REDIS_URL.startswith("rediss://"):
+    import ssl as _ssl
+
+    CELERY_BROKER_USE_SSL = {"ssl_cert_reqs": _ssl.CERT_REQUIRED}
+    CELERY_REDIS_BACKEND_USE_SSL = {"ssl_cert_reqs": _ssl.CERT_REQUIRED}
+
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = False
 CELERY_BROKER_CONNECTION_MAX_RETRIES = 0
 CELERY_BROKER_TRANSPORT_OPTIONS = {
