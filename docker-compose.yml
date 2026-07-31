@@ -59,6 +59,12 @@ services:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
       OLLAMA_URL: http://ollama:11434
+      # Read from the repo .env. The container has no .env of its own, so
+      # without this the fallback silently has no key and Ollama stalls win.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      USE_REAL_ANALYSIS: ${USE_REAL_ANALYSIS:-true}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
@@ -78,6 +84,12 @@ services:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
       OLLAMA_URL: http://ollama:11434
+      # Read from the repo .env. The container has no .env of its own, so
+      # without this the fallback silently has no key and Ollama stalls win.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      USE_REAL_ANALYSIS: ${USE_REAL_ANALYSIS:-true}
     volumes:
       - ./backend:/app
     depends_on:
