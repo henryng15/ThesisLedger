@@ -124,6 +124,18 @@ def get_llm(model: Optional[str] = None) -> ChatOllama:
 
 VALID_STATUSES = {"supported", "contradicted", "insufficient_evidence"}
 
+
+def _normalize(text: str) -> str:
+    """Collapse whitespace so a quote still matches its source.
+
+    Filing tables come out of the HTML with newlines between every cell, so a
+    model that quotes "Services 75.4% 73.9%" is quoting real text that exact
+    substring matching would reject. Collapsing runs of whitespace on both
+    sides keeps the guarantee — the words must still appear, in order, in a
+    retrieved chunk — while dropping a difference that carries no meaning.
+    """
+    return " ".join(text.split())
+
 # Shape requested from the fallback provider, which enforces it natively.
 CLASSIFICATION_SCHEMA = {
     "type": "object",
@@ -235,8 +247,9 @@ def classify_claim(
         if result.status != "insufficient_evidence":
             matched_chunk = None
             if result.quote:
+                needle = _normalize(result.quote)
                 matched_chunk = next(
-                    (c for c in chunks if result.quote in c.text), None
+                    (c for c in chunks if needle in _normalize(c.text)), None
                 )
 
             if matched_chunk is None:

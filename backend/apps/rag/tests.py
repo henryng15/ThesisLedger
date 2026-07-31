@@ -93,3 +93,33 @@ def test_parse_claims_returns_empty_on_junk(payload):
 def test_parse_claims_caps_at_five():
     payload = '{"claims":[' + ",".join(f'{{"text":"c{i}"}}' for i in range(9)) + "]}"
     assert len(_parse_claims(payload)) == 5
+
+
+def test_quote_matches_across_table_newlines(monkeypatch):
+    """Filing tables carry newlines between cells; a real quote must still match."""
+    table_chunk = FakeChunk(
+        id="22222222-2222-4222-8222-222222222222",
+        text="Gross margin percentage:\nProducts\n36.8\n%\nServices\n75.4\n%",
+        section="Item 7",
+    )
+    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [table_chunk])
+    monkeypatch.setattr(
+        classification,
+        "complete_json",
+        lambda *a, **kw: ('{"status":"supported","explanation":"ok","quote":"Products 36.8 % Services 75.4 %"}', "anthropic"),
+    )
+
+    result = classification.classify_claim("Services margin is higher.", "cid", "AAPL")
+
+    assert result.status == "supported"
+    assert result.chunk_id == table_chunk.id
+
+
+def test_normalizing_does_not_admit_a_fabricated_quote(monkeypatch):
+    """Collapsing whitespace must not weaken the guarantee itself."""
+    _patch(monkeypatch, '{"status":"supported","explanation":"x","quote":"Services revenue fell 40%"}')
+
+    result = classification.classify_claim("Services fell.", "cid", "AAPL")
+
+    assert result.status == "insufficient_evidence"
+    assert "quote not found" in result.explanation
