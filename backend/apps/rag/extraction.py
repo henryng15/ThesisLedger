@@ -15,6 +15,7 @@ from typing import Optional
 
 from django.conf import settings
 
+from apps.core.llm import complete_json
 from apps.core.ollama import ollama_headers
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableSequence
@@ -74,6 +75,24 @@ def get_llm(model: Optional[str] = None) -> ChatOllama:
     )
 
 
+CLAIMS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"text": {"type": "string"}},
+                "required": ["text"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["claims"],
+    "additionalProperties": False,
+}
+
+
 def _parse_claims(content: str) -> list[str]:
     """Pull claim strings out of the model's JSON reply.
 
@@ -125,13 +144,15 @@ def generate_claims_llm(thesis_text: str, company_ticker: str) -> list[str]:
         # Same reason as classification: .with_structured_output() puts Ollama
         # into schema-constrained decoding, which measured ~7x slower and blew
         # past the Celery time limit. Ask for the shape and parse it ourselves.
-        llm = get_llm()
-        raw = (EXTRACTION_PROMPT | llm).invoke({
+        rendered = EXTRACTION_PROMPT.invoke({
             "thesis_text": thesis_text,
             "company": company_ticker,
         })
+        raw, backend = complete_json(rendered, schema=CLAIMS_SCHEMA)
+        if backend != "ollama":
+            logger.info("Extracted claims via %s fallback", backend)
 
-        claims = _parse_claims(raw.content)
+        claims = _parse_claims(raw)
         if not claims:
             logger.warning("Claim extraction returned nothing usable; using fallback")
             return generate_claims_fallback(thesis_text)

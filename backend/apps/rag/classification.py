@@ -23,6 +23,7 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel, Field
 
+from apps.core.llm import complete_json
 from apps.ingestion.search import search_chunks_real
 
 logger = logging.getLogger(__name__)
@@ -123,6 +124,18 @@ def get_llm(model: Optional[str] = None) -> ChatOllama:
 
 VALID_STATUSES = {"supported", "contradicted", "insufficient_evidence"}
 
+# Shape requested from the fallback provider, which enforces it natively.
+CLASSIFICATION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": sorted(VALID_STATUSES)},
+        "explanation": {"type": "string"},
+        "quote": {"type": "string"},
+    },
+    "required": ["status", "explanation", "quote"],
+    "additionalProperties": False,
+}
+
 
 def _parse_classification(content: str) -> ClassificationResult:
     """Turn the model's JSON reply into a ClassificationResult.
@@ -204,13 +217,15 @@ def classify_claim(
         # Deliberately not .with_structured_output(): on Ollama, schema-constrained
         # decoding measured 522s vs 78s for the same 5-passage prompt, and gave a
         # worse verdict. The prompt asks for the shape; we validate it ourselves.
-        llm = get_llm()
-        raw = (CLASSIFICATION_PROMPT | llm).invoke({
+        rendered = CLASSIFICATION_PROMPT.invoke({
             "claim": claim_text,
             "company": company_ticker,
             "evidence": evidence_text,
         })
-        result = _parse_classification(raw.content)
+        raw, backend = complete_json(rendered, schema=CLASSIFICATION_SCHEMA)
+        if backend != "ollama":
+            logger.info("Classified via %s fallback", backend)
+        result = _parse_classification(raw)
 
         # A verdict that is not insufficient_evidence must carry a quote found
         # verbatim in a retrieved chunk. Two ways that fails — the model
@@ -262,13 +277,15 @@ def classify_claim_simple(
         # Deliberately not .with_structured_output(): on Ollama, schema-constrained
         # decoding measured 522s vs 78s for the same 5-passage prompt, and gave a
         # worse verdict. The prompt asks for the shape; we validate it ourselves.
-        llm = get_llm()
-        raw = (CLASSIFICATION_PROMPT | llm).invoke({
+        rendered = CLASSIFICATION_PROMPT.invoke({
             "claim": claim_text,
             "company": company_ticker,
             "evidence": evidence_text,
         })
-        result = _parse_classification(raw.content)
+        raw, backend = complete_json(rendered, schema=CLASSIFICATION_SCHEMA)
+        if backend != "ollama":
+            logger.info("Classified via %s fallback", backend)
+        result = _parse_classification(raw)
         return result
 
     except Exception as e:
