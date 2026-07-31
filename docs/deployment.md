@@ -1,272 +1,162 @@
-# Deployment
+# Running ThesisLedger
 
-Five pieces, four providers. Deploy in this order — each step needs values
-produced by the one before it.
+Everything runs on one machine except the model. Ollama lives on a small cloud
+VM because it wants a few GB of RAM to itself; the API, worker, Postgres, Redis
+and frontend all come up with a single `docker compose up`.
 
 ```
-Vercel (Next.js)  ──▶  Railway (Django API + Celery worker)
-                             │
-                  ┌──────────┼──────────┐
-                  ▼          ▼          ▼
-             Supabase     Upstash    Oracle VM
-             (pgvector)   (Redis)    (Ollama)
+        your machine                          Oracle VM
+┌────────────────────────────────┐         ┌──────────────┐
+│ frontend :3000                 │         │              │
+│ api :8000 ── redis ── worker ──┼── SSH ──┤ ollama :11434│
+│              postgres+pgvector │  tunnel │  (loopback)  │
+└────────────────────────────────┘         └──────────────┘
 ```
 
-| Piece | Provider | Why |
-|---|---|---|
-| Frontend | Vercel | Native Next.js target |
-| API + worker | Railway | Runs `backend/Dockerfile` twice with different commands |
-| Postgres + pgvector | Supabase | pgvector available on the free tier |
-| Redis | Upstash | Managed, but see the Celery caveat below |
-| Ollama | Oracle VM | No per-token cost; needs a whole machine |
+The tunnel is the whole networking story: Ollama binds to loopback on the VM and
+is never exposed. No TLS, no token, no inbound ports beyond SSH, nothing to
+change in the Oracle Security List.
 
 ---
 
-## 1. Supabase — database
+## 1. Oracle VM — the model
 
-1. Create a project. Save the database password.
-2. SQL Editor → run:
+Any small Linux VM works. Oracle's Always Free tier is the cheapest option; the
+Ampere A1 shape (4 cores / 24 GB) is much faster at CPU inference than the x86
+micro shapes, so take it if your region has capacity.
 
-   ```sql
-   CREATE EXTENSION IF NOT EXISTS vector;
-   ```
-
-3. Settings → Database → copy **both** connection strings. You need both:
-   - **Direct** (port `5432`) — for migrations
-   - **Pooler / transaction mode** (port `6543`) — for the running app
-
-**Why both.** The pooler is pgbouncer in transaction mode. It multiplexes
-statements across connections, so anything that keeps server-side state between
-statements breaks — server-side cursors, and `CREATE INDEX CONCURRENTLY` during
-migrations. Run migrations against the direct connection, serve traffic through
-the pooler, and set `DISABLE_SERVER_SIDE_CURSORS=true`.
-
----
-
-## 2. Upstash — Redis
-
-Create a database, copy the `rediss://` URL (TLS, note the double `s`).
-
-**Read this before relying on the free tier.** Celery is not a typical cache
-client. Each idle worker runs a blocking `BRPOP` that re-issues on a timeout, so
-workers consume commands continuously whether or not any work exists. Upstash
-bills per command, and the free tier is 10k/day — an idle worker can exhaust
-that on its own.
-
-`CELERY_BROKER_TRANSPORT_OPTIONS` already sets a 30s socket timeout and a 5s
-polling interval, which cuts idle command volume substantially — a queued job
-still starts within ~5 seconds. Raise `CELERY_POLLING_INTERVAL` further if you
-are still hitting the cap.
-
-Beyond that, the simplest lever is to stop the worker when you are not demoing.
-An idle worker is the only thing consuming commands when nobody is using the
-app.
-
----
-
-## 3. Oracle VM — Ollama
-
-The config lives in `deploy/oracle/`. Ollama has **no authentication of its
-own**, so it must never be exposed directly: anyone who finds port 11434 can run
-inference on your box, and `/api/delete` would let them wipe your models. Caddy
-fronts it with TLS, a bearer token, and an endpoint allowlist. Ollama itself
-binds to loopback.
+Install Docker, then:
 
 ```bash
-ssh -i your-key.key ubuntu@<VM_IP>
 git clone https://github.com/henryng15/thesisledger.git
 cd thesisledger/deploy/oracle
-
-cp .env.example .env
-# DOMAIN      — a domain pointing at this IP, or <IP>.sslip.io
-# ACME_EMAIL  — any address you own
-# OLLAMA_TOKEN— openssl rand -hex 32
-nano .env
-
 docker compose up -d
 docker compose exec ollama ollama pull llama3.2:3b
 docker compose exec ollama ollama pull nomic-embed-text
+docker compose exec ollama ollama list      # both models should appear
 ```
 
-### Open ports 80 and 443 — both layers
-
-Oracle blocks in two independent places.
-
-**Console:** Networking → Virtual Cloud Networks → your VCN → Subnets → your
-subnet → Security Lists → Add Ingress Rules. Source `0.0.0.0/0`, TCP, ports 80
-and 443.
-
-**In the VM — order matters.** Ubuntu images ship with a catch-all REJECT.
-Appending with `-A` puts your rule *after* it, where it never runs:
-
-```
-4  ACCEPT  tcp dpt:22
-5  REJECT  all           ← evaluation stops here
-6  ACCEPT  tcp dpt:80    ← dead rule
-```
-
-Insert *before* the REJECT instead, then persist:
-
-```bash
-sudo iptables -I INPUT 5 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 5 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo iptables -L INPUT -n --line-numbers | head -10   # ACCEPTs must precede REJECT
-sudo netfilter-persistent save
-```
-
-Verify from somewhere else — TLS should answer, and an unauthenticated call
-should be refused:
-
-```bash
-curl https://<DOMAIN>/health                    # OK
-curl https://<DOMAIN>/api/tags                  # Unauthorized
-curl -H "Authorization: Bearer <TOKEN>" https://<DOMAIN>/api/tags   # model list
-```
+The models are ~2.3 GB together and the pull is slow on a small box. Nothing
+else needs configuring — no ports to open, no firewall edits.
 
 ---
 
-## 4. Railway — API and worker
+## 2. The tunnel
 
-Two services from the same repo, both building `backend/Dockerfile`.
-
-**Service `api`** — start command:
-
-```
-gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
-```
-
-**Service `worker`** — start command:
-
-```
-celery -A config worker -l info -c 1
-```
-
-Concurrency 1 on purpose: every task calls Ollama, and Ollama serialises anyway.
-
-### Environment (both services)
+On your machine, in its own terminal:
 
 ```bash
-DJANGO_SECRET_KEY=<openssl rand -hex 32>
-DJANGO_DEBUG=false
-DJANGO_ALLOWED_HOSTS=<api>.up.railway.app
-TRUST_PROXY_SSL_HEADER=true
-
-# Supabase — pooler for traffic
-POSTGRES_HOST=aws-0-<region>.pooler.supabase.com
-POSTGRES_PORT=6543
-POSTGRES_DB=postgres
-POSTGRES_USER=postgres.<project-ref>
-POSTGRES_PASSWORD=<password>
-POSTGRES_SSLMODE=require
-DISABLE_SERVER_SIDE_CURSORS=true
-
-REDIS_URL=rediss://default:<token>@<host>.upstash.io:6379
-
-OLLAMA_URL=https://<DOMAIN>
-OLLAMA_TOKEN=<same token as the VM>
-OLLAMA_MODEL=llama3.2:3b
-OLLAMA_EMBED_MODEL=nomic-embed-text
-USE_REAL_ANALYSIS=true
-
-CORS_ALLOWED_ORIGINS=https://<app>.vercel.app
-CSRF_TRUSTED_ORIGINS=https://<app>.vercel.app
+ssh -N -L 11434:localhost:11434 ubuntu@<VM_IP> -i ~/.ssh/your-key.key
 ```
 
-### Migrate
+`-N` means "no shell, just forward". Leave it running. Now `localhost:11434` on
+your machine is Ollama on the VM.
 
-Schema only — the data comes from the corpus dump in step 6, so do **not** run
-`seed_companies` here. Run against the **direct** Supabase connection (port
-5432), not the pooler; pgbouncer in transaction mode cannot run every migration
-statement.
+Check it:
 
 ```bash
-railway run --service api python manage.py migrate
+curl -s http://localhost:11434/api/tags | head -c 200
 ```
+
+You should see both model names. If the tunnel drops, restart it — or use
+`autossh` if you want it to reconnect on its own.
+
+> Running Ollama locally instead? Skip this section. `OLLAMA_URL` already
+> defaults to `http://localhost:11434`, so everything else works unchanged.
 
 ---
 
-## 5. Vercel — frontend
-
-Root directory `frontend/`. Vercel detects Next.js; the Dockerfile is not used.
-
-```
-NEXT_PUBLIC_API_BASE_URL=https://<api>.up.railway.app/api
-```
-
-This is baked in at build time, so changing it needs a redeploy. After the first
-deploy, put the Vercel URL into Railway's `CORS_ALLOWED_ORIGINS` and
-`CSRF_TRUSTED_ORIGINS` and redeploy the API.
-
----
-
-## 6. Load the corpus
-
-The corpus is **already ingested and embedded** in the local development
-database. Embedding is the expensive part — hours of CPU inference — but the
-vectors are ordinary rows once computed, so moving them is a 15 MB file copy,
-not a re-run.
+## 3. The stack
 
 ```bash
-# 1. Schema first, against the DIRECT Supabase connection (port 5432)
+cp .env.example .env    # defaults already point at the local services
+docker compose up -d
+```
+
+That brings up Postgres with pgvector, Redis, the Django API, a Celery worker
+and the Next.js frontend.
+
+Then load the schema:
+
+```bash
 cd backend
-POSTGRES_HOST=<direct-host> POSTGRES_PORT=5432 \
-POSTGRES_DB=postgres POSTGRES_USER=postgres.<ref> \
-POSTGRES_PASSWORD=<pw> POSTGRES_SSLMODE=require \
-  python manage.py migrate
+python manage.py migrate
+```
 
-# 2. Dump locally
-cd ..
-./scripts/export_corpus.sh corpus.sql
+### Corpus
 
-# 3. Load
-psql "postgresql://postgres.<ref>:<pw>@<direct-host>:5432/postgres?sslmode=require" \
+The filings are already downloaded, chunked and embedded in the development
+database, and embedding is the slow part. If you have a dump, load it rather
+than rebuilding:
+
+```bash
+psql "postgresql://thesisledger:thesisledger@localhost:5434/thesisledger" \
   -v ON_ERROR_STOP=1 -f corpus.sql
 ```
 
-Verify:
+Building it from scratch — only needed when the corpus or the embedding model
+changes:
 
 ```bash
-psql "$TARGET_URL" -c \
-  "SELECT count(*) FILTER (WHERE embedding IS NOT NULL) AS embedded, count(*) FROM ledger_chunk"
-```
-
-Expect **1330 of 1330**. Do not run `seed_companies` afterwards — the dump
-already carries the company rows, and re-seeding would conflict on ticker.
-
-### If you ever do need to re-ingest from scratch
-
-Only necessary when changing the corpus, the chunker, or the embedding model:
-
-```bash
-SEC_USER_AGENT="ThesisLedger/0.1 (you@example.com)" python scripts/download_filings.py
+python manage.py seed_companies
+SEC_USER_AGENT="ThesisLedger/0.1 (you@example.com)" python ../scripts/download_filings.py
 python manage.py ingest_filings --data-dir ../data/raw
 python -c "import django; django.setup(); from apps.ingestion.embeddings import embed_all_chunks; embed_all_chunks()"
 ```
 
-Measured at ~26 chunks/min on a 16-core machine — about 50 minutes for 1330
-chunks. Against the 2-core Oracle box over the internet it is materially
-slower, so run it under `nohup` or `tmux`. This is exactly why the dump exists.
+Measured at ~26 chunks/min. The 5-company corpus is 1330 chunks, so roughly 50
+minutes locally and longer over the tunnel. Run it under `tmux` and walk away.
 
-## Smoke test
+To hand the result to someone else:
 
 ```bash
-curl https://<api>.up.railway.app/api/health/
-curl https://<api>.up.railway.app/api/companies/
-curl -H "Authorization: Bearer <TOKEN>" https://<DOMAIN>/api/tags
+./scripts/export_corpus.sh corpus.sql     # 15 MB, loads in seconds
 ```
-
-Then the full flow in the browser: pick a company, submit a thesis, approve
-claims, run the analysis. First run is slow; a repeat of the same thesis returns
-instantly from the Redis cache.
 
 ---
 
-## Cost and limits
+## 4. Check it works
 
-| Provider | Free tier | Watch for |
-|---|---|---|
-| Vercel | Generous for hobby | — |
-| Railway | ~$5 credit/month | Two always-on services burn it; sleep the worker when idle |
-| Supabase | 500 MB | Corpus vectors are ~50 MB; fine. Projects pause after inactivity |
-| Upstash | 10k commands/day | **Celery polling can exhaust this on its own** |
-| Oracle | Always Free | A1 ARM often out of capacity; x86 shapes are smaller |
+```bash
+curl -s http://localhost:8000/api/health/
+curl -s http://localhost:8000/api/companies/
+```
+
+Health should report `"ok": true` and a pgvector version; companies should list
+five tickers with one filing each.
+
+Then open `http://localhost:3000` and run the flow: pick a company, write a
+thesis, wait for claims, approve them, run the analysis.
+
+**Both LLM steps are slow.** Claim extraction and each claim's classification
+are separate model calls — measured at 100–450 seconds each on CPU. Both run in
+the worker and the UI polls, so nothing times out, but a cold analysis of five
+claims takes 10–20 minutes.
+
+For a live demo, run your demo thesis once beforehand. The job cache keys on
+thesis text plus company, so the second run returns instantly.
+
+---
+
+## Configuration
+
+Defaults in `.env.example` are correct for the local stack. You only need to
+touch these:
+
+| Variable | When |
+|---|---|
+| `OLLAMA_URL` | Only if Ollama is not on `localhost:11434` |
+| `USE_REAL_ANALYSIS` | `false` writes mock evidence — useful for frontend work without waiting on the model |
+| `SEC_USER_AGENT` | Required to download filings; SEC rejects requests with no contact email |
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| `connection refused` on 11434 | Tunnel dropped — restart the `ssh -N -L` command |
+| Analysis stuck on `pending` | Worker not running: `docker compose logs worker` |
+| Every verdict is `insufficient_evidence` | Expected with `llama3.2:3b` — see `docs-local/METRICS.md` |
+| `.env` edits have no effect | A stale exported variable; settings load `.env` with `override=True`, but check `env \| grep POSTGRES` anyway |
+| Tests reaching a remote database | They should not — the suite pins itself to local via `config/settings_test.py` |

@@ -117,26 +117,32 @@ flowchart LR
 
 ## Deployment
 
-Single VM, Docker Compose. `kind` manifests in `k8s/` exist to demonstrate
-horizontal worker scaling, not as the production target.
+One machine runs everything except the model. Ollama sits on a small cloud VM
+and is reached through an SSH tunnel, so it is never exposed to the internet.
 
 ```mermaid
-flowchart TB
-    subgraph vm["Oracle Cloud — Ampere A1, 4 vCPU / 24GB"]
+flowchart LR
+    subgraph local["Demo machine — docker compose"]
         direction TB
-        C["caddy :80 :443"]
         F["frontend :3000"]
         A["api :8000"]
         W["worker"]
-        D[("db :5432")]
-        R[("redis :6379")]
-        O["ollama :11434"]
-        C --> F
-        C --> A
+        D[("postgres + pgvector")]
+        R[("redis")]
+        F --> A
         A --> D
         A --> R
         R --> W
         W --> D
-        W --> O
     end
+
+    subgraph vm["Oracle VM"]
+        O["ollama :11434<br/>loopback only"]
+    end
+
+    W -.->|"SSH tunnel"| O
+    A -.->|"SSH tunnel"| O
 ```
+
+The `k8s/` manifests exist to demonstrate horizontal worker scaling; they are
+not the deployment target.
