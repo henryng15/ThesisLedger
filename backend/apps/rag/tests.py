@@ -75,3 +75,32 @@ def test_unparseable_or_unknown_status_falls_back_safely(monkeypatch, payload):
     result = classification.classify_claim("Services grew.", "cid", "AAPL")
 
     assert result.status == "insufficient_evidence"
+
+
+# --- claim extraction parsing ----------------------------------------------
+
+from apps.rag.extraction import _parse_claims  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "payload,expected",
+    [
+        ('{"claims":[{"text":"A"},{"text":"B"}]}', ["A", "B"]),
+        ('{"claims":["A","B"]}', ["A", "B"]),          # bare strings
+        ('["A","B"]', ["A", "B"]),                      # no wrapper key
+        ('{"items":[{"claim":"A"}]}', ["A"]),           # alternate keys
+        ('{"claims":[{"text":"  A  "},{"text":""}]}', ["A"]),  # trimmed, blanks dropped
+    ],
+)
+def test_parse_claims_accepts_the_shapes_a_small_model_emits(payload, expected):
+    assert _parse_claims(payload) == expected
+
+
+@pytest.mark.parametrize("payload", ["not json", "42", '{"claims":"nope"}'])
+def test_parse_claims_returns_empty_on_junk(payload):
+    assert _parse_claims(payload) == []
+
+
+def test_parse_claims_caps_at_five():
+    payload = '{"claims":[' + ",".join(f'{{"text":"c{i}"}}' for i in range(9)) + "]}"
+    assert len(_parse_claims(payload)) == 5

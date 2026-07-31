@@ -6,7 +6,7 @@ using structured output from Ollama via LangChain.
 LangChain components used:
 - ChatOllama: LLM wrapper for local Ollama
 - ChatPromptTemplate: Structured prompt templates
-- with_structured_output: Pydantic schema enforcement
+- JSON reply parsed and validated in-process (see _parse_claims)
 - RunnableSequence: Chain composition (LCEL)
 """
 
@@ -49,7 +49,10 @@ Each claim should be:
 - Verifiable against financial statements or MD&A
 - Focused on one aspect of the thesis
 
-Return claims in order of importance to the thesis."""),
+Return claims in order of importance to the thesis.
+
+Reply with JSON only, in exactly this shape:
+{{"claims": [{{"text": "first claim"}}, {{"text": "second claim"}}]}}"""),
     ("human", """Company: {company}
 
 Investment Thesis:
@@ -71,6 +74,43 @@ def get_llm(model: Optional[str] = None) -> ChatOllama:
     )
 
 
+def _parse_claims(content: str) -> list[str]:
+    """Pull claim strings out of the model's JSON reply.
+
+    A 3B model is inconsistent about the wrapper key and about whether entries
+    are objects or bare strings, so accept the shapes it actually produces.
+    """
+    import json
+
+    try:
+        data = json.loads(content)
+    except (json.JSONDecodeError, TypeError):
+        logger.warning("Claim extractor returned non-JSON: %s", str(content)[:120])
+        return []
+
+    if isinstance(data, dict):
+        items = data.get("claims") or data.get("items") or data.get("results") or []
+    else:
+        items = data
+
+    # A bare string here would otherwise be iterated character by character.
+    if not isinstance(items, list):
+        return []
+
+    claims = []
+    for item in items:
+        if isinstance(item, str):
+            txt = item
+        elif isinstance(item, dict):
+            txt = item.get("text") or item.get("claim") or ""
+        else:
+            continue
+        txt = txt.strip()
+        if txt:
+            claims.append(txt)
+    return claims[:5]
+
+
 def generate_claims_llm(thesis_text: str, company_ticker: str) -> list[str]:
     """Extract claims from thesis using LLM.
 
@@ -82,15 +122,19 @@ def generate_claims_llm(thesis_text: str, company_ticker: str) -> list[str]:
         List of claim text strings (max 5)
     """
     try:
+        # Same reason as classification: .with_structured_output() puts Ollama
+        # into schema-constrained decoding, which measured ~7x slower and blew
+        # past the Celery time limit. Ask for the shape and parse it ourselves.
         llm = get_llm()
-        chain = EXTRACTION_PROMPT | llm.with_structured_output(ClaimsOutput)
-
-        result = chain.invoke({
+        raw = (EXTRACTION_PROMPT | llm).invoke({
             "thesis_text": thesis_text,
             "company": company_ticker,
         })
 
-        claims = [claim.text for claim in result.claims[:5]]
+        claims = _parse_claims(raw.content)
+        if not claims:
+            logger.warning("Claim extraction returned nothing usable; using fallback")
+            return generate_claims_fallback(thesis_text)
         logger.info(f"Extracted {len(claims)} claims for {company_ticker}")
         return claims
 
@@ -137,8 +181,7 @@ def build_extraction_chain() -> RunnableSequence:
         RunnableSequence that takes dict and returns ClaimsOutput
     """
     llm = get_llm()
-    chain = EXTRACTION_PROMPT | llm.with_structured_output(ClaimsOutput)
-    return chain
+    return EXTRACTION_PROMPT | llm
 
 
 def generate_claims_with_chain(thesis_text: str, company_ticker: str) -> list[str]:
