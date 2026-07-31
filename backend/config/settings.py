@@ -182,6 +182,16 @@ OLLAMA_MODEL = env("OLLAMA_MODEL", "llama3.2:3b")
 OLLAMA_EMBED_MODEL = env("OLLAMA_EMBED_MODEL", "nomic-embed-text")
 LLM_PROVIDER = env("LLM_PROVIDER", "ollama")
 
+# How long to wait on Ollama before falling back to Anthropic. CPU inference
+# is measured in minutes, so this is a "is it going to answer soon" check, not
+# a generous ceiling.
+LLM_TIMEOUT_SECONDS = float(env("LLM_TIMEOUT_SECONDS", "30"))
+
+# Fallback provider. Empty key disables the fallback: Ollama timing out then
+# surfaces as an error instead of silently costing money.
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-opus-5")
+
 # Analysis mode: set to True to use real LangGraph pipeline
 USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
