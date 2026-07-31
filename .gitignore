@@ -70,3 +70,4 @@ htmlcov/
 .ruff_cache/
 .venv-test/
 eval/results.json
+.demo-theses.json

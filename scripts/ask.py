@@ -6,13 +6,19 @@ Prints each stage with timing, so a cache hit (instant, no LLM) and a cold run
 (claim extraction + per-claim classification) are visibly different.
 """
 
+import hashlib
 import json
 import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 API = "http://localhost:8000/api"
+# Asking the same question twice should not re-extract the same claims. The
+# API has no "find thesis by text" endpoint, so the runner remembers what it
+# already created — same effect as a user revisiting the page.
+SEEN = Path(__file__).resolve().parent.parent / ".demo-theses.json"
 
 
 def call(method, path, payload=None):
@@ -51,13 +57,22 @@ def main():
     print(f"\n\033[1mTHESIS\033[0m  {ticker} — {text}")
 
     t = stage("1. Create thesis")
-    thesis = call("POST", "/theses/", {"company_id": company["id"], "text": text})
-    print(f"  id {thesis['id']}")
+    thesis = reuse_thesis(ticker, text)
+    if thesis:
+        print(f"  reusing {thesis['id']} — asked before")
+    else:
+        thesis = call("POST", "/theses/", {"company_id": company["id"], "text": text})
+        remember(ticker, text, thesis["id"])
+        print(f"  id {thesis['id']}")
     done(t)
 
     t = stage("2. Extract claims (LLM)")
-    call("POST", f"/theses/{thesis['id']}/claims:generate", {})
-    claims = poll_claims(thesis["id"])
+    if thesis["claims"]:
+        print("  already extracted — no LLM call")
+        claims = thesis["claims"]
+    else:
+        call("POST", f"/theses/{thesis['id']}/claims:generate", {})
+        claims = poll_claims(thesis["id"])
     for c in claims:
         print(f"  [{c['ordinal']}] {c['text']}")
     done(t)
@@ -88,6 +103,29 @@ def main():
         src = ev.get("source")
         if src:
             print(f"    source: {src['filing_type']} {src['period_end']}")
+
+
+def _key(ticker, text):
+    return hashlib.sha256(f"{ticker}|{text}".encode()).hexdigest()[:16]
+
+
+def reuse_thesis(ticker, text):
+    """Return the thesis created for this exact question before, if it survives."""
+    if not SEEN.exists():
+        return None
+    thesis_id = json.loads(SEEN.read_text()).get(_key(ticker, text))
+    if not thesis_id:
+        return None
+    try:
+        return call("GET", f"/theses/{thesis_id}/")
+    except SystemExit:
+        return None  # database was reset since
+
+
+def remember(ticker, text, thesis_id):
+    seen = json.loads(SEEN.read_text()) if SEEN.exists() else {}
+    seen[_key(ticker, text)] = thesis_id
+    SEEN.write_text(json.dumps(seen, indent=2))
 
 
 def poll_claims(thesis_id, timeout=600):
