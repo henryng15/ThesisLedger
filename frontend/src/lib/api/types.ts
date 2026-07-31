@@ -99,6 +99,8 @@ export interface AnalyzeResponse {
   status: JobStatus;
   thesis_id: string;
   total_claims: number;
+  // Present only when the backend short-circuited to a previous run.
+  cached?: boolean;
 }
 
 export type ApiErrorCode =

@@ -221,7 +221,8 @@ export default function ClaimReviewPage() {
     try {
       const result = await api.analyzeThesis(thesis.id);
       saveLastJobId(result.job_id);
-      router.push(`/jobs/${result.job_id}?thesisId=${thesis.id}`);
+      const cached = result.cached ? "&cached=1" : "";
+      router.push(`/jobs/${result.job_id}?thesisId=${thesis.id}${cached}`);
     } catch (err) {
       setActionError(errorMessage(err));
       setAnalyzing(false);

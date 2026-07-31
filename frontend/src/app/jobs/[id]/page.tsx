@@ -32,6 +32,7 @@ function JobPageInner() {
   const jobId = params.id;
   const searchParams = useSearchParams();
   const thesisId = searchParams.get("thesisId");
+  const fromCache = searchParams.get("cached") === "1";
 
   const [job, setJob] = useState<AnalysisJob | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,9 +82,11 @@ function JobPageInner() {
         <h1 className={styles.title}>Analysis results</h1>
       </div>
 
-      {process.env.NODE_ENV === "development" && (
+      {fromCache && (
         <div className="noticeBanner" style={{ marginBottom: "1.25rem" }}>
-          Analysis results are currently backed by mock Day 4 job data.
+          <strong>Served from cache.</strong> This thesis was analysed before, so
+          the results below were reused instead of re-running the pipeline — no
+          model was called.
         </div>
       )}
 
