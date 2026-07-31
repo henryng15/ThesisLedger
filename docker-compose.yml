@@ -41,7 +41,8 @@ services:
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      # The ollama image ships no curl or wget, so use its own CLI.
+      test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 5
