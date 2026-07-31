@@ -19,23 +19,12 @@ class FakeChunk(SimpleNamespace):
 CHUNK = FakeChunk(id="11111111-1111-4111-8111-111111111111", text="Services revenue grew 14% this year.", section="Item 7")
 
 
-class FakeChain:
-    """Stands in for `prompt | llm`, which the view builds with the | operator."""
-
-    def __init__(self, content: str):
-        self.content = content
-
-    def __or__(self, _other):
-        return self
-
-    def invoke(self, _vars):
-        return SimpleNamespace(content=self.content)
-
-
-def _patch(monkeypatch, llm_json: str):
+def _patch(monkeypatch, llm_json: str, backend: str = "ollama"):
+    """Stub retrieval and the LLM gateway, leaving the citation rule real."""
     monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [CHUNK])
-    monkeypatch.setattr(classification, "CLASSIFICATION_PROMPT", FakeChain(llm_json))
-    monkeypatch.setattr(classification, "get_llm", lambda *a, **kw: object())
+    monkeypatch.setattr(
+        classification, "complete_json", lambda *a, **kw: (llm_json, backend)
+    )
 
 
 def test_verbatim_quote_is_kept_and_cited(monkeypatch):
