@@ -52,6 +52,9 @@ def _call_ollama(system: str, chat: list[dict[str, str]], timeout: float) -> str
             "messages": messages,
             "format": "json",
             "stream": False,
+            # Greedy, seeded decoding: the same claim and passages must get the
+            # same verdict, or neither the cache nor the eval numbers mean much.
+            "options": {"temperature": settings.OLLAMA_TEMPERATURE, "seed": settings.OLLAMA_SEED},
         },
         headers=ollama_headers(),
         timeout=timeout,

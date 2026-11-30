@@ -37,6 +37,7 @@ class ClaimResult(TypedDict):
     quote: str
     chunk_id: str | None
     similarity: float | None
+    error: str | None
 
 
 class AnalysisState(TypedDict):
@@ -77,6 +78,7 @@ def classify_claim_node(state: AnalysisState) -> dict:
             "quote": result.quote,
             "chunk_id": result.chunk_id,
             "similarity": result.similarity,
+            "error": result.error,
         }
     except Exception as e:
         logger.error(f"Classification failed for claim {idx}: {e}")
@@ -89,6 +91,7 @@ def classify_claim_node(state: AnalysisState) -> dict:
             "quote": "",
             "chunk_id": None,
             "similarity": None,
+            "error": f"{type(e).__name__}: {e}",
         }
 
     return {"results": [claim_result], "current_claim_idx": idx + 1}

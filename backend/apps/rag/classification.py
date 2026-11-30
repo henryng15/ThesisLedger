@@ -83,6 +83,15 @@ class ClassificationResult(BaseModel):
         default=None,
         description="Cosine similarity between the claim and the cited chunk"
     )
+    error: Optional[str] = Field(
+        default=None,
+        description="Set when no verdict was reached (retrieval or LLM failure); the "
+        "insufficient_evidence status is then a placeholder, not a judgement"
+    )
+    backend: Optional[str] = Field(
+        default=None,
+        description="Which LLM produced the verdict (ollama or a fallback)"
+    )
 
 
 CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages([
@@ -217,6 +226,7 @@ def classify_claim(
             explanation=f"Retrieval unavailable, so the claim was not checked: {e}",
             quote="",
             chunk_id=None,
+            error=f"retrieval: {e}",
         )
 
     if not chunks:
@@ -251,6 +261,7 @@ def classify_claim(
         if backend != "ollama":
             logger.info("Classified via %s fallback", backend)
         result = _parse_classification(raw)
+        result.backend = backend
 
         # A verdict that is not insufficient_evidence must carry a quote found
         # verbatim in a retrieved chunk. Two ways that fails — the model
@@ -293,6 +304,7 @@ def classify_claim(
             explanation=f"Classification failed due to error: {str(e)}",
             quote="",
             chunk_id=None,
+            error=f"llm: {e}",
         )
 
 

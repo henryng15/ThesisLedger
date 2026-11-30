@@ -209,3 +209,27 @@ def test_graph_with_no_claims_returns_no_results(monkeypatch):
     monkeypatch.setattr(graph, "classify_claim", lambda **kw: pytest.fail("nothing to classify"))
 
     assert graph.run_analysis("t-1", [], "cid", "AAPL") == []
+
+
+def test_llm_failure_is_marked_as_an_error_not_a_verdict(monkeypatch):
+    """A timeout must be distinguishable from a real insufficient_evidence judgement."""
+
+    def llm_down(*a, **kw):
+        raise RuntimeError("Ollama failed (no response in 5s)")
+
+    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [CHUNK])
+    monkeypatch.setattr(classification, "complete_json", llm_down)
+
+    result = classification.classify_claim("Services grew.", "cid", "AAPL")
+
+    assert result.status == "insufficient_evidence"
+    assert result.error and "no response" in result.error
+
+
+def test_real_verdict_has_no_error_and_records_backend(monkeypatch):
+    _patch(monkeypatch, '{"status":"insufficient_evidence","explanation":"not addressed","quote":""}')
+
+    result = classification.classify_claim("Services grew.", "cid", "AAPL")
+
+    assert result.error is None
+    assert result.backend == "ollama"

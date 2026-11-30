@@ -179,6 +179,8 @@ OLLAMA_BASE_URL = OLLAMA_URL
 # which is only safe when Ollama is on localhost.
 OLLAMA_TOKEN = env("OLLAMA_TOKEN", "")
 OLLAMA_MODEL = env("OLLAMA_MODEL", "llama3.2:3b")
+OLLAMA_TEMPERATURE = float(env("OLLAMA_TEMPERATURE", "0"))
+OLLAMA_SEED = int(env("OLLAMA_SEED", "0"))
 OLLAMA_EMBED_MODEL = env("OLLAMA_EMBED_MODEL", "nomic-embed-text")
 LLM_PROVIDER = env("LLM_PROVIDER", "ollama")
 
@@ -197,7 +199,7 @@ USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
 # Part of the analysis cache key. Bump it whenever the model, prompt or
 # retrieval changes, so verdicts produced by the old pipeline are not served.
-PIPELINE_VERSION = env("PIPELINE_VERSION", "2")
+PIPELINE_VERSION = env("PIPELINE_VERSION", "3")
 
 # Embedding dimension for pgvector columns (Ollama nomic-embed-text = 768).
 EMBEDDING_DIM = int(env("EMBEDDING_DIM", "768"))
