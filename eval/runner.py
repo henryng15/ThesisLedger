@@ -53,7 +53,7 @@ CONFIG_DIR = ROOT / "eval" / "configs"
 RETRIEVAL_KS = (1, 5, 10)
 
 
-def setup_django(llm_timeout: float, allow_fallback: bool) -> None:
+def setup_django(llm_timeout: float, allow_fallback: bool, ollama_url: str | None) -> None:
     """Boot Django, then pin the settings an eval must not inherit from .env.
 
     settings.py loads .env with override=True, so environment variables cannot
@@ -71,6 +71,8 @@ def setup_django(llm_timeout: float, allow_fallback: bool) -> None:
     from django.conf import settings
 
     settings.LLM_TIMEOUT_SECONDS = llm_timeout
+    if ollama_url:  # e.g. a rented GPU from scripts/runpod_ollama.py
+        settings.OLLAMA_URL = ollama_url.rstrip("/")
     if not allow_fallback:
         settings.ANTHROPIC_API_KEY = ""
     print(f"LLM: {settings.OLLAMA_MODEL} at {settings.OLLAMA_URL} · timeout {llm_timeout:g}s · "
@@ -353,6 +355,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", action="store_true", help="skip claims already in the partial file")
     parser.add_argument("--llm-timeout", type=float, default=900, help="seconds per LLM call")
+    parser.add_argument("--ollama-url", default=os.environ.get("EVAL_OLLAMA_URL"),
+                        help="serve embeddings and the LLM from here instead of settings.OLLAMA_URL")
     parser.add_argument("--allow-fallback", action="store_true",
                         help="let a failed Ollama call fall back to the paid provider")
     args = parser.parse_args()
@@ -363,7 +367,7 @@ def main() -> int:
         print("No claims selected.")
         return 1
 
-    setup_django(args.llm_timeout, args.allow_fallback)
+    setup_django(args.llm_timeout, args.allow_fallback, args.ollama_url)
     corpus = Corpus(sorted({c.ticker for c in claims}))
     missing = sorted({c.ticker for c in claims} - set(corpus.company_ids))
     if missing:

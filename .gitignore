@@ -76,3 +76,5 @@ eval/results.json
 eval/.sec_cache/
 # In-progress eval rows; the finished .json/.md reports are committed
 eval/reports/*.partial.jsonl
+# Pod id of a running RunPod GPU (scripts/runpod_ollama.py)
+.runpod_state.json
