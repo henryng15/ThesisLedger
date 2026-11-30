@@ -71,3 +71,8 @@ htmlcov/
 .venv-test/
 eval/results.json
 .demo-theses.json
+
+# SEC XBRL responses cached by eval/build_xbrl_claims.py
+eval/.sec_cache/
+# In-progress eval rows; the finished .json/.md reports are committed
+eval/reports/*.partial.jsonl

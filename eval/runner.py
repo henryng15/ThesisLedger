@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """ThesisLedger evaluation runner.
 
-Scores the real pipeline — pgvector retrieval plus LLM classification — against
-the hand-labelled verdicts in claims.json. Nothing here is simulated: every claim
-is embedded, retrieved and classified exactly as a live analysis would do it.
+Scores the real pipeline against labelled claims (see eval/dataset.py):
+
+  retrieval  rank passages for each claim with gold evidence; no LLM, fast
+  verify     retrieval + classification per claim (classify_claim)
+  e2e        the same through the LangGraph pipeline (run_analysis), in
+             thesis-sized batches, checking every verdict comes back under
+             the claim it was produced for
 
 Usage:
-    python eval/runner.py                       # full set
-    python eval/runner.py --ticker AAPL         # one company
-    python eval/runner.py --limit 5             # first N claims
-    python eval/runner.py --json results.json   # machine-readable output
+    python eval/runner.py --stage retrieval
+    python eval/runner.py --stage verify --sample 30          # stratified sample
+    python eval/runner.py --stage e2e --split test --resume   # continue a run
+    python eval/runner.py --stage verify --source human       # the 15 hand-written claims
+
+Reports go to eval/reports/<config>__<stage>__<split>.{json,md}; per-claim rows
+are appended to a .partial.jsonl as they finish, so a long LLM run survives an
+interruption (--resume skips claims already scored).
 """
 
 from __future__ import annotations
@@ -17,330 +25,415 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
-from dataclasses import dataclass, field, asdict
+from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CLAIMS = ROOT / "eval" / "claims.json"
+sys.path.insert(0, str(ROOT))
 
-VERDICTS = ("supported", "contradicted", "insufficient_evidence")
+from eval import metrics  # noqa: E402
+from eval.dataset import (  # noqa: E402
+    DATASET_DIR,
+    EvalClaim,
+    is_relevant,
+    load_claims,
+    load_human_claims,
+    stratified_sample,
+)
+
+REPORT_DIR = ROOT / "eval" / "reports"
+CONFIG_DIR = ROOT / "eval" / "configs"
+RETRIEVAL_KS = (1, 5, 10)
 
 
-def setup_django() -> None:
-    """Put backend/ on the path and boot Django so the ORM and RAG code import."""
+def setup_django(llm_timeout: float, allow_fallback: bool) -> None:
+    """Boot Django, then pin the settings an eval must not inherit from .env.
+
+    settings.py loads .env with override=True, so environment variables cannot
+    change these; they are set on the settings object after setup instead.
+    - The paid fallback is off unless asked for: the eval measures the local
+      pipeline, and a silent switch of model would make the numbers meaningless.
+    - The demo .env may use a timeout of a few seconds to force that fallback;
+      a 3B model on CPU needs minutes.
+    """
     sys.path.insert(0, str(ROOT / "backend"))
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
     import django
 
     django.setup()
+    from django.conf import settings
+
+    settings.LLM_TIMEOUT_SECONDS = llm_timeout
+    if not allow_fallback:
+        settings.ANTHROPIC_API_KEY = ""
+    print(f"LLM: {settings.OLLAMA_MODEL} at {settings.OLLAMA_URL} · timeout {llm_timeout:g}s · "
+          f"fallback {'on' if settings.ANTHROPIC_API_KEY else 'off'} · "
+          f"temperature {settings.OLLAMA_TEMPERATURE:g}", flush=True)
 
 
-@dataclass
-class RetrievalMetric:
-    """Ranking quality for one claim's retrieval step.
-
-    Relevance is graded by cosine similarity from pgvector. There is no human
-    relevance judgement per chunk, so a chunk counts as relevant when it clears
-    `threshold` — this measures whether retrieval surfaced anything usable and
-    how high up, not human-judged topical relevance.
-    """
-
-    claim_id: str
-    similarities: list[float] = field(default_factory=list)
-    threshold: float = 0.5
-    top_k: int = 5
-
-    def hit(self) -> bool:
-        return any(s >= self.threshold for s in self.similarities[: self.top_k])
-
-    def mrr(self) -> float:
-        for i, s in enumerate(self.similarities[: self.top_k]):
-            if s >= self.threshold:
-                return 1.0 / (i + 1)
-        return 0.0
-
-    def ndcg(self) -> float:
-        import math
-
-        rels = [max(0.0, s) for s in self.similarities[: self.top_k]]
-        if not rels:
-            return 0.0
-        dcg = sum(r / math.log2(i + 2) for i, r in enumerate(rels))
-        ideal = sorted(rels, reverse=True)
-        idcg = sum(r / math.log2(i + 2) for i, r in enumerate(ideal))
-        return dcg / idcg if idcg > 0 else 0.0
+def git_revision() -> str:
+    try:
+        rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+        dirty = subprocess.call(["git", "diff", "--quiet", "HEAD"], cwd=ROOT) != 0
+        return rev + ("-dirty" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
 
 
-@dataclass
-class ClaimResult:
-    thesis_id: str
-    claim_id: str
-    ticker: str
-    claim_text: str
-    expected: str
-    predicted: str
-    correct: bool
-    quote: str
-    quote_verified: bool
-    explanation: str
-    retrieval: Optional[RetrievalMetric]
-    elapsed_s: float
-    error: Optional[str] = None
+# --- claim selection -------------------------------------------------------------
 
 
-class Evaluator:
-    def __init__(self, claims_file: Path, k: int = 5):
-        self.claims_file = claims_file
-        self.k = k
-        self.results: list[ClaimResult] = []
+def select_claims(cfg: dict, args: argparse.Namespace) -> list[EvalClaim]:
+    splits = None if args.split == "all" else [args.split]
+    sources = args.source.split(",") if args.source else None
+    tickers = [args.ticker] if args.ticker else None
 
-    def load(self) -> list[dict[str, Any]]:
-        try:
-            # utf-8-sig so a stray byte-order mark does not break the parse.
-            with open(self.claims_file, encoding="utf-8-sig") as f:
-                data = json.load(f)
-        except FileNotFoundError:
-            sys.exit(f"error: {self.claims_file} not found")
-        except json.JSONDecodeError as e:
-            sys.exit(f"error: cannot parse {self.claims_file}: {e}")
+    claims = load_claims([DATASET_DIR / d for d in cfg.get("datasets", [])],
+                         splits=splits, sources=sources, tickers=tickers)
+    if cfg.get("include_human") and (splits is None or "test" in splits) and (sources is None or "human" in sources):
+        claims += [c for c in load_human_claims() if tickers is None or c.ticker.upper() == args.ticker.upper()]
 
-        theses = data.get("thesis_claims", [])
-        if not theses:
-            sys.exit("error: claims.json has no thesis_claims")
-        return theses
+    if args.stage == "retrieval":
+        claims = [c for c in claims if c.has_gold_evidence]
+    if args.sample:
+        claims = stratified_sample(claims, args.sample, seed=args.seed)
+    if args.limit:
+        claims = claims[: args.limit]
+    return claims
 
-    def evaluate_claim(self, thesis: dict, claim: dict, company) -> ClaimResult:
+
+# --- corpus -------------------------------------------------------------------------
+
+
+class Corpus:
+    """Chunk texts per company, for relevance judgements and citation checks."""
+
+    def __init__(self, tickers: Sequence[str]):
+        from apps.ledger.models import Chunk, Company
+
+        self.company_ids: dict[str, str] = {}
+        self.chunks: dict[str, list[tuple[str, str]]] = {}
+        self.text_by_id: dict[str, str] = {}
+        for company in Company.objects.filter(ticker__in=list(tickers)):
+            self.company_ids[company.ticker] = str(company.id)
+            rows = list(Chunk.objects.filter(filing__company=company).values_list("id", "text"))
+            self.chunks[company.ticker] = [(str(i), t) for i, t in rows]
+            self.text_by_id.update({str(i): t for i, t in rows})
+
+    def n_relevant(self, claim: EvalClaim) -> int:
+        return sum(is_relevant(t, claim.evidence_patterns) for _, t in self.chunks.get(claim.ticker, []))
+
+    def cites_gold(self, claim: EvalClaim, chunk_id: str | None) -> bool | None:
+        """Whether the cited chunk contains the gold evidence; None if unknowable."""
+        if not claim.has_gold_evidence or not chunk_id:
+            return None
+        return is_relevant(self.text_by_id.get(chunk_id, ""), claim.evidence_patterns)
+
+
+def retrieve(cfg: dict, company_id: str, query: str, k: int) -> list:
+    strategy = cfg["retriever"].get("strategy", "dense")
+    if strategy == "dense":
         from apps.ingestion.search import search_chunks_real
-        from apps.rag.classification import classify_claim
 
-        started = time.time()
-        text = claim["text"]
+        return search_chunks_real(company_id, query, k=k)
+    raise ValueError(f"unknown retriever strategy {strategy!r}")
 
-        try:
-            chunks = search_chunks_real(str(company.id), text, k=self.k)
-            # pgvector annotates cosine *distance*; similarity is its complement.
-            # The stub fallback returns chunks with neither, hence the getattr.
-            sims = []
-            for c in chunks:
-                dist = getattr(c, "distance", None)
-                sims.append(
-                    1.0 - float(dist) if dist is not None else float(getattr(c, "similarity", 0.0) or 0.0)
-                )
-            retrieval = RetrievalMetric(
-                claim_id=claim["claim_id"], similarities=sims, top_k=self.k
-            )
 
-            result = classify_claim(
-                claim_text=text,
-                company_id=str(company.id),
-                company_ticker=company.ticker,
-                k=self.k,
-            )
+# --- stages -------------------------------------------------------------------------
 
-            predicted = result.status
-            quote = result.quote or ""
-            # classify_claim downgrades to insufficient_evidence when a quote
-            # cannot be found verbatim, so a surviving quote is a verified one.
-            verified = bool(quote) and predicted != "insufficient_evidence"
 
-            return ClaimResult(
-                thesis_id=thesis["thesis_id"],
-                claim_id=claim["claim_id"],
-                ticker=thesis.get("ticker", company.ticker),
-                claim_text=text,
-                expected=claim["expected_verdict"],
-                predicted=predicted,
-                correct=predicted == claim["expected_verdict"],
-                quote=quote,
-                quote_verified=verified,
-                explanation=result.explanation or "",
-                retrieval=retrieval,
-                elapsed_s=time.time() - started,
-            )
+def score_retrieval(claim: EvalClaim, cfg: dict, corpus: Corpus) -> dict:
+    started = time.perf_counter()
+    k = cfg["retriever"].get("max_k", 10)
+    chunks = retrieve(cfg, corpus.company_ids[claim.ticker], claim.text, k)
+    relevance = [is_relevant(c.text, claim.evidence_patterns) for c in chunks]
+    return {
+        "relevance": relevance,
+        "n_relevant": corpus.n_relevant(claim),
+        "latency_s": time.perf_counter() - started,
+    }
 
-        except Exception as e:
-            return ClaimResult(
-                thesis_id=thesis["thesis_id"],
-                claim_id=claim["claim_id"],
-                ticker=thesis.get("ticker", ""),
-                claim_text=text,
-                expected=claim["expected_verdict"],
-                predicted="error",
-                correct=False,
-                quote="",
-                quote_verified=False,
-                explanation="",
-                retrieval=None,
-                elapsed_s=time.time() - started,
-                error=str(e),
-            )
 
-    def run(self, ticker: Optional[str] = None, limit: Optional[int] = None) -> None:
-        from apps.ledger.models import Company
+def score_verify(claim: EvalClaim, cfg: dict, corpus: Corpus) -> dict:
+    from apps.rag.classification import classify_claim
 
-        theses = self.load()
-        if ticker:
-            theses = [t for t in theses if t.get("ticker", "").upper() == ticker.upper()]
-            if not theses:
-                sys.exit(f"error: no theses for ticker {ticker}")
+    started = time.perf_counter()
+    result = classify_claim(
+        claim_text=claim.text,
+        company_id=corpus.company_ids[claim.ticker],
+        company_ticker=claim.ticker,
+        k=cfg["retriever"].get("k", 5),
+    )
+    latency = time.perf_counter() - started
+    if result.error:
+        # A placeholder insufficient_evidence, not a judgement: count it as a failure.
+        return {"error": result.error, "latency_s": latency}
+    return {
+        "predicted": result.status,
+        "chunk_id": result.chunk_id,
+        "quote": result.quote,
+        "explanation": result.explanation,
+        "cites_gold": corpus.cites_gold(claim, result.chunk_id),
+        "backend": result.backend,
+        "latency_s": latency,
+    }
 
-        seen = 0
-        for thesis in theses:
-            tk = thesis.get("ticker")
-            company = Company.objects.filter(ticker=tk).first()
-            if not company:
-                print(f"  skip {thesis['thesis_id']}: no Company row for {tk}", flush=True)
-                continue
 
-            print(f"\n{thesis['thesis_id']} ({tk})", flush=True)
-            for claim in thesis["claims"]:
-                if limit is not None and seen >= limit:
-                    return
-                res = self.evaluate_claim(thesis, claim, company)
-                self.results.append(res)
-                seen += 1
+def score_e2e_batch(batch: list[EvalClaim], cfg: dict, corpus: Corpus) -> list[dict]:
+    """One run_analysis call per thesis-sized batch, as a real job would run."""
+    from apps.rag.graph import run_analysis
 
-                mark = "✓" if res.correct else "✗"
-                if res.error:
-                    print(f"  ! {res.claim_id}: {res.error[:70]}", flush=True)
-                else:
-                    print(
-                        f"  {mark} {res.claim_id}: expected {res.expected}, "
-                        f"got {res.predicted} ({res.elapsed_s:.1f}s)",
-                        flush=True,
-                    )
+    ticker = batch[0].ticker
+    started = time.perf_counter()
+    results = run_analysis(
+        thesis_id=f"eval-{ticker}",
+        claims=[{"id": c.claim_id, "text": c.text} for c in batch],
+        company_id=corpus.company_ids[ticker],
+        company_ticker=ticker,
+    )
+    per_claim = (time.perf_counter() - started) / len(batch)
+    by_id = {r["claim_id"]: r for r in results}
+    rows = []
+    for claim in batch:
+        r = by_id.get(claim.claim_id)
+        if r is None or r["claim_text"] != claim.text:
+            rows.append({"error": "verdict missing or attached to a different claim", "latency_s": per_claim})
+            continue
+        if r.get("error"):
+            rows.append({"error": r["error"], "latency_s": per_claim})
+            continue
+        rows.append({
+            "predicted": r["status"],
+            "chunk_id": r["chunk_id"],
+            "quote": r["quote"],
+            "explanation": r["explanation"],
+            "cites_gold": corpus.cites_gold(claim, r["chunk_id"]),
+            "latency_s": per_claim,
+        })
+    return rows
 
-    # --- metrics -----------------------------------------------------------
 
-    def summary(self) -> dict[str, Any]:
-        scored = [r for r in self.results if not r.error]
-        errors = [r for r in self.results if r.error]
-        total = len(scored)
+# --- summaries ----------------------------------------------------------------------
 
-        if not total:
-            return {"total": 0, "errors": len(errors)}
 
-        correct = sum(1 for r in scored if r.correct)
+def with_ci(values: Sequence[float], seed: int) -> dict[str, float]:
+    if not values:
+        return {"value": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+    lo, hi = metrics.mean_ci(values, seed=seed)
+    return {"value": sum(values) / len(values), "ci_low": lo, "ci_high": hi}
 
-        per_class: dict[str, dict[str, int]] = {
-            v: {"tp": 0, "fp": 0, "fn": 0} for v in VERDICTS
-        }
-        for r in scored:
-            if r.predicted == r.expected:
-                per_class.setdefault(r.expected, {"tp": 0, "fp": 0, "fn": 0})["tp"] += 1
-            else:
-                per_class.setdefault(r.predicted, {"tp": 0, "fp": 0, "fn": 0})["fp"] += 1
-                per_class.setdefault(r.expected, {"tp": 0, "fp": 0, "fn": 0})["fn"] += 1
 
-        for v, c in per_class.items():
-            p = c["tp"] / (c["tp"] + c["fp"]) if c["tp"] + c["fp"] else 0.0
-            rec = c["tp"] / (c["tp"] + c["fn"]) if c["tp"] + c["fn"] else 0.0
-            c["precision"] = round(p, 3)
-            c["recall"] = round(rec, 3)
-            c["f1"] = round(2 * p * rec / (p + rec), 3) if p + rec else 0.0
+def summarize_retrieval(claims: list[EvalClaim], rows: list[dict], seed: int) -> dict[str, Any]:
+    scored = [(c, r) for c, r in zip(claims, rows) if "error" not in r and r["n_relevant"] > 0]
+    per_claim = [metrics.retrieval_scores(r["relevance"], r["n_relevant"], RETRIEVAL_KS) for _, r in scored]
+    headline = {}
+    for key in ["success@1", "success@5", "success@10", "recall@5", "recall@10", "mrr", "ndcg@10"]:
+        headline[key] = with_ci([s[key] for s in per_claim], seed)
+    latencies = [r["latency_s"] for _, r in scored]
+    return {
+        "n_scored": len(scored),
+        "n_errors": sum("error" in r for r in rows),
+        "n_unretrievable": sum("error" not in r and r["n_relevant"] == 0 for r in rows),
+        "metrics": headline,
+        "latency_ms": {"p50": 1000 * metrics.percentile(latencies, 50),
+                       "p95": 1000 * metrics.percentile(latencies, 95)},
+    }
 
-        rets = [r.retrieval for r in scored if r.retrieval and r.retrieval.similarities]
-        cited = [r for r in scored if r.predicted != "insufficient_evidence"]
 
-        return {
-            "total": total,
-            "errors": len(errors),
-            "accuracy": round(correct / total, 3),
-            "per_class": per_class,
-            "retrieval": {
-                "hit_rate": round(sum(m.hit() for m in rets) / len(rets), 3) if rets else 0.0,
-                "mrr": round(sum(m.mrr() for m in rets) / len(rets), 3) if rets else 0.0,
-                "ndcg": round(sum(m.ndcg() for m in rets) / len(rets), 3) if rets else 0.0,
-                "claims_with_retrieval": len(rets),
-            },
-            "citation": {
-                "verdicts_with_citation": len(cited),
-                "quote_verified_rate": (
-                    round(sum(1 for r in cited if r.quote_verified) / len(cited), 3)
-                    if cited
-                    else 0.0
-                ),
-            },
-            "latency": {
-                "mean_s": round(sum(r.elapsed_s for r in scored) / total, 2),
-                "max_s": round(max(r.elapsed_s for r in scored), 2),
-            },
-        }
+def summarize_verification(claims: list[EvalClaim], rows: list[dict], seed: int) -> dict[str, Any]:
+    scored = [(c, r) for c, r in zip(claims, rows) if "error" not in r]
+    gold = [c.label for c, _ in scored]
+    pred = [r["predicted"] for _, r in scored]
+    summary: dict[str, Any] = {"n_scored": len(scored), "n_errors": len(rows) - len(scored)}
+    if not scored:
+        return summary
 
-    def report(self, summary: dict[str, Any]) -> None:
-        print("\n" + "=" * 68)
-        print("EVALUATION SUMMARY")
-        print("=" * 68)
+    scores = metrics.classification_scores(gold, pred)
+    n = len(scored)
+    acc_lo, acc_hi = metrics.bootstrap_ci(
+        n, lambda idx: sum(gold[i] == pred[i] for i in idx) / len(idx), seed=seed)
+    f1_lo, f1_hi = metrics.bootstrap_ci(
+        n, lambda idx: metrics.macro_f1([gold[i] for i in idx], [pred[i] for i in idx]), seed=seed)
+    summary["accuracy"] = {"value": scores["accuracy"], "ci_low": acc_lo, "ci_high": acc_hi}
+    summary["macro_f1"] = {"value": scores["macro_f1"], "ci_low": f1_lo, "ci_high": f1_hi}
+    summary["per_class"] = scores["per_class"]
+    summary["confusion"] = scores["confusion"]
 
-        if not summary.get("total"):
-            print("No claims scored.")
-            if summary.get("errors"):
-                print(f"{summary['errors']} claim(s) errored.")
-            return
+    cited = [r for _, r in scored if r["predicted"] != "insufficient_evidence"]
+    judged = [r["cites_gold"] for r in cited if r["cites_gold"] is not None]
+    summary["citation"] = {
+        "verdicts_with_citation": len(cited),
+        "cites_gold_evidence": sum(judged) / len(judged) if judged else None,
+        "n_judged": len(judged),
+    }
+    latencies = [r["latency_s"] for _, r in scored]
+    summary["latency_s"] = {"p50": metrics.percentile(latencies, 50), "p95": metrics.percentile(latencies, 95)}
 
-        print(f"Claims scored     : {summary['total']}  (errors: {summary['errors']})")
-        print(f"Accuracy          : {summary['accuracy']:.1%}")
+    by_source: dict[str, dict] = {}
+    for source in sorted({c.source for c, _ in scored}):
+        sub = [(c, r) for c, r in scored if c.source == source]
+        s = metrics.classification_scores([c.label for c, _ in sub], [r["predicted"] for _, r in sub])
+        by_source[source] = {"n": len(sub), "accuracy": s["accuracy"], "macro_f1": s["macro_f1"]}
+    summary["by_source"] = by_source
+    return summary
 
-        r = summary["retrieval"]
-        print(f"Retrieval hit@{self.k}   : {r['hit_rate']:.1%}")
-        print(f"Retrieval MRR     : {r['mrr']:.3f}")
-        print(f"Retrieval NDCG    : {r['ndcg']:.3f}")
 
-        c = summary["citation"]
-        print(f"Quote verified    : {c['quote_verified_rate']:.1%} of {c['verdicts_with_citation']} cited verdicts")
+# --- reporting ----------------------------------------------------------------------
 
-        lat = summary["latency"]
-        print(f"Latency per claim : {lat['mean_s']:.1f}s mean, {lat['max_s']:.1f}s max")
 
-        print("\nPer-verdict:")
-        print(f"  {'verdict':<24} {'P':>6} {'R':>6} {'F1':>6}")
-        for v in VERDICTS:
-            m = summary["per_class"].get(v, {})
-            print(
-                f"  {v:<24} {m.get('precision', 0):>6.2f} "
-                f"{m.get('recall', 0):>6.2f} {m.get('f1', 0):>6.2f}"
-            )
+def fmt_ci(m: dict[str, float]) -> str:
+    return f"{m['value']:.3f} [{m['ci_low']:.3f}, {m['ci_high']:.3f}]"
 
-        wrong = [x for x in self.results if not x.correct and not x.error]
-        if wrong:
-            print(f"\nMisclassified ({len(wrong)}):")
-            for x in wrong[:10]:
-                print(f"  {x.claim_id}: {x.expected} → {x.predicted}")
+
+def render_markdown(meta: dict, summary: dict) -> str:
+    lines = [
+        f"# Eval report: `{meta['config']}` · {meta['stage']} · split={meta['split']}",
+        "",
+        f"- Run: {meta['finished_at']} · commit `{meta['git']}` · {meta['n_claims']} claims"
+        + (f" (stratified sample, seed {meta['seed']})" if meta.get("sample") else ""),
+        f"- Config: `{json.dumps(meta['config_body'], sort_keys=True)}`",
+        "- Intervals are 95% percentile bootstrap (1,000 resamples).",
+        "",
+    ]
+    if meta["stage"] == "retrieval":
+        lines += [f"Scored {summary['n_scored']} claims with gold evidence "
+                  f"({summary['n_unretrievable']} unretrievable: evidence split across chunks; "
+                  f"{summary['n_errors']} errors).", "",
+                  "| Metric | Value [95% CI] |", "|---|---|"]
+        lines += [f"| {k} | {fmt_ci(v)} |" for k, v in summary["metrics"].items()]
+        lat = summary["latency_ms"]
+        lines += [f"| latency p50 / p95 | {lat['p50']:.0f} ms / {lat['p95']:.0f} ms |"]
+        return "\n".join(lines) + "\n"
+
+    if not summary.get("n_scored"):
+        return "\n".join(lines + ["No claims scored."]) + "\n"
+    lines += [f"Scored {summary['n_scored']} claims ({summary['n_errors']} errors).", "",
+              "| Metric | Value [95% CI] |", "|---|---|",
+              f"| accuracy | {fmt_ci(summary['accuracy'])} |",
+              f"| macro-F1 | {fmt_ci(summary['macro_f1'])} |"]
+    cit = summary["citation"]
+    if cit["cites_gold_evidence"] is not None:
+        lines.append(f"| cited chunk holds gold evidence | {cit['cites_gold_evidence']:.3f} "
+                     f"(of {cit['n_judged']} judged) |")
+    lat = summary["latency_s"]
+    lines += [f"| latency per claim p50 / p95 | {lat['p50']:.1f} s / {lat['p95']:.1f} s |", "",
+              "| Verdict | Precision | Recall | F1 | Support |", "|---|---|---|---|---|"]
+    for v, m in summary["per_class"].items():
+        lines.append(f"| {v} | {m['precision']:.3f} | {m['recall']:.3f} | {m['f1']:.3f} | {m['support']} |")
+    lines += ["", "Confusion (rows = gold, columns = predicted):", "",
+              "| gold \\ pred | " + " | ".join(metrics.VERDICTS) + " |",
+              "|---|" + "---|" * len(metrics.VERDICTS)]
+    for g, row in summary["confusion"].items():
+        lines.append(f"| {g} | " + " | ".join(str(row[p]) for p in metrics.VERDICTS) + " |")
+    lines += ["", "| Source | n | accuracy | macro-F1 |", "|---|---|---|---|"]
+    for source, s in summary["by_source"].items():
+        lines.append(f"| {source} | {s['n']} | {s['accuracy']:.3f} | {s['macro_f1']:.3f} |")
+    return "\n".join(lines) + "\n"
+
+
+# --- main -----------------------------------------------------------------------------
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--claims", type=Path, default=DEFAULT_CLAIMS)
-    parser.add_argument("--ticker", help="Evaluate a single company")
-    parser.add_argument("--limit", type=int, help="Stop after N claims")
-    parser.add_argument("-k", type=int, default=5, help="Chunks retrieved per claim")
-    parser.add_argument("--json", type=Path, help="Write results as JSON")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", type=Path, default=CONFIG_DIR / "baseline.yaml")
+    parser.add_argument("--stage", choices=["retrieval", "verify", "e2e"], default="retrieval")
+    parser.add_argument("--split", default="test", help="train | dev | test | all")
+    parser.add_argument("--source", help="comma-separated: xbrl,text,human")
+    parser.add_argument("--ticker")
+    parser.add_argument("--sample", type=int, help="stratified sample of N claims")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--resume", action="store_true", help="skip claims already in the partial file")
+    parser.add_argument("--llm-timeout", type=float, default=900, help="seconds per LLM call")
+    parser.add_argument("--allow-fallback", action="store_true",
+                        help="let a failed Ollama call fall back to the paid provider")
     args = parser.parse_args()
 
-    setup_django()
+    cfg = yaml.safe_load(args.config.read_text())
+    claims = select_claims(cfg, args)
+    if not claims:
+        print("No claims selected.")
+        return 1
 
-    ev = Evaluator(args.claims, k=args.k)
+    setup_django(args.llm_timeout, args.allow_fallback)
+    corpus = Corpus(sorted({c.ticker for c in claims}))
+    missing = sorted({c.ticker for c in claims} - set(corpus.company_ids))
+    if missing:
+        sys.exit(f"error: no Company rows for {missing}; run seed_companies + ingest_filings")
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    stem = f"{cfg['name']}__{args.stage}__{args.split}" + (f"__sample{args.sample}" if args.sample else "")
+    partial_path = REPORT_DIR / f"{stem}.partial.jsonl"
+    done: dict[str, dict] = {}
+    if args.resume and partial_path.exists():
+        for line in partial_path.read_text().splitlines():
+            row = json.loads(line)
+            done[row["claim_id"]] = row
+    elif partial_path.exists():
+        partial_path.unlink()
+
+    print(f"{stem}: {len(claims)} claims ({len(done)} already scored)", flush=True)
     started = time.time()
-    ev.run(ticker=args.ticker, limit=args.limit)
-    summary = ev.summary()
-    ev.report(summary)
-    print(f"\nCompleted in {time.time() - started:.1f}s")
 
-    if args.json:
-        payload = {
-            "summary": summary,
-            "results": [
-                {**asdict(r), "retrieval": asdict(r.retrieval) if r.retrieval else None}
-                for r in ev.results
-            ],
-        }
-        args.json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-        print(f"Wrote {args.json}")
+    def record(claim: EvalClaim, row: dict) -> None:
+        row = {"claim_id": claim.claim_id, **row}
+        done[claim.claim_id] = row
+        with partial_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        status = row.get("error") or row.get("predicted") or f"{sum(row.get('relevance', []))} relevant"
+        print(f"  [{len(done)}/{len(claims)}] {claim.claim_id}: {status} ({row['latency_s']:.1f}s)", flush=True)
 
-    return 0 if summary.get("total") else 1
+    todo = [c for c in claims if c.claim_id not in done]
+    if args.stage == "e2e":
+        batches: list[list[EvalClaim]] = []
+        for c in todo:
+            if batches and batches[-1][0].ticker == c.ticker and len(batches[-1]) < 5:
+                batches[-1].append(c)
+            else:
+                batches.append([c])
+        for batch in batches:
+            try:
+                rows = score_e2e_batch(batch, cfg, corpus)
+            except Exception as e:  # noqa: BLE001 - recorded per claim, run continues
+                rows = [{"error": f"{type(e).__name__}: {e}", "latency_s": 0.0}] * len(batch)
+            for claim, row in zip(batch, rows):
+                record(claim, row)
+    else:
+        scorer = score_retrieval if args.stage == "retrieval" else score_verify
+        for claim in todo:
+            try:
+                row = scorer(claim, cfg, corpus)
+            except Exception as e:  # noqa: BLE001
+                row = {"error": f"{type(e).__name__}: {e}", "latency_s": 0.0}
+            record(claim, row)
+
+    rows = [done[c.claim_id] for c in claims]
+    if args.stage == "retrieval":
+        summary = summarize_retrieval(claims, rows, args.seed)
+    else:
+        summary = summarize_verification(claims, rows, args.seed)
+
+    meta = {
+        "config": cfg["name"], "config_body": cfg, "stage": args.stage, "split": args.split,
+        "source": args.source, "ticker": args.ticker, "sample": args.sample, "seed": args.seed,
+        "n_claims": len(claims), "git": git_revision(),
+        "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "wall_time_s": round(time.time() - started, 1),
+    }
+    (REPORT_DIR / f"{stem}.json").write_text(json.dumps(
+        {"meta": meta, "summary": summary, "rows": rows}, indent=2), encoding="utf-8")
+    markdown = render_markdown(meta, summary)
+    (REPORT_DIR / f"{stem}.md").write_text(markdown, encoding="utf-8")
+    print("\n" + markdown)
+    return 0 if summary.get("n_scored") else 1
 
 
 if __name__ == "__main__":

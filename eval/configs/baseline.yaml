@@ -1,0 +1,12 @@
+# The pipeline as it stands before any Phase 2/3 change: dense pgvector search
+# with nomic-embed-text (no task prefixes), top-5 passages to llama3.2:3b.
+name: baseline
+retriever:
+  strategy: dense
+  k: 5
+  max_k: 10          # retrieval stage ranks this deep for recall@10 / nDCG@10
+verifier:
+  type: llm          # apps.rag.classification.classify_claim
+datasets:
+  - xbrl_claims.jsonl
+include_human: true

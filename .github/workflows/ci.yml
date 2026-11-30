@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: thesisledger
+          POSTGRES_USER: thesisledger
+          POSTGRES_PASSWORD: thesisledger
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U thesisledger"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_POSTGRES_HOST: localhost
+      TEST_POSTGRES_PORT: "5434"
+      # The suite stubs every model call; an unreachable endpoint makes a
+      # forgotten stub fail fast instead of hanging.
+      OLLAMA_URL: http://127.0.0.1:9
+      ANTHROPIC_API_KEY: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt pyyaml
+
+      - name: Lint
+        run: ruff check backend eval
+
+      - name: Backend tests
+        working-directory: backend
+        run: python -m pytest
+
+      - name: Eval harness tests
+        run: python -m pytest -p no:django -p no:cacheprovider eval/tests

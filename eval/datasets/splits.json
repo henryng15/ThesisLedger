@@ -1,0 +1,8 @@
+{
+  "_comment": "Split by company so a verifier fine-tuned on train never sees a test company's filing. Human-written claims are always test.",
+  "MSFT": "train",
+  "NVDA": "train",
+  "XOM": "dev",
+  "AAPL": "test",
+  "V": "test"
+}
