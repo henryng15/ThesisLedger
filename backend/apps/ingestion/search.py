@@ -1,12 +1,11 @@
 """Chunk retrieval with pgvector similarity search.
 
-Provides search_chunks() for finding relevant filing passages
-given a query string. Uses cosine similarity over embeddings.
+Provides search_chunks_real() for finding relevant filing passages given a
+query string, using cosine distance over embeddings.
 """
 
 import logging
 from typing import TYPE_CHECKING
-
 
 if TYPE_CHECKING:
     from apps.ledger.models import Chunk
@@ -14,39 +13,13 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def search_chunks(
-    company_id: str,
-    query: str,
-    k: int = 5,
-) -> list["Chunk"]:
-    """Find the top-k most relevant chunks for a query.
+class RetrievalUnavailable(RuntimeError):
+    """The query could not be embedded, so no ranked retrieval is possible.
 
-    Day 1 stub: Returns first k chunks for the company.
-    Day 2: Uses real pgvector similarity search.
-
-    Args:
-        company_id: UUID of the company to search within
-        query: Text to find similar chunks for
-        k: Number of chunks to return
-
-    Returns:
-        List of Chunk objects ordered by relevance
+    Raised instead of returning unranked chunks: a verdict reached over
+    passages that were never matched to the claim looks exactly like a real
+    one, which is worse than no verdict at all.
     """
-    from apps.ledger.models import Chunk
-
-    # Stub implementation: return first k chunks for company
-    # Real implementation will use embeddings (see search_chunks_real below)
-    chunks = list(
-        Chunk.objects
-        .filter(filing__company_id=company_id)
-        .select_related("filing")
-        .order_by("filing__period_end", "ordinal")[:k]
-    )
-
-    if not chunks:
-        logger.warning(f"No chunks found for company {company_id}")
-
-    return chunks
 
 
 def search_chunks_real(
@@ -54,10 +27,7 @@ def search_chunks_real(
     query: str,
     k: int = 5,
 ) -> list["Chunk"]:
-    """Real vector similarity search using pgvector.
-
-    Requires embeddings to be populated. Falls back to stub if
-    query embedding fails.
+    """Vector similarity search using pgvector.
 
     Args:
         company_id: UUID of the company to search within
@@ -65,7 +35,10 @@ def search_chunks_real(
         k: Number of chunks to return
 
     Returns:
-        List of Chunk objects with distance annotations
+        Chunk objects ordered by relevance, each annotated with ``distance``
+
+    Raises:
+        RetrievalUnavailable: if the query embedding cannot be computed
     """
     from pgvector.django import CosineDistance
 
@@ -75,8 +48,7 @@ def search_chunks_real(
     try:
         query_embedding = get_embedding(query)
     except Exception as e:
-        logger.warning(f"Failed to get query embedding: {e}, falling back to stub")
-        return search_chunks(company_id, query, k)
+        raise RetrievalUnavailable(f"could not embed query: {e}") from e
 
     chunks = list(
         Chunk.objects
@@ -87,5 +59,8 @@ def search_chunks_real(
         .order_by("distance")[:k]
     )
 
-    logger.debug(f"Found {len(chunks)} chunks for query (first distance: {chunks[0].distance if chunks else 'N/A'})")
+    if not chunks:
+        logger.warning(f"No embedded chunks found for company {company_id}")
+    else:
+        logger.debug(f"Found {len(chunks)} chunks (first distance: {chunks[0].distance})")
     return chunks

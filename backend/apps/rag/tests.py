@@ -123,3 +123,89 @@ def test_normalizing_does_not_admit_a_fabricated_quote(monkeypatch):
 
     assert result.status == "insufficient_evidence"
     assert "quote not found" in result.explanation
+
+
+# --- retrieval failure and similarity ---------------------------------------
+
+from apps.ingestion import search  # noqa: E402
+from apps.rag import graph  # noqa: E402
+
+
+def test_retrieval_failure_yields_insufficient_evidence(monkeypatch):
+    """No ranked passages means no verdict, and the LLM is never asked."""
+
+    def unavailable(*a, **kw):
+        raise search.RetrievalUnavailable("ollama down")
+
+    def llm_must_not_run(*a, **kw):
+        raise AssertionError("classifier ran without retrieved evidence")
+
+    monkeypatch.setattr(classification, "search_chunks_real", unavailable)
+    monkeypatch.setattr(classification, "complete_json", llm_must_not_run)
+
+    result = classification.classify_claim("Services grew.", "cid", "AAPL")
+
+    assert result.status == "insufficient_evidence"
+    assert "Retrieval unavailable" in result.explanation
+    assert result.chunk_id is None
+
+
+def test_search_raises_instead_of_returning_unranked_chunks(monkeypatch):
+    """An embedding failure must surface, not degrade to 'the first k chunks'."""
+
+    def embed_fails(*a, **kw):
+        raise ConnectionError("connection refused")
+
+    monkeypatch.setattr("apps.ingestion.embeddings.get_embedding", embed_fails)
+
+    with pytest.raises(search.RetrievalUnavailable):
+        search.search_chunks_real("cid", "Services grew.", k=5)
+
+
+def test_cited_chunk_similarity_is_reported(monkeypatch):
+    near = FakeChunk(id=CHUNK.id, text=CHUNK.text, section="Item 7", distance=0.25)
+    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [near])
+    monkeypatch.setattr(
+        classification,
+        "complete_json",
+        lambda *a, **kw: ('{"status":"supported","explanation":"ok","quote":"Services revenue grew 14%"}', "ollama"),
+    )
+
+    result = classification.classify_claim("Services grew.", "cid", "AAPL")
+
+    assert result.similarity == pytest.approx(0.75)
+
+
+# --- analysis graph ----------------------------------------------------------
+
+
+def test_graph_verifies_the_claims_it_is_given(monkeypatch):
+    """Each result carries the id of the claim it verifies; nothing is re-extracted."""
+    seen = []
+
+    def fake_classify(claim_text, company_id, company_ticker):
+        seen.append(claim_text)
+        return classification.ClassificationResult(
+            status="insufficient_evidence", explanation=f"saw: {claim_text}", quote=""
+        )
+
+    def extraction_must_not_run(*a, **kw):
+        raise AssertionError("analysis re-extracted claims from the thesis")
+
+    monkeypatch.setattr(graph, "classify_claim", fake_classify)
+    monkeypatch.setattr("apps.rag.extraction.generate_claims_llm", extraction_must_not_run)
+
+    claims = [{"id": "c-2", "text": "Edited claim."}, {"id": "c-3", "text": "Third claim."}]
+    results = graph.run_analysis("t-1", claims, "cid", "AAPL")
+
+    assert seen == ["Edited claim.", "Third claim."]
+    assert [(r["claim_id"], r["explanation"]) for r in results] == [
+        ("c-2", "saw: Edited claim."),
+        ("c-3", "saw: Third claim."),
+    ]
+
+
+def test_graph_with_no_claims_returns_no_results(monkeypatch):
+    monkeypatch.setattr(graph, "classify_claim", lambda **kw: pytest.fail("nothing to classify"))
+
+    assert graph.run_analysis("t-1", [], "cid", "AAPL") == []

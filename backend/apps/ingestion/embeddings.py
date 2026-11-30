@@ -55,15 +55,19 @@ def get_embedding(text: str, model: Optional[str] = None) -> list[float]:
 def embed_chunks_batch(texts: list[str], model: Optional[str] = None) -> list[list[float]]:
     """Get embeddings for multiple texts.
 
-    Processes texts one at a time (Ollama doesn't support batching).
-    Logs progress for long batches.
+    Processes texts one at a time and logs progress for long batches.
 
     Args:
         texts: List of texts to embed
         model: Model name (defaults to settings.OLLAMA_EMBED_MODEL)
 
     Returns:
-        List of embedding vectors
+        List of embedding vectors, one per input text
+
+    Raises:
+        Any embedding error, unchanged. A placeholder vector would sit in the
+        index looking like a real one; a zero vector in particular has no
+        defined cosine distance.
     """
     embeddings = []
     total = len(texts)
@@ -71,14 +75,7 @@ def embed_chunks_batch(texts: list[str], model: Optional[str] = None) -> list[li
     for i, text in enumerate(texts):
         if i > 0 and i % 50 == 0:
             logger.info(f"Embedded {i}/{total} chunks")
-
-        try:
-            embedding = get_embedding(text, model)
-            embeddings.append(embedding)
-        except Exception as e:
-            logger.error(f"Failed to embed chunk {i}: {e}")
-            # Return zero vector as fallback
-            embeddings.append([0.0] * settings.EMBEDDING_DIM)
+        embeddings.append(get_embedding(text, model))
 
     return embeddings
 

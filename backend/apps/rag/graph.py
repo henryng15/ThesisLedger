@@ -1,23 +1,35 @@
-"""LangGraph pipeline for full thesis analysis.
+"""LangGraph pipeline for thesis analysis.
 
-Orchestrates the flow: extract claims → classify each claim → collect results.
-Designed to be resumable and support progress tracking.
+Classifies each of the thesis's *approved* claims against SEC filing evidence.
+
+The claims come in as input. Extraction is a separate, earlier step
+(`claims:generate`) whose output the user reviews, edits and approves; re-running
+it here would verify a different, freshly generated set of claims and attach
+the verdicts to the approved ones by position.
 """
 
 import logging
+import operator
 from typing import Annotated, TypedDict
 
 from langgraph.graph import END, StateGraph
 
 from apps.rag.classification import classify_claim
-from apps.rag.extraction import generate_claims_llm
 
 logger = logging.getLogger(__name__)
+
+
+class ClaimInput(TypedDict):
+    """An approved claim to verify."""
+
+    id: str
+    text: str
 
 
 class ClaimResult(TypedDict):
     """Result for a single claim."""
 
+    claim_id: str
     claim_text: str
     claim_ordinal: int
     status: str
@@ -31,28 +43,12 @@ class AnalysisState(TypedDict):
     """State passed through the analysis graph."""
 
     thesis_id: str
-    thesis_text: str
     company_id: str
     company_ticker: str
-    claims: list[str]
+    claims: list[ClaimInput]
     current_claim_idx: int
-    results: Annotated[list[ClaimResult], lambda a, b: a + b]
+    results: Annotated[list[ClaimResult], operator.add]
     error: str | None
-
-
-def extract_claims_node(state: AnalysisState) -> dict:
-    """Extract claims from thesis using LLM."""
-    logger.info(f"Extracting claims for thesis {state['thesis_id']}")
-
-    try:
-        claims = generate_claims_llm(
-            state["thesis_text"],
-            state["company_ticker"],
-        )
-        return {"claims": claims, "current_claim_idx": 0}
-    except Exception as e:
-        logger.error(f"Claim extraction failed: {e}")
-        return {"error": str(e)}
 
 
 def classify_claim_node(state: AnalysisState) -> dict:
@@ -63,35 +59,30 @@ def classify_claim_node(state: AnalysisState) -> dict:
     if idx >= len(claims):
         return {}
 
-    claim_text = claims[idx]
-    logger.info(f"Classifying claim {idx + 1}/{len(claims)}: {claim_text[:50]}...")
+    claim = claims[idx]
+    logger.info(f"Classifying claim {idx + 1}/{len(claims)}: {claim['text'][:50]}...")
 
     try:
         result = classify_claim(
-            claim_text=claim_text,
+            claim_text=claim["text"],
             company_id=state["company_id"],
             company_ticker=state["company_ticker"],
         )
-
         claim_result: ClaimResult = {
-            "claim_text": claim_text,
+            "claim_id": claim["id"],
+            "claim_text": claim["text"],
             "claim_ordinal": idx,
             "status": result.status,
             "explanation": result.explanation,
             "quote": result.quote,
             "chunk_id": result.chunk_id,
-            "similarity": None,
+            "similarity": result.similarity,
         }
-
-        return {
-            "results": [claim_result],
-            "current_claim_idx": idx + 1,
-        }
-
     except Exception as e:
         logger.error(f"Classification failed for claim {idx}: {e}")
-        claim_result: ClaimResult = {
-            "claim_text": claim_text,
+        claim_result = {
+            "claim_id": claim["id"],
+            "claim_text": claim["text"],
             "claim_ordinal": idx,
             "status": "insufficient_evidence",
             "explanation": f"Classification error: {str(e)}",
@@ -99,21 +90,15 @@ def classify_claim_node(state: AnalysisState) -> dict:
             "chunk_id": None,
             "similarity": None,
         }
-        return {
-            "results": [claim_result],
-            "current_claim_idx": idx + 1,
-        }
+
+    return {"results": [claim_result], "current_claim_idx": idx + 1}
 
 
 def should_continue(state: AnalysisState) -> str:
     """Determine if we should continue classifying or end."""
     if state.get("error"):
         return END
-
-    idx = state["current_claim_idx"]
-    claims = state["claims"]
-
-    if idx < len(claims):
+    if state["current_claim_idx"] < len(state["claims"]):
         return "classify"
     return END
 
@@ -121,16 +106,9 @@ def should_continue(state: AnalysisState) -> str:
 def build_analysis_graph() -> StateGraph:
     """Build the LangGraph for thesis analysis."""
     graph = StateGraph(AnalysisState)
-
-    # Add nodes
-    graph.add_node("extract", extract_claims_node)
     graph.add_node("classify", classify_claim_node)
-
-    # Add edges
-    graph.set_entry_point("extract")
-    graph.add_edge("extract", "classify")
+    graph.set_entry_point("classify")
     graph.add_conditional_edges("classify", should_continue)
-
     return graph.compile()
 
 
@@ -140,33 +118,32 @@ analysis_pipeline = build_analysis_graph()
 
 def run_analysis(
     thesis_id: str,
-    thesis_text: str,
+    claims: list[ClaimInput],
     company_id: str,
     company_ticker: str,
 ) -> list[ClaimResult]:
-    """Run the full analysis pipeline.
+    """Run the analysis pipeline over the given approved claims.
 
     Args:
-        thesis_id: UUID of the thesis
-        thesis_text: The thesis text
-        company_id: UUID of the company
+        thesis_id: UUID of the thesis (for logging)
+        claims: Approved claims as ``{"id", "text"}`` dicts, in display order
+        company_id: UUID of the company whose filings are searched
         company_ticker: Ticker for display
 
     Returns:
-        List of ClaimResult dicts with classification results
+        One ClaimResult per input claim, each carrying the input's ``claim_id``
     """
     initial_state: AnalysisState = {
         "thesis_id": thesis_id,
-        "thesis_text": thesis_text,
         "company_id": company_id,
         "company_ticker": company_ticker,
-        "claims": [],
+        "claims": list(claims),
         "current_claim_idx": 0,
         "results": [],
         "error": None,
     }
 
-    logger.info(f"Starting analysis pipeline for thesis {thesis_id}")
+    logger.info(f"Starting analysis pipeline for thesis {thesis_id} ({len(claims)} claims)")
 
     try:
         final_state = analysis_pipeline.invoke(initial_state)

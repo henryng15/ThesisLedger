@@ -424,3 +424,117 @@ def test_job_detail_shape_and_citation_rule(client, finished_job):
             # Contract rule: any non-insufficient verdict carries a real citation.
             assert set(evidence["source"]) == SOURCE_FIELDS
             assert evidence["quote"]
+
+
+# --- real analysis: claim mapping, retries, cache ---------------------------
+
+
+def _approve(*claims_to_approve):
+    for claim in claims_to_approve:
+        claim.is_approved = True
+        claim.save(update_fields=["is_approved"])
+
+
+@pytest.fixture
+def echo_classifier(monkeypatch):
+    """Classify by echoing the claim text, and fail if claims are re-extracted."""
+    from apps.rag import classification, graph
+
+    def fake_classify(claim_text, company_id, company_ticker):
+        return classification.ClassificationResult(
+            status="insufficient_evidence", explanation=f"saw: {claim_text}", quote=""
+        )
+
+    def extraction_must_not_run(*a, **kw):
+        raise AssertionError("analysis re-extracted claims from the thesis")
+
+    monkeypatch.setattr(graph, "classify_claim", fake_classify)
+    monkeypatch.setattr("apps.rag.extraction.generate_claims_llm", extraction_must_not_run)
+
+
+@pytest.mark.django_db
+def test_real_analysis_verifies_the_approved_claims(thesis, claims, echo_classifier):
+    """Edited, partially approved claims are what get verified, each under its own id."""
+    from apps.ledger.services import create_analysis_job, run_real_analysis
+
+    claims[1].text = "Edited claim."
+    claims[1].save(update_fields=["text"])
+    _approve(claims[1], claims[2])
+
+    job = create_analysis_job(thesis)
+    run_real_analysis(job)
+
+    job.refresh_from_db()
+    assert job.status == AnalysisJob.Status.DONE
+    assert job.progress == 2
+    assert {e.claim_id: e.explanation for e in job.evidence.all()} == {
+        claims[1].id: "saw: Edited claim.",
+        claims[2].id: "saw: Claim 2.",
+    }
+
+
+@pytest.mark.django_db
+def test_rerunning_a_job_replaces_its_evidence(thesis, claims, echo_classifier):
+    """A Celery retry runs the analysis again; it must not duplicate rows."""
+    from apps.ledger.services import create_analysis_job, fail_job, run_real_analysis
+
+    _approve(claims[0], claims[1])
+    job = create_analysis_job(thesis)
+
+    run_real_analysis(job)
+    fail_job(job, "worker lost")  # what the task does before retrying
+    run_real_analysis(job)
+
+    job.refresh_from_db()
+    assert job.evidence.count() == 2
+    assert job.status == AnalysisJob.Status.DONE
+    assert job.error == ""
+
+
+@pytest.mark.django_db
+def test_cache_key_tracks_approved_claims_and_pipeline_version(thesis, claims, settings):
+    from apps.ledger.services import compute_cache_key
+
+    _approve(claims[0])
+    base = compute_cache_key(thesis)
+    assert compute_cache_key(thesis) == base  # deterministic
+
+    claims[0].text = "Reworded claim."
+    claims[0].save(update_fields=["text"])
+    edited = compute_cache_key(thesis)
+    assert edited != base
+
+    _approve(claims[1])
+    widened = compute_cache_key(thesis)
+    assert widened != edited
+
+    settings.PIPELINE_VERSION = "next"
+    assert compute_cache_key(thesis) != widened
+
+
+@pytest.mark.django_db
+def test_analyze_after_editing_a_claim_is_not_served_from_cache(
+    client, thesis, claims, monkeypatch
+):
+    """The repeat is cached; once a claim changes, the old verdicts must not come back."""
+    # Keep Redis out of it: the job-table lookup is the cache under test.
+    monkeypatch.setattr("apps.ledger.views.get_cached_job_id", lambda key: None)
+    monkeypatch.setattr("apps.ledger.views.set_cached_job_id", lambda *a, **kw: True)
+    _approve(claims[0])
+    url = reverse("thesis-analyze", args=[thesis.id])
+
+    first = post_json(client, url).json()
+    repeat = post_json(client, url).json()
+    assert repeat["job_id"] == first["job_id"]
+    assert repeat["cached"] is True
+
+    response = client.patch(
+        reverse("claim-detail", args=[claims[0].id]),
+        {"text": "Reworded claim."},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+
+    after_edit = post_json(client, url).json()
+    assert after_edit["job_id"] != first["job_id"]
+    assert "cached" not in after_edit

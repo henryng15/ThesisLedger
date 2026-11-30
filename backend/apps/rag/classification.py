@@ -24,7 +24,7 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel, Field
 
 from apps.core.llm import complete_json
-from apps.ingestion.search import search_chunks_real
+from apps.ingestion.search import RetrievalUnavailable, search_chunks_real
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +78,10 @@ class ClassificationResult(BaseModel):
     chunk_id: Optional[str] = Field(
         default=None,
         description="ID of the chunk containing the quote"
+    )
+    similarity: Optional[float] = Field(
+        default=None,
+        description="Cosine similarity between the claim and the cited chunk"
     )
 
 
@@ -204,7 +208,16 @@ def classify_claim(
         ClassificationResult with status, explanation, and quote
     """
     # Retrieve relevant chunks
-    chunks = search_chunks_real(company_id, claim_text, k=k)
+    try:
+        chunks = search_chunks_real(company_id, claim_text, k=k)
+    except RetrievalUnavailable as e:
+        logger.error(f"Retrieval unavailable for claim {claim_text[:50]}...: {e}")
+        return ClassificationResult(
+            status="insufficient_evidence",
+            explanation=f"Retrieval unavailable, so the claim was not checked: {e}",
+            quote="",
+            chunk_id=None,
+        )
 
     if not chunks:
         logger.warning(f"No chunks found for claim classification: {claim_text[:50]}...")
@@ -266,6 +279,9 @@ def classify_claim(
                 result.chunk_id = None
             else:
                 result.chunk_id = str(matched_chunk.id)
+                distance = getattr(matched_chunk, "distance", None)
+                if distance is not None:
+                    result.similarity = 1.0 - float(distance)
 
         logger.info(f"Classified claim as {result.status}: {claim_text[:50]}...")
         return result

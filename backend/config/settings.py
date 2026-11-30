@@ -195,6 +195,10 @@ ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-opus-5")
 # Analysis mode: set to True to use real LangGraph pipeline
 USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
+# Part of the analysis cache key. Bump it whenever the model, prompt or
+# retrieval changes, so verdicts produced by the old pipeline are not served.
+PIPELINE_VERSION = env("PIPELINE_VERSION", "2")
+
 # Embedding dimension for pgvector columns (Ollama nomic-embed-text = 768).
 EMBEDDING_DIM = int(env("EMBEDDING_DIM", "768"))
 

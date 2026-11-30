@@ -60,9 +60,8 @@ cp .env.example .env
 
 ## API status
 
-Thesis and claim endpoints are backed by the database. The analysis job lifecycle is
-still a fixture until Day 4. Shapes come from [docs/api_contract.md](docs/api_contract.md)
-and `apps/ledger/tests.py` asserts them, so swapping a stub cannot drift the contract.
+Every endpoint is backed by the database. Shapes come from
+[docs/api_contract.md](docs/api_contract.md) and `apps/ledger/tests.py` asserts them.
 
 | Endpoint | State |
 |---|---|
@@ -70,11 +69,11 @@ and `apps/ledger/tests.py` asserts them, so swapping a stub cannot drift the con
 | `GET /api/companies/` | real (seeded) |
 | `POST /api/theses/` | real |
 | `GET /api/theses/{id}/` | real |
-| `POST /api/theses/{id}/claims:generate` | real persistence, claim text still mocked (LLM on Day 7) |
+| `POST /api/theses/{id}/claims:generate` | real — LLM extraction in a Celery worker; deterministic fallback claims if Ollama is unreachable |
 | `PATCH` / `DELETE /api/claims/{id}/` | real |
 | `POST /api/theses/{id}/claims:approve` | real |
-| `POST /api/theses/{id}/analyze` | validates approvals, returns a fixture job id |
-| `GET /api/jobs/{id}/` | fixture |
+| `POST /api/theses/{id}/analyze` | real — queues a job that verifies the **approved** claims (retrieval + classification) when `USE_REAL_ANALYSIS=true`, mock evidence otherwise. Repeats are served from a cache keyed on the approved claims and `PIPELINE_VERSION` |
+| `GET /api/jobs/{id}/` | real |
 
 ## Production Deployment
 

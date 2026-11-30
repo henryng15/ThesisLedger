@@ -5,9 +5,12 @@ reusable from both synchronous views and async Celery tasks.
 """
 
 import hashlib
+import json
+import logging
 import random
 from typing import TYPE_CHECKING
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -17,10 +20,28 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
+logger = logging.getLogger(__name__)
+
+
 def compute_cache_key(thesis: Thesis) -> str:
-    """SHA-256 hash of thesis text + company ticker for cache-aside."""
-    content = f"{thesis.text}:{thesis.company.ticker}"
-    return hashlib.sha256(content.encode()).hexdigest()
+    """SHA-256 over everything that determines an analysis result.
+
+    The approved claims are what actually get verified, so editing, adding or
+    un-approving one must miss the cache. PIPELINE_VERSION does the same when
+    the model, prompt or retrieval changes, so stale verdicts are not served.
+    """
+    approved = sorted(
+        (str(claim.id), claim.text) for claim in thesis.claims.filter(is_approved=True)
+    )
+    payload = json.dumps(
+        {
+            "ticker": thesis.company.ticker,
+            "claims": approved,
+            "pipeline": settings.PIPELINE_VERSION,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
 
 
 def create_analysis_job(thesis: Thesis) -> AnalysisJob:
@@ -38,10 +59,19 @@ def create_analysis_job(thesis: Thesis) -> AnalysisJob:
 
 
 def start_job(job: AnalysisJob) -> None:
-    """Mark job as running with start timestamp."""
+    """Mark job as running, clearing anything left by a previous attempt.
+
+    A Celery retry re-enters here after fail_job, so the error, progress and
+    finish time from the failed attempt must not survive into the new one.
+    """
     job.status = AnalysisJob.Status.RUNNING
     job.started_at = timezone.now()
-    job.save(update_fields=["status", "started_at", "updated_at"])
+    job.finished_at = None
+    job.error = ""
+    job.progress = 0
+    job.save(
+        update_fields=["status", "started_at", "finished_at", "error", "progress", "updated_at"]
+    )
 
 
 def complete_job(job: AnalysisJob) -> None:
@@ -117,10 +147,11 @@ def run_mock_analysis(job: AnalysisJob) -> None:
 
 
 def run_real_analysis(job: AnalysisJob) -> None:
-    """Execute real analysis using LangGraph pipeline.
+    """Verify the thesis's approved claims with the LangGraph pipeline.
 
-    Runs claim extraction and classification against SEC filings.
-    Creates Evidence records for each claim.
+    The approved claims are passed in and every result is matched back to its
+    claim by id. Evidence is replaced atomically, so a retried job neither
+    duplicates rows nor leaves a partial set behind.
     """
     from apps.ledger.models import Chunk
     from apps.rag.graph import run_analysis
@@ -130,39 +161,39 @@ def run_real_analysis(job: AnalysisJob) -> None:
 
         thesis = job.thesis
         company = thesis.company
+        claims = list(thesis.claims.filter(is_approved=True).order_by("ordinal"))
 
-        # Run the LangGraph pipeline
         results = run_analysis(
             thesis_id=str(thesis.id),
-            thesis_text=thesis.text,
+            claims=[{"id": str(claim.id), "text": claim.text} for claim in claims],
             company_id=str(company.id),
             company_ticker=company.ticker,
         )
 
-        # Get approved claims to match with results
-        claims = list(thesis.claims.filter(is_approved=True).order_by("ordinal"))
+        claims_by_id = {str(claim.id): claim for claim in claims}
+        chunk_ids = [r["chunk_id"] for r in results if r.get("chunk_id")]
+        chunks_by_id = {str(c.id): c for c in Chunk.objects.filter(id__in=chunk_ids)}
 
-        # Create Evidence records from results
-        for i, result in enumerate(results):
-            claim = claims[i] if i < len(claims) else None
-            if not claim:
-                continue
+        with transaction.atomic():
+            job.evidence.all().delete()
+            written = 0
+            for result in results:
+                claim = claims_by_id.get(result["claim_id"])
+                if claim is None:
+                    logger.warning("Dropping result for unknown claim %s", result["claim_id"])
+                    continue
+                Evidence.objects.create(
+                    job=job,
+                    claim=claim,
+                    status=result["status"],
+                    explanation=result["explanation"],
+                    quote=result.get("quote", ""),
+                    chunk=chunks_by_id.get(result.get("chunk_id") or ""),
+                    similarity=result.get("similarity"),
+                )
+                written += 1
 
-            chunk = None
-            if result.get("chunk_id"):
-                chunk = Chunk.objects.filter(id=result["chunk_id"]).first()
-
-            Evidence.objects.create(
-                job=job,
-                claim=claim,
-                status=result["status"],
-                explanation=result["explanation"],
-                quote=result.get("quote", ""),
-                chunk=chunk,
-                similarity=result.get("similarity"),
-            )
-            update_job_progress(job, i + 1)
-
+        update_job_progress(job, written)
         complete_job(job)
 
     except Exception as e:
