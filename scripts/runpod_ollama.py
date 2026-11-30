@@ -154,14 +154,38 @@ def wait_for_ollama(url: str, timeout: int = 900) -> None:
 
 
 def pull_models(url: str, models: list[str]) -> None:
+    """Pull each model, streaming progress so the proxy connection stays busy.
+
+    A non-streamed pull is one silent request lasting minutes, which the
+    HTTPS proxy in front of the pod is free to cut. The proxy can also answer
+    404 for a short while after Ollama first responds, so retry that.
+    """
     for model in models:
         started = time.time()
-        r = requests.post(f"{url}/api/pull", json={"model": model, "stream": False}, timeout=1800)
-        r.raise_for_status()
+        for attempt in range(1, 7):
+            with requests.post(f"{url}/api/pull", json={"model": model, "stream": True},
+                               stream=True, timeout=(30, 600)) as r:
+                if r.status_code == 404 and attempt < 6:
+                    print(f"  pull {model}: proxy 404 ({r.text[:120]!r}); retrying", flush=True)
+                    time.sleep(15)
+                    continue
+                if r.status_code != 200:
+                    raise RuntimeError(f"pull {model}: HTTP {r.status_code} {r.text[:300]}")
+                last: dict = {}
+                for line in r.iter_lines():
+                    if line:
+                        last = json.loads(line)
+                        if "error" in last:
+                            raise RuntimeError(f"pull {model}: {last['error']}")
+                if last.get("status") != "success":
+                    raise RuntimeError(f"pull {model}: stream ended with {last}")
+                break
         print(f"pulled {model} in {time.time() - started:.0f}s", flush=True)
     # Load the chat model now so the first timed claim does not pay for it.
-    requests.post(f"{url}/api/chat", json={"model": models[0], "stream": False,
-                  "messages": [{"role": "user", "content": "ok"}]}, timeout=600).raise_for_status()
+    r = requests.post(f"{url}/api/chat", json={"model": models[0], "stream": False,
+                      "messages": [{"role": "user", "content": "ok"}]}, timeout=600)
+    if r.status_code != 200:
+        raise RuntimeError(f"warm-up chat: HTTP {r.status_code} {r.text[:300]}")
 
 
 def up(args) -> tuple[str, str, float]:

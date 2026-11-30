@@ -78,11 +78,32 @@ chunk is the *right* one.
 |---|---|
 | Retrieval baseline, all splits | [reports/baseline__retrieval__all.md](reports/baseline__retrieval__all.md) |
 | Retrieval baseline, test | [reports/baseline__retrieval__test.md](reports/baseline__retrieval__test.md) |
+| End-to-end baseline, test (100 claims) | [reports/baseline__e2e__test.md](reports/baseline__e2e__test.md) |
 
-With gold labels, baseline dense retrieval puts the evidence in the top 5 for
-**37%** of claims (all splits). The previous metric, which graded relevance by
-the retriever's own cosine score, reported 100%.
+Baseline = dense nomic-embed-text retrieval, top-5 passages to llama3.2:3b,
+greedy decoding, run on a rented RTX 4000 Ada (`scripts/runpod_ollama.py`,
+6.9 min of pod time, about $0.03).
 
+| | Value [95% CI] |
+|---|---|
+| Retrieval success@5, all splits | 0.367 [0.293, 0.440] |
+| Retrieval success@5, test | 0.533 [0.400, 0.667] |
+| Verification accuracy, test | 0.340 [0.260, 0.440] |
+| Verification macro-F1, test | 0.227 [0.162, 0.303] |
+| Latency per claim p50 (GPU) | 2.1 s (171 s on CPU) |
+
+What the baseline shows:
+
+- **Retrieval was never at 100%.** The previous metric graded relevance by the
+  retriever's own cosine score. Against gold evidence, the right passage is in
+  the top 5 for about a third of claims across all splits.
+- **The verifier is the larger bottleneck.** 96 of 100 claims come back
+  `insufficient_evidence`; 91 of those are the model's own verdict, not the
+  citation check downgrading it. On the 60 XBRL claims with gold evidence it is
+  right on **none**, and that holds whether or not the evidence was retrieved
+  (0/32 with it in the top 5, 0/28 without). It never predicts `contradicted`.
+- It is right on every period-based `insufficient_evidence` claim (25/25), but
+  only because it answers that for nearly everything.
 ## Tests
 
 ```bash
