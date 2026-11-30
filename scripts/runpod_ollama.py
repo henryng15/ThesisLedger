@@ -165,18 +165,34 @@ def pull_models(url: str, models: list[str]) -> None:
 
 
 def up(args) -> tuple[str, str, float]:
+    """Deploy until a pod actually serves Ollama.
+
+    Some hosts sit at `runtime: null` indefinitely while "pulling" the image;
+    waiting longer on such a host only adds to the bill. After --boot-timeout
+    the pod is terminated and a fresh deploy lands on another machine.
+    """
     if STATE.exists():
         sys.exit(f"{STATE.name} exists: a pod may still be running. Run `down` first.")
-    pod_id, cost = deploy(args.gpu, args.max_price, args.cloud)
-    url = proxy_url(pod_id)
-    try:
-        wait_for_ollama(url)
-        pull_models(url, args.models.split(","))
-    except BaseException:
-        terminate(pod_id)
-        raise
-    print(f"ready: {url}", flush=True)
-    return pod_id, url, cost
+    for attempt in range(1, args.attempts + 1):
+        pod_id, cost = deploy(args.gpu, args.max_price, args.cloud)
+        url = proxy_url(pod_id)
+        try:
+            wait_for_ollama(url, timeout=args.boot_timeout)
+        except RuntimeError as e:
+            print(f"attempt {attempt}/{args.attempts}: {e}; terminating this host", flush=True)
+            terminate(pod_id)
+            continue
+        except BaseException:
+            terminate(pod_id)
+            raise
+        try:
+            pull_models(url, args.models.split(","))
+        except BaseException:
+            terminate(pod_id)
+            raise
+        print(f"ready: {url}", flush=True)
+        return pod_id, url, cost
+    raise RuntimeError(f"no pod served Ollama in {args.attempts} attempts")
 
 
 def cmd_gpus(_args) -> None:
@@ -244,6 +260,8 @@ def main() -> int:
         p.add_argument("--max-price", type=float, default=0.6, help="refuse pods billed above this $/hr")
         p.add_argument("--cloud", default="SECURE", choices=["SECURE", "COMMUNITY", "ALL"])
         p.add_argument("--models", default=",".join(DEFAULT_MODELS), help="chat model first")
+        p.add_argument("--boot-timeout", type=int, default=480, help="seconds to wait for Ollama per pod")
+        p.add_argument("--attempts", type=int, default=3, help="pods to try before giving up")
         if name == "run":
             p.add_argument("--max-minutes", type=float, default=90)
             p.add_argument("command", nargs=argparse.REMAINDER)

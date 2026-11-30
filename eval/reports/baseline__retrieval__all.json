@@ -1,0 +1,2628 @@
+{
+  "meta": {
+    "config": "baseline",
+    "config_body": {
+      "name": "baseline",
+      "retriever": {
+        "strategy": "dense",
+        "k": 5,
+        "max_k": 10
+      },
+      "verifier": {
+        "type": "llm"
+      },
+      "datasets": [
+        "xbrl_claims.jsonl"
+      ],
+      "include_human": true
+    },
+    "stage": "retrieval",
+    "split": "all",
+    "source": null,
+    "ticker": null,
+    "sample": null,
+    "seed": 0,
+    "n_claims": 150,
+    "git": "7a692fc-dirty",
+    "finished_at": "2026-11-30 23:26 UTC",
+    "wall_time_s": 265.0
+  },
+  "summary": {
+    "n_scored": 150,
+    "n_errors": 0,
+    "n_unretrievable": 0,
+    "metrics": {
+      "success@1": {
+        "value": 0.17333333333333334,
+        "ci_low": 0.12,
+        "ci_high": 0.22666666666666666
+      },
+      "success@5": {
+        "value": 0.36666666666666664,
+        "ci_low": 0.29333333333333333,
+        "ci_high": 0.44
+      },
+      "success@10": {
+        "value": 0.5533333333333333,
+        "ci_low": 0.4666666666666667,
+        "ci_high": 0.6333333333333333
+      },
+      "recall@5": {
+        "value": 0.15087037037037038,
+        "ci_low": 0.1123941798941799,
+        "ci_high": 0.1891825396825397
+      },
+      "recall@10": {
+        "value": 0.29848677248677247,
+        "ci_low": 0.24334920634920634,
+        "ci_high": 0.35114285714285715
+      },
+      "mrr": {
+        "value": 0.2604312169312169,
+        "ci_low": 0.20425661375661375,
+        "ci_high": 0.31622751322751325
+      },
+      "ndcg@10": {
+        "value": 0.20662268389190533,
+        "ci_low": 0.16572446914165387,
+        "ci_high": 0.24587153928532152
+      }
+    },
+    "latency_ms": {
+      "p50": 1778.9275065006223,
+      "p95": 3156.073955132161
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "xbrl-AAPL-CashAndCashEquivalentsAtCarryingValue-2025-09-27-value_true",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.864912348042708
+    },
+    {
+      "claim_id": "xbrl-AAPL-CostOfGoodsAndServicesSold-2024-09-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.6768176479963586
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2024-09-28-value_true",
+      "relevance": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 3.1645977750304155
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2025-09-27-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.277546113007702
+    },
+    {
+      "claim_id": "xbrl-AAPL-GrossProfit-2025-09-27-comparison_decreased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.7969589879503474
+    },
+    {
+      "claim_id": "xbrl-AAPL-GrossProfit-2025-09-27-comparison_increased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4353894130326807
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2024-09-28-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.8347052930039354
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2024-09-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.004906207032036
+    },
+    {
+      "claim_id": "xbrl-AAPL-LongTermDebtNoncurrent-2025-09-27-comparison_decreased",
+      "relevance": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.8959592980099842
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2023-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.6360063439933583
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2024-09-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.43940090801334
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2025-09-27-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4692505649873056
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2023-09-30-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.6811968560214154
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2023-09-30-value_true",
+      "relevance": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.5466157130431384
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2025-09-27-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.284375378047116
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2023-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.2479685569996946
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2024-09-28-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.3555947719723918
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2025-09-27-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.7972641149535775
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2025-09-27-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.8926255429978482
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.399617498042062
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.3849424319923855
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.5255378580186516
+    },
+    {
+      "claim_id": "xbrl-AAPL-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-28-comparison_increased",
+      "relevance": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.5022735529928468
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2022-09-24-value_true",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.3175069189746864
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2023-09-30-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4883334510377608
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2024-09-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.2221610519918613
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2024-09-28-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.3549609089968726
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-comparison_decreased",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4762614019564353
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-comparison_increased",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.1769122770056129
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.7228345510084182
+    },
+    {
+      "claim_id": "xbrl-MSFT-CashAndCashEquivalentsAtCarryingValue-2026-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.0859183910069987
+    },
+    {
+      "claim_id": "xbrl-MSFT-CostOfGoodsAndServicesSold-2025-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.8560385089949705
+    },
+    {
+      "claim_id": "xbrl-MSFT-EarningsPerShareDiluted-2025-06-30-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.487005185976159
+    },
+    {
+      "claim_id": "xbrl-MSFT-GrossProfit-2025-06-30-value_perturbed",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.2201488540158607
+    },
+    {
+      "claim_id": "xbrl-MSFT-GrossProfit-2026-06-30-comparison_decreased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.548932986042928
+    },
+    {
+      "claim_id": "xbrl-MSFT-GrossProfit-2026-06-30-comparison_increased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.1128587080165744
+    },
+    {
+      "claim_id": "xbrl-MSFT-IncomeTaxExpenseBenefit-2024-06-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.3399051009910181
+    },
+    {
+      "claim_id": "xbrl-MSFT-IncomeTaxExpenseBenefit-2025-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.3498307559639215
+    },
+    {
+      "claim_id": "xbrl-MSFT-IncomeTaxExpenseBenefit-2026-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.5558381619630381
+    },
+    {
+      "claim_id": "xbrl-MSFT-LongTermDebtNoncurrent-2026-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.2459742020000704
+    },
+    {
+      "claim_id": "xbrl-MSFT-LongTermDebtNoncurrent-2026-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.622526191000361
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetCashProvidedByUsedInOperatingActivities-2024-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.5682121849968098
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetCashProvidedByUsedInOperatingActivities-2025-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.825501850049477
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetCashProvidedByUsedInOperatingActivities-2025-06-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.6596541539765894
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetCashProvidedByUsedInOperatingActivities-2026-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6705691780080087
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetIncomeLoss-2024-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.773335219011642
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetIncomeLoss-2025-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.0358977669966407
+    },
+    {
+      "claim_id": "xbrl-MSFT-NetIncomeLoss-2026-06-30-comparison_decreased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.9019263540394604
+    },
+    {
+      "claim_id": "xbrl-MSFT-OperatingIncomeLoss-2026-06-30-comparison_decreased",
+      "relevance": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.3367537439917214
+    },
+    {
+      "claim_id": "xbrl-MSFT-PaymentsToAcquirePropertyPlantAndEquipment-2025-06-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.8414624569704756
+    },
+    {
+      "claim_id": "xbrl-MSFT-PaymentsToAcquirePropertyPlantAndEquipment-2026-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6993583120056428
+    },
+    {
+      "claim_id": "xbrl-MSFT-ResearchAndDevelopmentExpense-2024-06-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.561035624006763
+    },
+    {
+      "claim_id": "xbrl-MSFT-ResearchAndDevelopmentExpense-2025-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.772772772994358
+    },
+    {
+      "claim_id": "xbrl-MSFT-ResearchAndDevelopmentExpense-2025-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.0959925120114349
+    },
+    {
+      "claim_id": "xbrl-MSFT-RevenueFromContractWithCustomerExcludingAssessedTax-2025-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.4066742020077072
+    },
+    {
+      "claim_id": "xbrl-MSFT-RevenueFromContractWithCustomerExcludingAssessedTax-2026-06-30-value_true",
+      "relevance": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 7,
+      "latency_s": 1.0723976070294157
+    },
+    {
+      "claim_id": "xbrl-MSFT-StockholdersEquity-2024-06-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.2199902170104906
+    },
+    {
+      "claim_id": "xbrl-MSFT-StockholdersEquity-2025-06-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.5258693139767274
+    },
+    {
+      "claim_id": "xbrl-MSFT-StockholdersEquity-2025-06-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4760390989831649
+    },
+    {
+      "claim_id": "xbrl-MSFT-StockholdersEquity-2026-06-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.0707454759976827
+    },
+    {
+      "claim_id": "xbrl-NVDA-Assets-2026-01-25-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.0772656670305878
+    },
+    {
+      "claim_id": "xbrl-NVDA-CostOfRevenue-2024-01-28-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.2649019379750825
+    },
+    {
+      "claim_id": "xbrl-NVDA-CostOfRevenue-2025-01-26-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.1172847760026343
+    },
+    {
+      "claim_id": "xbrl-NVDA-GrossProfit-2024-01-28-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.4840677419560961
+    },
+    {
+      "claim_id": "xbrl-NVDA-GrossProfit-2025-01-26-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6639046510099433
+    },
+    {
+      "claim_id": "xbrl-NVDA-GrossProfit-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.0999574980232865
+    },
+    {
+      "claim_id": "xbrl-NVDA-GrossProfit-2026-01-25-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.3669310780242085
+    },
+    {
+      "claim_id": "xbrl-NVDA-IncomeTaxExpenseBenefit-2024-01-28-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.0832830810104497
+    },
+    {
+      "claim_id": "xbrl-NVDA-IncomeTaxExpenseBenefit-2025-01-26-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.7055129879736342
+    },
+    {
+      "claim_id": "xbrl-NVDA-Liabilities-2025-01-26-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.3916226769797504
+    },
+    {
+      "claim_id": "xbrl-NVDA-LongTermDebtNoncurrent-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.9590382860042155
+    },
+    {
+      "claim_id": "xbrl-NVDA-LongTermDebtNoncurrent-2026-01-25-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.20617693499662
+    },
+    {
+      "claim_id": "xbrl-NVDA-LongTermDebtNoncurrent-2026-01-25-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.8893305649980903
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetCashProvidedByUsedInOperatingActivities-2024-01-28-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.0719323810189962
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetCashProvidedByUsedInOperatingActivities-2024-01-28-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.027187960979063
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetCashProvidedByUsedInOperatingActivities-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.888333555951249
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetIncomeLoss-2025-01-26-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.8651282810023986
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetIncomeLoss-2025-01-26-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.1954262280487455
+    },
+    {
+      "claim_id": "xbrl-NVDA-NetIncomeLoss-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 2.2886868659988977
+    },
+    {
+      "claim_id": "xbrl-NVDA-OperatingIncomeLoss-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.8714897339814343
+    },
+    {
+      "claim_id": "xbrl-NVDA-ResearchAndDevelopmentExpense-2025-01-26-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.220185459998902
+    },
+    {
+      "claim_id": "xbrl-NVDA-ResearchAndDevelopmentExpense-2025-01-26-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.144598601036705
+    },
+    {
+      "claim_id": "xbrl-NVDA-ResearchAndDevelopmentExpense-2026-01-25-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.4045021869824268
+    },
+    {
+      "claim_id": "xbrl-NVDA-Revenues-2025-01-26-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.7262148659792729
+    },
+    {
+      "claim_id": "xbrl-NVDA-Revenues-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.2511946629965678
+    },
+    {
+      "claim_id": "xbrl-NVDA-Revenues-2026-01-25-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.9816127509693615
+    },
+    {
+      "claim_id": "xbrl-NVDA-Revenues-2026-01-25-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.8526335189817473
+    },
+    {
+      "claim_id": "xbrl-NVDA-StockholdersEquity-2024-01-28-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.218303236993961
+    },
+    {
+      "claim_id": "xbrl-NVDA-StockholdersEquity-2024-01-28-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 4.168284324987326
+    },
+    {
+      "claim_id": "xbrl-NVDA-StockholdersEquity-2026-01-25-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.544096077035647
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2024-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.856596758996602
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2025-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.849400569975842
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2025-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.6664054699940607
+    },
+    {
+      "claim_id": "xbrl-V-CashAndCashEquivalentsAtCarryingValue-2024-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.4658472929731943
+    },
+    {
+      "claim_id": "xbrl-V-CashAndCashEquivalentsAtCarryingValue-2025-09-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 3.2268668249598704
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2024-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.764802902005613
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2025-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 3.145655953034293
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2025-09-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.5472115989541635
+    },
+    {
+      "claim_id": "xbrl-V-Liabilities-2025-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.529910119017586
+    },
+    {
+      "claim_id": "xbrl-V-Liabilities-2025-09-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.170561847044155
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.8610994910122827
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.746408778009936
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 2.6347493930370547
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.2995760630001314
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2024-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.8470466050202958
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2025-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.2365422990405932
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.157806616043672
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 7,
+      "latency_s": 1.4978505200124346
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 7,
+      "latency_s": 1.778486907016486
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.5949061550199986
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.497750458016526
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 8,
+      "latency_s": 2.046660413965583
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2024-09-30-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.7736768110189587
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2024-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.7567533489782363
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2025-09-30-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.0018776730285026
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2023-09-30-value_true",
+      "relevance": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 2.2583180830115452
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-comparison_decreased",
+      "relevance": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.9847974890144542
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-comparison_increased",
+      "relevance": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.5696525440434925
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-value_perturbed",
+      "relevance": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.6562003639992326
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2025-09-30-comparison_increased",
+      "relevance": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.6696521950070746
+    },
+    {
+      "claim_id": "xbrl-XOM-Assets-2024-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 2.7540064759668894
+    },
+    {
+      "claim_id": "xbrl-XOM-Assets-2025-12-31-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 5,
+      "latency_s": 1.9716726390179247
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.0351755939773284
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.2422401450457983
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.060933892033063
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.7793681059847586
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 2.905734896019567
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_true",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.9459491080488078
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-value_perturbed",
+      "relevance": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 4,
+      "latency_s": 1.5494639390381053
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.8981971080065705
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.1918129940168
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 2.893530170957092
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 3.203772880951874
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-value_true",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.729540588974487
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-comparison_increased",
+      "relevance": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 2.1764916440006346
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-value_perturbed",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.805571668955963
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.998761547030881
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.941228415002115
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-value_true",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "n_relevant": 9,
+      "latency_s": 1.8552957500214688
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 7,
+      "latency_s": 1.7939087099512108
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-value_true",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 9,
+      "latency_s": 1.7051183979492635
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-comparison_increased",
+      "relevance": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 7,
+      "latency_s": 1.7202523439773358
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6623875490040518
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-value_true",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.5742302329745144
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 2,
+      "latency_s": 1.291605060978327
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.3119409779901616
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 3,
+      "latency_s": 1.4309943579719402
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2024-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6863781730062328
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-comparison_decreased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "n_relevant": 1,
+      "latency_s": 1.6305244350223802
+    },
+    {
+      "claim_id": "xbrl-XOM-StockholdersEquity-2025-12-31-comparison_increased",
+      "relevance": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "n_relevant": 6,
+      "latency_s": 1.4092364099924453
+    }
+  ]
+}
