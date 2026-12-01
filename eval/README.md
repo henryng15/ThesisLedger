@@ -18,7 +18,7 @@ whose verdict is known exactly:
 | Verdict | Templates |
 |---|---|
 | `supported` | the reported value ("Apple reported net income of $112.0 billion for fiscal year 2025."), or a comparison in the true direction |
-| `contradicted` | the value perturbed by 25–30%, or a comparison in the wrong direction |
+| `contradicted` | the value perturbed by 25-30%, or a comparison in the wrong direction |
 | `insufficient_evidence` | a fiscal year after the filing's latest period, or older than the three years a 10-K presents |
 
 Only facts filed in the ingested 10-K itself (same accession number) are used,
@@ -34,6 +34,17 @@ re-chunked; the filing text does not, so the labels survive a new chunker.
 **Splits are by company** (`datasets/splits.json`): MSFT and NVDA are train, XOM
 is dev, AAPL and V are test. A model fine-tuned on train never sees a test
 company's filing. Human claims are always test.
+
+## Corpora
+
+A result belongs to a corpus, so report filenames carry the chunk count
+(`__c2289`) and every report states the corpus it ran against. The same config
+over a wider corpus is a different measurement.
+
+| Tag | Contents | Chunks |
+|---|---|---|
+| `c1330` | one 10-K per company, 5 companies | 1,330 |
+| `c2289` | the same plus two 10-Qs per company | 2,289 |
 
 ## Running
 
@@ -74,15 +85,16 @@ chunk is the *right* one.
 
 ## Results
 
-| Report | |
-|---|---|
-| Retrieval: dense / lexical / hybrid, all splits | [baseline](reports/baseline__retrieval__all.md) · [lexical](reports/lexical__retrieval__all.md) · [hybrid](reports/hybrid__retrieval__all.md) |
-| LLM verifier, end-to-end, test | [reports/baseline__e2e__test.md](reports/baseline__e2e__test.md) |
-| NLI zero-shot / fine-tuned, end-to-end, test | [zero-shot](reports/nli_zeroshot__e2e__test.md) · [fine-tuned](reports/nli_finetuned__e2e__test.md) |
-| Hybrid retrieval + NLI, end-to-end, test | [reports/hybrid__e2e__test.md](reports/hybrid__e2e__test.md) |
-| Rerank-depth sweep, dev | [k=5](reports/hybrid__verify__dev.md) · [k=10](reports/hybrid_k10__verify__dev.md) · [k=20](reports/hybrid_k20__verify__dev.md) |
+Every figure below is a committed report under `reports/`.
 
-### Verdict backend (same retrieval, same 100 test claims)
+| Report index | |
+|---|---|
+| Retrieval, c1330 | [dense](reports/baseline__retrieval__all__c1330.md) · [lexical](reports/lexical__retrieval__all__c1330.md) · [hybrid](reports/hybrid__retrieval__all__c1330.md) |
+| Retrieval, c2289 | [dense](reports/baseline__retrieval__all__c2289.md) · [lexical](reports/lexical__retrieval__all__c2289.md) · [hybrid](reports/hybrid__retrieval__all__c2289.md) |
+| End-to-end, c1330 test | [LLM](reports/baseline__e2e__test__c1330.md) · [NLI zero-shot](reports/nli_zeroshot__e2e__test__c1330.md) · [NLI fine-tuned](reports/nli_finetuned__e2e__test__c1330.md) · [hybrid + NLI](reports/hybrid__e2e__test__c1330.md) |
+| Rerank depth, c1330 dev | [k=5](reports/hybrid__verify__dev__c1330.md) · [k=10](reports/hybrid_k10__verify__dev__c1330.md) · [k=20](reports/hybrid_k20__verify__dev__c1330.md) |
+
+### Verdict backend · corpus c1330 · 100 test claims, same retrieval
 
 | | LLM `llama3.2:3b` | NLI zero-shot | NLI fine-tuned |
 |---|---|---|---|
@@ -92,20 +104,32 @@ chunk is the *right* one.
 | Latency per claim, CPU | 171 s | 3.8 s | 3.8 s |
 
 Replacing the prompted LLM with any NLI cross-encoder more than doubles
-macro-F1; the domain fine-tune adds another 0.20 on top.
+macro-F1; the domain fine-tune adds another 0.20 on top. See
+[ml/verifier/README.md](../ml/verifier/README.md).
 
-### Retrieval (gold evidence, all splits)
+### Retrieval strategy, by corpus (150 gold-labelled claims)
 
-| Strategy | success@5 | success@10 | MRR | p50 |
-|---|---|---|---|---|
-| dense | 0.367 | 0.553 | 0.280 | 1636 ms |
-| lexical | 0.487 | 0.673 | 0.318 | **104 ms** |
-| **hybrid RRF** | **0.573** | 0.680 | 0.324 | 1371 ms |
+| Strategy | c1330 success@5 | c2289 success@5 | c2289 p50 |
+|---|---|---|---|
+| dense | 0.367 | 0.333 | 1215 ms |
+| lexical | 0.487 | **0.440** | **180 ms** |
+| hybrid RRF | **0.573** | 0.420 | 1495 ms |
 
 The claims carry exact figures, which embeddings blur and term matching does
-not. Lexical alone beats dense by 12 points and needs no embedding call at all.
+not. Two things change with the wider corpus:
 
-### What better retrieval did and did not buy
+- **Everything gets harder.** Adding two 10-Qs per company drops hybrid from
+  0.573 to 0.420, because quarters repeat each other's language and the system
+  has to tell "revenue for Q1" from "revenue for Q2". This is the realistic
+  failure, and it is why the corpus was widened with periods rather than more
+  companies - search filters by company, so a sixth company would not have made
+  a single claim harder.
+- **Fusion stops paying.** On c2289 lexical alone edges out hybrid at k=5 and
+  runs 8x faster with no embedding call at all. The intervals overlap, so
+  lexical is not provably better - but it is not worse, and it is much cheaper,
+  which makes hybrid hard to justify here.
+
+### What better retrieval did and did not buy · corpus c1330
 
 | test split | dense | hybrid |
 |---|---|---|
@@ -119,7 +143,7 @@ constraint on accuracy - does not survive this measurement. What remains is the
 verifier abstaining: 16 of 100 claims come back `insufficient_evidence` with
 the right passage in hand.
 
-### Rerank depth (dev, 44 claims)
+### Rerank depth · corpus c1330 · dev, 44 claims
 
 The verifier scores every passage it is given, so handing it a deeper pool is
 reranking without a second model:
@@ -134,6 +158,31 @@ macro-F1 plateaus at 10 and every interval overlaps, while citation correctness
 drops at both deeper settings and latency grows 2.7x. Taking the max over more
 passages finds a confident wrong passage more often than a right one, so k
 stays 5.
+
+### Task prefixes make it worse · corpus c1330
+
+`nomic-embed-text` is documented as requiring `search_document: ` on indexed
+text and `search_query: ` on queries. Measured on the same corpus, re-embedded:
+
+| | no prefix | with prefix |
+|---|---|---|
+| dense success@5 | 0.367 | **0.260** |
+| hybrid success@5 | 0.573 | **0.527** |
+| dense MRR | 0.280 | 0.197 |
+
+Dense loses 0.107, with intervals that barely overlap. Two candidate
+explanations, neither verified: a claim is a declarative statement rather than a
+query, so `search_query: ` may be the wrong framing for it; or Ollama's
+nomic-bert build already applies a prefix, making ours a second one. Either way
+the prefixes stay off, which is the default.
+
+These two runs are not reproducible from a committed report: the later corpus
+run overwrote their files before report names carried the corpus. To redo them:
+
+```bash
+cd backend && python manage.py reembed_chunks --document-prefix "search_document: "
+python eval/runner.py --stage retrieval --config eval/configs/prefix_hybrid.yaml --split all
+```
 
 ## Tests
 

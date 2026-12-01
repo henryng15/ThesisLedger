@@ -81,3 +81,5 @@ eval/reports/*.partial.jsonl
 # Verifier training filings, datasets and model artifacts (large, reproducible)
 ml/data/
 ml/artifacts/
+# Database snapshots taken before a destructive re-ingest
+backups/

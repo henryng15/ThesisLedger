@@ -150,8 +150,10 @@ class Corpus:
     """Chunk texts per company, for relevance judgements and citation checks."""
 
     def __init__(self, tickers: Sequence[str]):
-        from apps.ledger.models import Chunk, Company
+        from apps.ledger.models import Chunk, Company, Filing
 
+        self.n_filings = Filing.objects.count()
+        self.n_chunks = Chunk.objects.count()
         self.company_ids: dict[str, str] = {}
         self.chunks: dict[str, list[tuple[str, str]]] = {}
         self.text_by_id: dict[str, str] = {}
@@ -332,6 +334,8 @@ def render_markdown(meta: dict, summary: dict) -> str:
         "",
         f"- Run: {meta['finished_at']} · commit `{meta['git']}` · {meta['n_claims']} claims"
         + (f" (stratified sample, seed {meta['seed']})" if meta.get("sample") else ""),
+        f"- Corpus: {meta['corpus']['filings']} filings, {meta['corpus']['chunks']} chunks"
+        if meta.get("corpus") else "",
         f"- Config: `{json.dumps(meta['config_body'], sort_keys=True)}`",
         "- Intervals are 95% percentile bootstrap (1,000 resamples).",
         "",
@@ -407,7 +411,12 @@ def main() -> int:
         sys.exit(f"error: no Company rows for {missing}; run seed_companies + ingest_filings")
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    stem = f"{cfg['name']}__{args.stage}__{args.split}" + (f"__sample{args.sample}" if args.sample else "")
+    # The corpus is part of a result's identity: the same config over a wider
+    # corpus is a different measurement, and without this in the name the second
+    # run silently overwrites the first and the table starts comparing
+    # incomparable rows.
+    stem = (f"{cfg['name']}__{args.stage}__{args.split}__c{corpus.n_chunks}"
+            + (f"__sample{args.sample}" if args.sample else ""))
     partial_path = REPORT_DIR / f"{stem}.partial.jsonl"
     done: dict[str, dict] = {}
     if args.resume and partial_path.exists():
@@ -462,6 +471,7 @@ def main() -> int:
         "config": cfg["name"], "config_body": cfg, "stage": args.stage, "split": args.split,
         "source": args.source, "ticker": args.ticker, "sample": args.sample, "seed": args.seed,
         "n_claims": len(claims), "git": git_revision(),
+        "corpus": {"filings": corpus.n_filings, "chunks": corpus.n_chunks},
         "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "wall_time_s": round(time.time() - started, 1),
     }

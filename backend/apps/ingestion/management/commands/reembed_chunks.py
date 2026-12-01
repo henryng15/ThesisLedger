@@ -5,7 +5,10 @@ already stored: a query embedded one way cannot be compared with documents
 embedded another. This clears and rebuilds them in one pass.
 
     python manage.py reembed_chunks --dry-run
-    OLLAMA_URL=https://<pod>-11434.proxy.runpod.net python manage.py reembed_chunks
+    python manage.py reembed_chunks --ollama-url https://<pod>-11434.proxy.runpod.net
+
+settings.py loads .env with override=True, so an OLLAMA_URL in the environment
+would be ignored; the flag sets it on the settings object instead.
 """
 
 import time
@@ -23,8 +26,16 @@ class Command(BaseCommand):
     def add_arguments(self, parser) -> None:
         parser.add_argument("--dry-run", action="store_true", help="report what would change")
         parser.add_argument("--batch-size", type=int, default=None)
+        parser.add_argument("--ollama-url", default=None, help="embed through this Ollama instead")
+        parser.add_argument("--document-prefix", default=None,
+                            help="override EMBED_DOCUMENT_PREFIX for this pass")
 
     def handle(self, *args, **options) -> None:
+        if options["ollama_url"]:
+            settings.OLLAMA_URL = options["ollama_url"].rstrip("/")
+        if options["document_prefix"] is not None:
+            settings.EMBED_DOCUMENT_PREFIX = options["document_prefix"]
+
         total = Chunk.objects.count()
         self.stdout.write(
             f"{total} chunks · model {settings.OLLAMA_EMBED_MODEL} at {settings.OLLAMA_URL} · "
