@@ -26,7 +26,7 @@ QUOTE = "Services revenue reached an all-time high for the fiscal year."
 CHUNK_TEXT = f"Management discussion follows. {QUOTE} Growth was broad based."
 
 CLAIM_FIELDS = {"id", "ordinal", "text", "origin", "is_approved"}
-THESIS_FIELDS = {"id", "company", "text", "status", "claims", "created_at"}
+THESIS_FIELDS = {"id", "company", "text", "status", "claims_error", "claims", "created_at"}
 EVIDENCE_FIELDS = {"id", "status", "explanation", "quote", "similarity", "source"}
 SOURCE_FIELDS = {"chunk_id", "section", "filing_type", "period_end", "filed_at", "source_url"}
 JOB_FIELDS = {
@@ -216,7 +216,7 @@ def test_generate_claims_persists_at_most_five(client, thesis):
 
     # 202: extraction is queued, the client polls the thesis for the result.
     assert response.status_code == 202
-    assert set(response.json()) == {"thesis_id", "status", "claims"}
+    assert set(response.json()) == {"thesis_id", "status", "claims_error", "claims"}
 
     thesis.refresh_from_db()
     assert thesis.status == Thesis.Status.CLAIMS_GENERATED
@@ -538,3 +538,80 @@ def test_analyze_after_editing_a_claim_is_not_served_from_cache(
     after_edit = post_json(client, url).json()
     assert after_edit["job_id"] != first["job_id"]
     assert "cached" not in after_edit
+
+
+# --- claim generation: failure is visible, nothing is substituted -----------
+
+
+@pytest.fixture
+def extraction_fails(monkeypatch):
+    """Make the extractor fail the way a timed-out or refused API call does."""
+    from apps.rag.extraction import ClaimExtractionError
+
+    def boom(thesis_text, ticker):
+        raise ClaimExtractionError("Timeout: request timed out after 60s")
+
+    monkeypatch.setattr("apps.ledger.claim_generation.generate_claims_llm", boom)
+
+
+@pytest.mark.django_db
+def test_generate_claims_records_the_failure_and_writes_nothing(client, thesis, extraction_fails):
+    response = post_json(client, reverse("claims-generate", args=[thesis.id]))
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "llm_unavailable"
+
+    thesis.refresh_from_db()
+    assert thesis.status == Thesis.Status.CLAIMS_FAILED
+    assert "timed out" in thesis.claims_error
+    assert thesis.claims.count() == 0
+
+
+@pytest.mark.django_db
+def test_a_failure_leaves_existing_claims_alone(client, thesis, claims, extraction_fails):
+    """Regenerating and failing must not destroy the claims already reviewed."""
+    before = [(c.id, c.text) for c in thesis.claims.order_by("ordinal")]
+
+    response = post_json(client, reverse("claims-generate", args=[thesis.id]), {"force": True})
+
+    assert response.status_code == 503
+    assert [(c.id, c.text) for c in thesis.claims.order_by("ordinal")] == before
+
+
+@pytest.mark.django_db
+def test_the_failure_reason_is_in_the_thesis_payload(client, thesis, extraction_fails):
+    """The UI reads status and reason from the thesis it polls."""
+    post_json(client, reverse("claims-generate", args=[thesis.id]))
+
+    body = client.get(reverse("thesis-detail", args=[thesis.id])).json()
+
+    assert body["status"] == "claims_failed"
+    assert "timed out" in body["claims_error"]
+    assert body["claims"] == []
+
+
+@pytest.mark.django_db
+def test_a_retry_after_a_failure_succeeds_and_clears_the_reason(client, thesis, monkeypatch):
+    """Nothing blocks a second attempt: no claims exist, so force is not needed."""
+    from apps.rag.extraction import ClaimExtractionError
+
+    attempts = {"n": 0}
+
+    def flaky(thesis_text, ticker):
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise ClaimExtractionError("Error code: 429 - rate limited")
+        return ["Services revenue keeps growing.", "Gross margin expands."]
+
+    monkeypatch.setattr("apps.ledger.claim_generation.generate_claims_llm", flaky)
+
+    assert post_json(client, reverse("claims-generate", args=[thesis.id])).status_code == 503
+    assert post_json(client, reverse("claims-generate", args=[thesis.id])).status_code == 202
+
+    thesis.refresh_from_db()
+    assert thesis.status == Thesis.Status.CLAIMS_GENERATED
+    assert thesis.claims_error == ""
+    assert [c.text for c in thesis.claims.order_by("ordinal")] == [
+        "Services revenue keeps growing.",
+        "Gross margin expands.",
+    ]

@@ -313,3 +313,109 @@ def test_classify_claim_uses_nli_backend_when_configured(monkeypatch, settings):
     assert result.status == "contradicted" and result.backend == "nli"
     assert result.chunk_id == "c" and result.similarity == pytest.approx(0.7)
     assert result.scores["p_contradict"] == pytest.approx(0.9)
+
+
+# --- claim extraction: Anthropic only, no substituted claims ----------------
+
+from apps.core import llm as llm_module  # noqa: E402
+from apps.rag import extraction  # noqa: E402
+
+
+class FakeAnthropicMessage:
+    def __init__(self, text: str, stop_reason: str = "end_turn"):
+        self.content = [SimpleNamespace(type="text", text=text)]
+        self.stop_reason = stop_reason
+
+
+def fake_anthropic(monkeypatch, settings, *, reply=None, error=None, stop_reason="end_turn"):
+    """Stand in for the Anthropic SDK and record the kwargs it was called with."""
+    settings.ANTHROPIC_API_KEY = "sk-ant-test"
+    calls = {}
+
+    def create(**kwargs):
+        calls.update(kwargs)
+        if error is not None:
+            raise error
+        return FakeAnthropicMessage(reply, stop_reason)
+
+    class FakeClient:
+        def __init__(self, api_key=None, timeout=None):
+            calls["api_key"] = api_key
+            calls["timeout"] = timeout
+            self.messages = SimpleNamespace(create=create)
+
+    monkeypatch.setitem(
+        __import__("sys").modules, "anthropic", SimpleNamespace(Anthropic=FakeClient)
+    )
+    return calls
+
+
+def test_claim_extraction_uses_the_configured_haiku_model(monkeypatch, settings):
+    settings.CLAIM_EXTRACTION_MODEL = "claude-haiku-5-5"
+    settings.CLAIM_EXTRACTION_TIMEOUT_SECONDS = 42.0
+    calls = fake_anthropic(
+        monkeypatch, settings,
+        reply='{"claims":[{"text":"Services revenue keeps growing."},{"text":"Gross margin expands."}]}',
+    )
+
+    claims = extraction.generate_claims_llm("Services lift profitability.", "AAPL")
+
+    assert claims == ["Services revenue keeps growing.", "Gross margin expands."]
+    assert calls["model"] == "claude-haiku-5-5"
+    assert calls["timeout"] == 42.0
+    assert calls["api_key"] == "sk-ant-test"
+
+
+def test_claim_extraction_honours_a_model_override(monkeypatch, settings):
+    settings.CLAIM_EXTRACTION_MODEL = "claude-sonnet-5-5"
+    calls = fake_anthropic(monkeypatch, settings, reply='{"claims":["A claim."]}')
+
+    extraction.generate_claims_llm("A thesis.", "AAPL")
+
+    assert calls["model"] == "claude-sonnet-5-5"
+
+
+def test_claim_extraction_does_not_touch_ollama(monkeypatch, settings):
+    """The verifier still runs locally; this step must not depend on Ollama."""
+    fake_anthropic(monkeypatch, settings, reply='{"claims":["A claim."]}')
+    monkeypatch.setattr(
+        llm_module, "_call_ollama", lambda *a, **kw: pytest.fail("extraction called Ollama")
+    )
+
+    assert extraction.generate_claims_llm("A thesis.", "AAPL") == ["A claim."]
+
+
+def test_claim_extraction_without_a_key_fails_loudly(monkeypatch, settings):
+    settings.ANTHROPIC_API_KEY = ""
+
+    with pytest.raises(extraction.ClaimExtractionError, match="ANTHROPIC_API_KEY"):
+        extraction.generate_claims_llm("A thesis.", "AAPL")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [TimeoutError("request timed out"), RuntimeError("Error code: 429 - rate limited")],
+)
+def test_claim_extraction_surfaces_api_failures(monkeypatch, settings, error):
+    fake_anthropic(monkeypatch, settings, error=error)
+
+    with pytest.raises(extraction.ClaimExtractionError) as excinfo:
+        extraction.generate_claims_llm("A thesis.", "AAPL")
+
+    assert str(error) in str(excinfo.value)
+
+
+@pytest.mark.parametrize("reply", ["not json", '{"claims":[]}', '{"other":1}'])
+def test_claim_extraction_refuses_to_invent_claims_from_junk(monkeypatch, settings, reply):
+    """An unparseable reply is a failure, not an excuse to write sample claims."""
+    fake_anthropic(monkeypatch, settings, reply=reply)
+
+    with pytest.raises(extraction.ClaimExtractionError, match="no parseable claims"):
+        extraction.generate_claims_llm("A thesis.", "AAPL")
+
+
+def test_a_refusal_is_a_failure(monkeypatch, settings):
+    fake_anthropic(monkeypatch, settings, reply="", stop_reason="refusal")
+
+    with pytest.raises(extraction.ClaimExtractionError):
+        extraction.generate_claims_llm("A thesis.", "AAPL")

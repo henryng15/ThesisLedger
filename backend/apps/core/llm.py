@@ -63,13 +63,19 @@ def _call_ollama(system: str, chat: list[dict[str, str]], timeout: float) -> str
     return response.json()["message"]["content"]
 
 
-def _call_anthropic(system: str, chat: list[dict[str, str]], schema: Optional[dict]) -> str:
+def _call_anthropic(
+    system: str,
+    chat: list[dict[str, str]],
+    schema: Optional[dict],
+    model: Optional[str] = None,
+    timeout: Optional[float] = None,
+) -> str:
     import anthropic
 
-    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=timeout)
 
     kwargs: dict[str, Any] = {
-        "model": settings.ANTHROPIC_MODEL,
+        "model": model or settings.ANTHROPIC_MODEL,
         "max_tokens": 4096,
         "messages": chat,
         # The fallback exists to be fast, so keep reasoning shallow. Thinking
@@ -88,6 +94,39 @@ def _call_anthropic(system: str, chat: list[dict[str, str]], schema: Optional[di
         raise LLMUnavailable("Anthropic declined the request")
 
     return "".join(block.text for block in message.content if block.type == "text")
+
+
+def complete_json_anthropic(
+    prompt_value,
+    *,
+    schema: Optional[dict] = None,
+    model: Optional[str] = None,
+    timeout: Optional[float] = None,
+) -> str:
+    """Run a rendered prompt on Anthropic only, with no local fallback.
+
+    Claim extraction uses this rather than complete_json: the step is short,
+    interactive and user-facing, and on CPU the local 3B model needs minutes
+    per thesis. A silent switch of model would also make the step's behaviour
+    depend on whether Ollama happened to be up.
+
+    Raises:
+        LLMUnavailable: no API key configured, or the call failed. The caller
+            surfaces that; nothing is substituted for the claims.
+    """
+    if not settings.ANTHROPIC_API_KEY:
+        raise LLMUnavailable(
+            "ANTHROPIC_API_KEY is not set, so claim extraction cannot run. "
+            "Put the key in the environment (see .env.example)."
+        )
+
+    system, chat = _messages_from_prompt(prompt_value)
+    try:
+        return _call_anthropic(system, chat, schema, model=model, timeout=timeout)
+    except LLMUnavailable:
+        raise
+    except Exception as exc:
+        raise LLMUnavailable(f"{type(exc).__name__}: {exc}") from exc
 
 
 def complete_json(prompt_value, *, schema: Optional[dict] = None) -> tuple[str, str]:

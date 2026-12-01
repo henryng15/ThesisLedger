@@ -35,7 +35,7 @@ class ThesisSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Thesis
-        fields = ["id", "company", "text", "status", "claims", "created_at"]
+        fields = ["id", "company", "text", "status", "claims_error", "claims", "created_at"]
 
 
 class ThesisCreateSerializer(serializers.Serializer):

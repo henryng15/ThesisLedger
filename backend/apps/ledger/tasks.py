@@ -82,6 +82,17 @@ def generate_claims_task(self, thesis_id: str) -> dict:
         logger.error("Thesis %s not found", thesis_id)
         return {"thesis_id": thesis_id, "status": "not_found"}
 
-    claims = write_claims(thesis)
+    from apps.rag.extraction import ClaimExtractionError
+
+    try:
+        claims = write_claims(thesis)
+    except ClaimExtractionError as exc:
+        # write_claims has already marked the thesis CLAIMS_FAILED with the
+        # reason. No retry: extraction takes minutes on CPU, so retrying would
+        # double the wait before the user is told anything. The UI offers a
+        # retry instead.
+        logger.warning("Claim extraction failed for thesis %s: %s", thesis_id, exc)
+        return {"thesis_id": thesis_id, "status": "claims_failed", "error": str(exc)}
+
     logger.info("Generated %d claims for thesis %s", len(claims), thesis_id)
     return {"thesis_id": thesis_id, "claims": len(claims)}

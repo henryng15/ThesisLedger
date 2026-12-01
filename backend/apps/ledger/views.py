@@ -26,6 +26,7 @@ from apps.ledger.serializers import (
 )
 from apps.ledger.cache import get_cached_job_id, set_cached_job_id
 from apps.ledger.services import compute_cache_key, create_analysis_job, write_claims
+from apps.rag.extraction import ClaimExtractionError
 
 logger = logging.getLogger(__name__)
 
@@ -112,24 +113,36 @@ def claims_generate(request: Request, thesis_id: str) -> Response:
             http.HTTP_409_CONFLICT,
         )
 
-    # Extraction is an LLM call: minutes on CPU inference, well past any HTTP
-    # timeout. Hand it to a worker and let the client poll the thesis, the same
-    # shape as the analyze endpoint.
+    # Extraction is an API call that can take tens of seconds. Hand it to a
+    # worker and let the client poll the thesis, the same shape as analyze.
     try:
         from apps.ledger.tasks import generate_claims_task
 
         generate_claims_task.apply_async(args=[str(thesis.id)], retry=False)
-        claims = []
     except (ImportError, KombuOperationalError, OSError) as exc:
         logger.warning("Celery enqueue failed (%s); generating claims inline", exc)
-        claims = write_claims(thesis)
-        thesis.refresh_from_db()
+        try:
+            write_claims(thesis)
+        except ClaimExtractionError:
+            pass  # write_claims recorded the reason on the thesis
+
+    # The work may already be done: inline above, or a worker running eagerly.
+    # Report what is true now rather than the status this request started with.
+    thesis.refresh_from_db()
+    if thesis.status == Thesis.Status.CLAIMS_FAILED:
+        return api_error(
+            "llm_unavailable",
+            f"Claim extraction failed and no claims were saved: {thesis.claims_error} "
+            f"Retry this request.",
+            http.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
     return Response(
         {
             "thesis_id": str(thesis.id),
             "status": thesis.status,
-            "claims": ClaimSerializer(claims, many=True).data,
+            "claims_error": thesis.claims_error,
+            "claims": ClaimSerializer(thesis.claims.order_by("ordinal"), many=True).data,
         },
         status=http.HTTP_202_ACCEPTED,
     )

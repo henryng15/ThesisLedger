@@ -209,6 +209,13 @@ RETRIEVAL_POOL = int(env("RETRIEVAL_POOL", "30"))
 # chance that the evidence was ranked below position k.
 RETRIEVAL_K = int(env("RETRIEVAL_K", "5"))
 
+# Claim extraction runs on Anthropic, not the local model: it is a short,
+# user-facing step, and llama3.2:3b needs minutes per thesis on CPU. Haiku is
+# the default for cost; override to compare. The key comes from the
+# environment and is never committed.
+CLAIM_EXTRACTION_MODEL = env("CLAIM_EXTRACTION_MODEL", "claude-haiku-5-5")
+CLAIM_EXTRACTION_TIMEOUT_SECONDS = float(env("CLAIM_EXTRACTION_TIMEOUT_SECONDS", "60"))
+
 # Verdict backend: "nli" (fine-tuned cross-encoder in ONNX, see
 # apps/rag/verifier.py and ml/verifier/) or "llm" (prompted Ollama model).
 # nli is the default on measurement: macro-F1 0.717 against the LLM's 0.227 on

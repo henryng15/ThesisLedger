@@ -88,9 +88,9 @@ Same shape as above, with `claims` populated once generated.
 
 ## 5. `POST /api/theses/{id}/claims:generate`
 
-Extract up to 5 claims. **Asynchronous** — extraction is an LLM call that takes
-minutes on CPU inference, far longer than an HTTP request can wait, so the work
-is queued and the response returns immediately.
+Extract up to 5 claims with the Anthropic API (`CLAIM_EXTRACTION_MODEL`,
+Haiku by default). **Asynchronous** — the call can take tens of seconds, so the
+work is queued and the response returns immediately.
 
 Request body: none (or `{"force": true}` to regenerate and replace existing
 claims — the old ones are deleted, so their ids change).
@@ -98,18 +98,45 @@ claims — the old ones are deleted, so their ids change).
 Response `202`:
 
 ```json
-{ "thesis_id": "…", "status": "draft", "claims": [] }
+{ "thesis_id": "…", "status": "draft", "claims_error": "", "claims": [] }
 ```
 
 `claims` is empty and `status` is still `draft` in the normal case: the worker
 has the job but has not finished. **Poll `GET /api/theses/{id}/`** until
 `status` becomes `claims_generated`, then read `claims` from that response.
 
-If the broker is unreachable the API falls back to extracting inline, in which
-case the response already carries `status: "claims_generated"` and the claims.
-Either way, polling the thesis is the correct client behaviour.
+If the broker is unreachable the API extracts inline, in which case the
+response already carries `status: "claims_generated"` and the claims. Either
+way, polling the thesis is the correct client behaviour.
 
-Errors: `409 conflict` if claims exist and `force` is not set.
+### When extraction fails
+
+No claims are written and nothing is substituted for them. The thesis is left
+with `status: "claims_failed"` and `claims_error` holding the reason, which the
+UI shows next to a retry. Retrying is just calling this endpoint again — no
+claims exist, so `force` is not needed.
+
+The client learns about the failure one of two ways:
+
+- **While polling**, `GET /api/theses/{id}/` returns
+  `{"status": "claims_failed", "claims_error": "Timeout: …", "claims": []}`.
+- **From this request**, when the failure is already known by the time it
+  answers — the inline path, or a worker that finished first:
+
+```json
+{ "error": { "code": "llm_unavailable",
+             "message": "Claim extraction failed and no claims were saved: … Retry this request.",
+             "field": null } }
+```
+
+with status `503`.
+
+Errors: `409 conflict` if claims exist and `force` is not set; `503
+llm_unavailable` as above; `404 not_found` for an unknown thesis.
+
+Thesis payloads (`GET /api/theses/{id}/`) carry `claims_error`: the reason the
+last extraction failed, or `""`. It is cleared when extraction succeeds, so a
+stale reason cannot outlive the failure.
 
 ## 6. `PATCH /api/claims/{id}/`
 

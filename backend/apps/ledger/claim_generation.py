@@ -1,31 +1,23 @@
-"""Claim extraction seam over the LangChain pipeline, with a graceful fallback."""
+"""Claim extraction seam over the LangChain pipeline.
+
+There is deliberately no fallback here. Writing substitute claims when the
+model fails tells the user their thesis was processed when it was not.
+"""
 
 from apps.ledger.models import Claim, Thesis
-from apps.rag.extraction import generate_claims_llm
+from apps.rag.extraction import ClaimExtractionError, generate_claims_llm
 
 MAX_CLAIMS = Claim.MAX_PER_THESIS
 
-FALLBACK_CLAIM_TEXTS = [
-    "Services revenue grows faster than product revenue.",
-    "Gross margin expands as the services mix increases.",
-    "The installed base of active devices keeps growing.",
-]
+__all__ = ["ClaimExtractionError", "MAX_CLAIMS", "generate_claims"]
 
 
 def generate_claims(thesis: Thesis) -> list[str]:
     """Return at most MAX_CLAIMS testable statements extracted from the thesis.
 
-    `generate_claims_llm` already degrades to a sentence-splitting fallback when
-    Ollama is unreachable; the canned texts here are the last resort for when
-    that also comes back empty.
+    Raises:
+        ClaimExtractionError: propagated from the extractor, so the caller can
+            mark the thesis failed rather than persist anything.
     """
     ticker = thesis.company.ticker if thesis.company_id else ""
-
-    try:
-        claims = generate_claims_llm(thesis.text, ticker)
-    except Exception:
-        claims = []
-
-    if not claims:
-        return FALLBACK_CLAIM_TEXTS[:MAX_CLAIMS]
-    return claims[:MAX_CLAIMS]
+    return generate_claims_llm(thesis.text, ticker)[:MAX_CLAIMS]

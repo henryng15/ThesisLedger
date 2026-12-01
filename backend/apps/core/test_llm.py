@@ -127,8 +127,9 @@ def test_anthropic_request_shape(monkeypatch):
             return FakeAnthropicMessage('{"ok": true}')
 
     class FakeClient:
-        def __init__(self, api_key=None):
+        def __init__(self, api_key=None, timeout=None):
             captured["api_key"] = api_key
+            captured["client_timeout"] = timeout
             self.messages = FakeMessages()
 
     import anthropic

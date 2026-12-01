@@ -95,11 +95,15 @@ class Thesis(TimestampedModel):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         CLAIMS_GENERATED = "claims_generated", "Claims generated"
+        CLAIMS_FAILED = "claims_failed", "Claim extraction failed"
         APPROVED = "approved", "Approved"
         ANALYZED = "analyzed", "Analyzed"
 
     company = models.ForeignKey(Company, related_name="theses", on_delete=models.PROTECT)
     text = models.TextField()
+    # Why the last extraction attempt failed, for the UI to show next to a
+    # retry. Cleared on success, so a stale reason cannot outlive the failure.
+    claims_error = models.TextField(blank=True)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.DRAFT, db_index=True
     )

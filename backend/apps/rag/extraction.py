@@ -15,7 +15,7 @@ from typing import Optional
 
 from django.conf import settings
 
-from apps.core.llm import complete_json
+from apps.core.llm import complete_json_anthropic
 from apps.core.ollama import ollama_headers
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableSequence
@@ -130,8 +130,19 @@ def _parse_claims(content: str) -> list[str]:
     return claims[:5]
 
 
+class ClaimExtractionError(RuntimeError):
+    """Extraction produced no claims, and nothing is substituted for them.
+
+    The earlier behaviour was to fall back to splitting the thesis into
+    sentences, or to three canned texts about Apple's services mix. Both wrote
+    claims the user never asked for under a status that said the extraction had
+    succeeded, so a timeout looked like a result. The caller marks the thesis
+    failed instead and the user retries.
+    """
+
+
 def generate_claims_llm(thesis_text: str, company_ticker: str) -> list[str]:
-    """Extract claims from thesis using LLM.
+    """Extract claims from a thesis with the LLM.
 
     Args:
         thesis_text: The investment thesis text
@@ -139,58 +150,34 @@ def generate_claims_llm(thesis_text: str, company_ticker: str) -> list[str]:
 
     Returns:
         List of claim text strings (max 5)
+
+    Raises:
+        ClaimExtractionError: no API key, the call failed or timed out, or the
+            reply held nothing parseable
     """
+    model = settings.CLAIM_EXTRACTION_MODEL
     try:
-        # Same reason as classification: .with_structured_output() puts Ollama
-        # into schema-constrained decoding, which measured ~7x slower and blew
-        # past the Celery time limit. Ask for the shape and parse it ourselves.
         rendered = EXTRACTION_PROMPT.invoke({
             "thesis_text": thesis_text,
             "company": company_ticker,
         })
-        raw, backend = complete_json(rendered, schema=CLAIMS_SCHEMA)
-        if backend != "ollama":
-            logger.info("Extracted claims via %s fallback", backend)
-
-        claims = _parse_claims(raw)
-        if not claims:
-            logger.warning("Claim extraction returned nothing usable; using fallback")
-            return generate_claims_fallback(thesis_text)
-        logger.info(f"Extracted {len(claims)} claims for {company_ticker}")
-        return claims
-
+        raw = complete_json_anthropic(
+            rendered,
+            schema=CLAIMS_SCHEMA,
+            model=model,
+            timeout=settings.CLAIM_EXTRACTION_TIMEOUT_SECONDS,
+        )
     except Exception as e:
-        logger.error(f"LLM claim extraction failed: {e}")
-        # Fallback to simple extraction
-        return generate_claims_fallback(thesis_text)
+        logger.error(f"Claim extraction failed on {model}: {e}")
+        raise ClaimExtractionError(str(e)) from e
 
-
-def generate_claims_fallback(thesis_text: str) -> list[str]:
-    """Simple fallback claim extraction when LLM fails.
-
-    Splits thesis into sentences and picks the most substantive ones.
-    """
-    import re
-
-    sentences = re.split(r"[.!?]+", thesis_text)
-    claims = []
-
-    for sent in sentences:
-        sent = sent.strip()
-        # Keep sentences that look like claims (have numbers or comparisons)
-        if len(sent) > 30 and any(
-            word in sent.lower()
-            for word in ["revenue", "growth", "margin", "increase", "decrease", "market", "profit"]
-        ):
-            claims.append(sent)
-            if len(claims) >= 5:
-                break
-
-    # If we found nothing, just use first 3 sentences
+    claims = _parse_claims(raw)
     if not claims:
-        claims = [s.strip() for s in sentences[:3] if len(s.strip()) > 20]
+        logger.warning("Claim extraction returned nothing usable: %s", str(raw)[:200])
+        raise ClaimExtractionError("the model returned no parseable claims")
 
-    return claims[:5]
+    logger.info(f"Extracted {len(claims)} claims for {company_ticker}")
+    return claims
 
 
 def build_extraction_chain() -> RunnableSequence:
@@ -223,8 +210,11 @@ def generate_claims_with_chain(thesis_text: str, company_ticker: str) -> list[st
             "thesis_text": thesis_text,
             "company": company_ticker,
         })
-        return [claim.text for claim in result.claims[:5]]
-
     except Exception as e:
         logger.error(f"Chain extraction failed: {e}")
-        return generate_claims_fallback(thesis_text)
+        raise ClaimExtractionError(str(e)) from e
+
+    claims = [claim.text for claim in result.claims[:5]]
+    if not claims:
+        raise ClaimExtractionError("the chain returned no claims")
+    return claims

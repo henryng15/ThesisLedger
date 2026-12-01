@@ -204,12 +204,24 @@ def run_real_analysis(job: AnalysisJob) -> None:
 def write_claims(thesis: Thesis) -> list[Claim]:
     """Generate claims for a thesis and replace any existing ones.
 
-    Shared by the Celery task and the inline fallback, so both paths leave the
-    thesis in the same state.
-    """
-    from apps.ledger.claim_generation import generate_claims
+    Shared by the Celery task and the inline path, so both leave the thesis in
+    the same state.
 
-    texts = generate_claims(thesis)[: Claim.MAX_PER_THESIS]
+    On failure the thesis is marked CLAIMS_FAILED with the reason and the error
+    is re-raised; existing claims are left untouched. Nothing is substituted,
+    because a claim the user did not ask for, filed under a status that says
+    extraction succeeded, is worse than a visible failure they can retry.
+    """
+    from apps.ledger.claim_generation import ClaimExtractionError, generate_claims
+
+    try:
+        texts = generate_claims(thesis)[: Claim.MAX_PER_THESIS]
+    except ClaimExtractionError as e:
+        logger.warning("Claim extraction failed for thesis %s: %s", thesis.id, e)
+        thesis.status = Thesis.Status.CLAIMS_FAILED
+        thesis.claims_error = str(e)[:1000]
+        thesis.save(update_fields=["status", "claims_error", "updated_at"])
+        raise
 
     with transaction.atomic():
         thesis.claims.all().delete()
@@ -220,6 +232,7 @@ def write_claims(thesis: Thesis) -> list[Claim]:
             ]
         )
         thesis.status = Thesis.Status.CLAIMS_GENERATED
-        thesis.save(update_fields=["status", "updated_at"])
+        thesis.claims_error = ""
+        thesis.save(update_fields=["status", "claims_error", "updated_at"])
 
     return claims
