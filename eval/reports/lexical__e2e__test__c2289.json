@@ -1,0 +1,1012 @@
+{
+  "meta": {
+    "config": "lexical",
+    "config_body": {
+      "name": "lexical",
+      "retriever": {
+        "strategy": "lexical",
+        "k": 5,
+        "max_k": 10
+      },
+      "verifier": {
+        "type": "nli",
+        "model_dir": "ml/artifacts/verifier/finetuned",
+        "onnx_file": "model.onnx",
+        "entail_threshold": 0.5,
+        "contradict_threshold": 0.5
+      },
+      "datasets": [
+        "xbrl_claims.jsonl"
+      ],
+      "include_human": true
+    },
+    "stage": "e2e",
+    "split": "test",
+    "source": null,
+    "ticker": null,
+    "sample": null,
+    "seed": 0,
+    "n_claims": 100,
+    "git": "c0e8f11",
+    "corpus": {
+      "filings": 15,
+      "chunks": 2289
+    },
+    "finished_at": "2026-12-01 04:24 UTC",
+    "wall_time_s": 194.8
+  },
+  "summary": {
+    "n_scored": 100,
+    "n_errors": 0,
+    "accuracy": {
+      "value": 0.55,
+      "ci_low": 0.46,
+      "ci_high": 0.66
+    },
+    "macro_f1": {
+      "value": 0.5569430569430569,
+      "ci_low": 0.463413023679417,
+      "ci_high": 0.6622587278324984
+    },
+    "per_class": {
+      "supported": {
+        "precision": 0.8571428571428571,
+        "recall": 0.5142857142857142,
+        "f1": 0.6428571428571428,
+        "support": 35
+      },
+      "contradicted": {
+        "precision": 0.5483870967741935,
+        "recall": 0.4857142857142857,
+        "f1": 0.5151515151515151,
+        "support": 35
+      },
+      "insufficient_evidence": {
+        "precision": 0.4166666666666667,
+        "recall": 0.6666666666666666,
+        "f1": 0.5128205128205129,
+        "support": 30
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 18,
+        "contradicted": 5,
+        "insufficient_evidence": 12
+      },
+      "contradicted": {
+        "supported": 2,
+        "contradicted": 17,
+        "insufficient_evidence": 16
+      },
+      "insufficient_evidence": {
+        "supported": 1,
+        "contradicted": 9,
+        "insufficient_evidence": 20
+      }
+    },
+    "citation": {
+      "verdicts_with_citation": 52,
+      "cites_gold_evidence": 0.9459459459459459,
+      "n_judged": 37
+    },
+    "latency_s": {
+      "p50": 2.1708257065999534,
+      "p95": 2.40752253564
+    },
+    "by_source": {
+      "human": {
+        "n": 15,
+        "accuracy": 0.6,
+        "macro_f1": 0.5682539682539683
+      },
+      "xbrl": {
+        "n": 85,
+        "accuracy": 0.5411764705882353,
+        "macro_f1": 0.5473429951690821
+      }
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "xbrl-AAPL-CashAndCashEquivalentsAtCarryingValue-2025-09-27-value_true",
+      "predicted": "supported",
+      "chunk_id": "21056aad-12ec-44b7-92e9-fa932e229816",
+      "quote": "3,960 ( 3,978 ) Other ( 111 ) ( 361 ) ( 581 ) Cash used in financing activities ( 120,686 ) ( 121,983 ) ( 108,488 ) Increase/(Decrease) in cash, cash equivalents, and restricted cash and cash equivalents 5,991 ( 794 ) 5,760 Cash, cash equivalents, and restricted cash and cash equivalents, ending balances $ 35,934 $",
+      "explanation": "A passage supports the claim (verifier confidence 0.97).",
+      "cites_gold": true,
+      "latency_s": 1.9835204127999533
+    },
+    {
+      "claim_id": "xbrl-AAPL-CostOfGoodsAndServicesSold-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.9835204127999533
+    },
+    {
+      "claim_id": "xbrl-AAPL-CostOfGoodsAndServicesSold-2024-09-28-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.9835204127999533
+    },
+    {
+      "claim_id": "xbrl-AAPL-CostOfGoodsAndServicesSold-2025-09-27-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.9835204127999533
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.9835204127999533
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2024-09-28-value_true",
+      "predicted": "supported",
+      "chunk_id": "ff7d500e-4c20-47ac-8951-2f200dbbcfc4",
+      "quote": "15,408,095 15,812,547 Basic earnings per share $ 7.49 $ 6.11 $ 6.16 Diluted earnings per share $ 7.46 $ 6.08 $ 6.13 Approximately 24 million restricted stock units (\u201cRSUs\u201d) were excluded from the computation of diluted earnings per share for 2023 because their effect would have been antidilutive.",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 1.9691686309999568
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2025-09-27-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "ff7d500e-4c20-47ac-8951-2f200dbbcfc4",
+      "quote": "and 2023 (net income in millions and shares in thousands): 2025 2024 2023 Numerator: Net income $ 112,010 $ 93,736 $ 96,995 Denominator: Weighted-average basic shares outstanding 14,948,500 15,343,783 15,744,231 Effect of dilutive share-based awards 56,197 64,312 68,316 Weighted-average diluted shares 15,004,697",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 1.9691686309999568
+    },
+    {
+      "claim_id": "xbrl-AAPL-EarningsPerShareDiluted-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "9ee4d778-ad08-4123-b4b4-816d5ca80962",
+      "quote": "2026 June 28, 2025 June 27, 2026 June 28, 2025 Numerator: Net income $ 29,789 $ 23,434 $ 101,464 $ 84,544 Denominator: Weighted-average basic shares outstanding 14,656,110 14,902,886 14,692,515 14,992,898 Effect of dilutive share-based awards 58,566 45,293 57,787 58,828 Weighted-average diluted shares 14,714,676",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 1.9691686309999568
+    },
+    {
+      "claim_id": "xbrl-AAPL-GrossProfit-2025-09-27-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "0311c82a-b624-4d04-b709-6740bc2b81c1",
+      "quote": "Apple Inc. | 2025 Form 10-K | 23 Gross Margin Products and Services gross margin and gross margin percentage for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 2024 2023 Gross margin: Products $ 112,887 $ 109,633 $ 108,803 Services 82,314 71,050 60,345 Total gross margin $ 195,201 $ 180,683 $ 169,148",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 1.9691686309999568
+    },
+    {
+      "claim_id": "xbrl-AAPL-GrossProfit-2025-09-27-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "0311c82a-b624-4d04-b709-6740bc2b81c1",
+      "quote": "Apple Inc. | 2025 Form 10-K | 23 Gross Margin Products and Services gross margin and gross margin percentage for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 2024 2023 Gross margin: Products $ 112,887 $ 109,633 $ 108,803 Services 82,314 71,050 60,345 Total gross margin $ 195,201 $ 180,683 $ 169,148",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 1.9691686309999568
+    },
+    {
+      "claim_id": "xbrl-AAPL-GrossProfit-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "feb6c17a-3680-4796-8d35-4d53de56b7d1",
+      "quote": "margin: Products $ 31,525 $ 22,993 $ 108,819 $ 86,190 Services 23,245 20,725 69,963 60,670 Total gross margin $ 54,770 $ 43,718 $ 178,782 $ 146,860 Gross margin percentage: Products 40.1 % 34.5 % 39.9 % 36.9 % Services 75.6 % 75.6 % 76.3 % 75.5 % Total gross margin percentage 50.1 % 46.5 % 49.1 % 46.8 % Products Gross",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 2.4798336636000387
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.4798336636000387
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2024-09-28-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "83dd5251-33f5-4ee5-af4d-1e1c00f4b1e3",
+      "quote": "$ 15,041 $ 10,739 Tax credit carryforwards 8,643 8,856 Accrued liabilit",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.97).",
+      "cites_gold": true,
+      "latency_s": 2.4798336636000387
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2024-09-28-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "83dd5251-33f5-4ee5-af4d-1e1c00f4b1e3",
+      "quote": "income taxes $ 20,719 $ 29,749 $ 16,741 Foreign pretax earnings were $ 82.0 billion, $ 77.3 billion and $ 72.9 billion in 2025, 2024 and 2023, respectively.",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": true,
+      "latency_s": 2.4798336636000387
+    },
+    {
+      "claim_id": "xbrl-AAPL-IncomeTaxExpenseBenefit-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "4d28dbc4-8c01-4756-8e96-6d6ebafd276f",
+      "quote": "2025 Provision for income taxes $ 6,255 $ 4,530 $ 15,160 $ 10,784 Effective tax rate 17.5 % 15.5 % 17.5 % 15.0 % Statutory federal income tax rate 21 % 21 % 21 % 21 % The Company\u2019s effective tax rate for the second quarter of 2026 was lower than the statutory federal income tax rate primarily due to a lower effective",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 2.4798336636000387
+    },
+    {
+      "claim_id": "xbrl-AAPL-LongTermDebtNoncurrent-2025-09-27-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "c732ee40-d4c2-45a5-afd1-63905a163c33",
+      "quote": "debt 90,678 96,662 Less: Current portion of term debt ( 12,350 ) ( 10,912 ) Total non-current portion of term debt $ 78,328 $ 85,750 To manage interest rate risk on certain of its U.S. dollar\u2013denominated fixed-rate notes, the Company uses interest rate swaps to effectively convert the",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.91).",
+      "cites_gold": true,
+      "latency_s": 2.3818982569999205
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.28, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 2.3818982569999205
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2023-09-30-value_true",
+      "predicted": "supported",
+      "chunk_id": "21056aad-12ec-44b7-92e9-fa932e229816",
+      "quote": "urrent liabilities ( 11,076 ) 15,552 3,031 Cash generated by operating activities 111,482 118,254 110,543 Investing activities: Purchases of marketable securities ( 24,407 ) ( 48,656 ) ( 29,513 ) Proceeds from maturities of marketable securities 40,907 51,211 39,686 Proceeds from sales of marketable securities 12,890",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.3818982569999205
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2024-09-28-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "21056aad-12ec-44b7-92e9-fa932e229816",
+      "quote": "urrent liabilities ( 11,076 ) 15,552 3,031 Cash generated by operating activities 111,482 118,254 110,543 Investing activities: Purchases of marketable securities ( 24,407 ) ( 48,656 ) ( 29,513 ) Proceeds from maturities of marketable securities 40,907 51,211 39,686 Proceeds from sales of marketable securities 12,890",
+      "explanation": "A passage supports the claim (verifier confidence 0.95).",
+      "cites_gold": true,
+      "latency_s": 2.3818982569999205
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetCashProvidedByUsedInOperatingActivities-2025-09-27-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "21056aad-12ec-44b7-92e9-fa932e229816",
+      "quote": "urrent liabilities ( 11,076 ) 15,552 3,031 Cash generated by operating activities 111,482 118,254 110,543 Investing activities: Purchases of marketable securities ( 24,407 ) ( 48,656 ) ( 29,513 ) Proceeds from maturities of marketable securities 40,907 51,211 39,686 Proceeds from sales of marketable securities 12,890",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.3818982569999205
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2023-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "e098136c-fcab-4618-91f0-2273bec65c0e",
+      "quote": "CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME (In millions) Years ended September 27, 2025 September 28, 2024 September 30, 2023 Net income $ 112,010 $ 93,736 $ 96,995 Other comprehensive income/(loss): Change in foreign currency translation, net of tax ( 267 ) 395 ( 765 ) Change in unrealized gains/losses on",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.0129249108000296
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2023-09-30-value_true",
+      "predicted": "contradicted",
+      "chunk_id": "e098136c-fcab-4618-91f0-2273bec65c0e",
+      "quote": "CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME (In millions) Years ended September 27, 2025 September 28, 2024 September 30, 2023 Net income $ 112,010 $ 93,736 $ 96,995 Other comprehensive income/(loss): Change in foreign currency translation, net of tax ( 267 ) 395 ( 765 ) Change in unrealized gains/losses on",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "latency_s": 2.0129249108000296
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2025-09-27-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.0129249108000296
+    },
+    {
+      "claim_id": "xbrl-AAPL-NetIncomeLoss-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "bba58cb3-a3f7-47ee-a2dd-4bc0e52a70fa",
+      "quote": "64,839 49,884 30% Japan 6,554 5,782 13% 24,368 22,067 10% Rest of Asia Pacific 8,871 7,673 16% 30,151 25,254 19% Total net sales $ 109,417 $ 94,036 16% $ 364,357 $ 313,695 16% Americas Americas net sales increased during the third quarter and first nine months of 2026 compared to the same periods in 2025 primarily due",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.97).",
+      "cites_gold": null,
+      "latency_s": 2.0129249108000296
+    },
+    {
+      "claim_id": "xbrl-AAPL-OperatingIncomeLoss-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.0129249108000296
+    },
+    {
+      "claim_id": "xbrl-AAPL-OperatingIncomeLoss-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "dd43842b-0322-408c-8e3d-1c86628c24cc",
+      "quote": "ices 30,976 26,645 60,989 52,985 Total net sales 111,184 95,359 254,940 219,659 Cost of sales: Products 49,179 44,030 116,657 103,477 Services 7,224 6,462 14,271 13,040 Total cost of sales 56,403 50,492 130,928 116,517 Gross margin 54,781 44,867 124,012 103,142 Operating expenses: Research and development 11,419 8,550",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 2.204658041999937
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2023-09-30-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.03, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 2.204658041999937
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2024-09-28-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.10).",
+      "cites_gold": null,
+      "latency_s": 2.204658041999937
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2025-09-27-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "0311c82a-b624-4d04-b709-6740bc2b81c1",
+      "quote": "Apple Inc. | 2025 Form 10-K | 23 Gross Margin Products and Services gross margin and gross margin percentage for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 2024 2023 Gross margin: Products $ 112,887 $ 109,633 $ 108,803 Services 82,314 71,050 60,345 Total gross margin $ 195,201 $ 180,683 $ 169,148",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "latency_s": 2.204658041999937
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2025-09-27-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "89ae2773-ec78-446a-9a24-2133f27337a5",
+      "quote": "196,515 $ 160,561 22% Mac 10,352 8,046 29% 27,137 24,982 9% iPad 6,191 6,581 (6) % 21,700 21,071 3% Wearables, Home and Accessories 7,883 7,404 6% 27,277 26,673 2% Services 30,739 27,423 12% 91,728 80,408 14% Total net sales $ 109,417 $ 94,036 16% $ 364,357 $ 313,695 16% iPhone",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": null,
+      "latency_s": 2.204658041999937
+    },
+    {
+      "claim_id": "xbrl-AAPL-PaymentsToAcquirePropertyPlantAndEquipment-2025-09-27-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.02, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.8912362596000094
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.8912362596000094
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "ecfd72a4-07a8-420f-9de5-3c460c1ba99b",
+      "quote": "Operating Expenses Operating expenses for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 Change 2024 Change 2023 Research and development $ 34,550 10 % $ 31,370 5 % $ 29,915 Percentage of total net sales 8 % 8 % 8 % Selling, general and administrative $ 27,601 6 % $ 26,097 5 % $ 24,932 Percentage of",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 1.8912362596000094
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "ecfd72a4-07a8-420f-9de5-3c460c1ba99b",
+      "quote": "Operating Expenses Operating expenses for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 Change 2024 Change 2023 Research and development $ 34,550 10 % $ 31,370 5 % $ 29,915 Percentage of total net sales 8 % 8 % 8 % Selling, general and administrative $ 27,601 6 % $ 26,097 5 % $ 24,932 Percentage of",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "latency_s": 1.8912362596000094
+    },
+    {
+      "claim_id": "xbrl-AAPL-ResearchAndDevelopmentExpense-2024-09-28-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "ecfd72a4-07a8-420f-9de5-3c460c1ba99b",
+      "quote": "Operating Expenses Operating expenses for 2025, 2024 and 2023 were as follows (dollars in millions): 2025 Change 2024 Change 2023 Research and development $ 34,550 10 % $ 31,370 5 % $ 29,915 Percentage of total net sales 8 % 8 % 8 % Selling, general and administrative $ 27,601 6 % $ 26,097 5 % $ 24,932 Percentage of",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "latency_s": 1.8912362596000094
+    },
+    {
+      "claim_id": "xbrl-AAPL-RevenueFromContractWithCustomerExcludingAssessedTax-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.073968325799979
+    },
+    {
+      "claim_id": "xbrl-AAPL-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-28-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "aa4a0544-613f-4827-9f2c-3104e0aec26d",
+      "quote": "024 and 2023 (in millions): 2025 2024 2023 iPhone $ 209,586 $ 201,183 $ 200,583 Mac 33,708 29,984 29,357 iPad 28,023 26,694 28,300 Wearables, Home and Accessories 35,686 37,005 39,845 Services (1) 109,158 96,169 85,200 Total net sales $ 416,161 $ 391,035 $ 383,285 Portion of total net sales that was included in",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.073968325799979
+    },
+    {
+      "claim_id": "xbrl-AAPL-RevenueFromContractWithCustomerExcludingAssessedTax-2025-09-27-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.13).",
+      "cites_gold": null,
+      "latency_s": 2.073968325799979
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2022-09-24-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.073968325799979
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2023-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "43c7f47e-bce3-4aa8-a426-cf45f2336df9",
+      "quote": "Common stock issued 1,498 1,423 1,346 Common stock withheld related to net share settlement of equity awards ( 4,452 ) ( 3,993 ) ( 3,521 ) Share-based compensation 13,246 12,034 11,138 Ending balances 93,568 83,276 73,812 Accumulated deficit: Beginning balances ( 19,154 ) ( 214 ) ( 3,068 ) Net income 112,010 93,736",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.073968325799979
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2024-09-28-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.7752858612000637
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2024-09-28-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.7752858612000637
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.7752858612000637
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.7752858612000637
+    },
+    {
+      "claim_id": "xbrl-AAPL-StockholdersEquity-2025-09-27-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.7752858612000637
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2024-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "e7cac133-75eb-46bc-ba7a-903dc42236e0",
+      "quote": "net 27,646 26,889 Other assets 3,944 3,651 Total assets $ 99,627 $ 94,511 Liabilities Accounts payable $ 555 $ 479 Settlement payable 4,568 5,265 Customer collateral 3,625 3,524 Accrued compensation and benefits 1,863 1,538 Client incentives 10,369 9,075 Accrued liabilities 5,466 4,909 Current maturities of debt 5,569",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.243726827399951
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2025-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "ead73ee7-ff66-4770-93cb-ca05d42d3427",
+      "quote": "currency translation adjustments 6 575 Total accumulated other comprehensive income (loss) ( 146 ) 248 Total equity 35,178 37,909 Total liabilities and equity $ 94,590 $ 99,627 See accompanying notes, which are an integral part",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.243726827399951
+    },
+    {
+      "claim_id": "xbrl-V-Assets-2025-09-30-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.243726827399951
+    },
+    {
+      "claim_id": "xbrl-V-CashAndCashEquivalentsAtCarryingValue-2024-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "340d1595-6698-49af-b647-cf59f297feb1",
+      "quote": "flows as follows: September 30, 2025 2024 (in millions) Cash and cash equivalents $ 17,164 $ 11,975 Restricted cash and restricted cash equivalents: U.S. litigation escrow 2,990 3,089 Customer collateral 3,625 3,524 Prepaid expenses and other current assets 1,208 1,175 Cash, cash equivalents, restricted cash and",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.243726827399951
+    },
+    {
+      "claim_id": "xbrl-V-CashAndCashEquivalentsAtCarryingValue-2025-09-30-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "340d1595-6698-49af-b647-cf59f297feb1",
+      "quote": "flows as follows: September 30, 2025 2024 (in millions) Cash and cash equivalents $ 17,164 $ 11,975 Restricted cash and restricted cash equivalents: U.S. litigation escrow 2,990 3,089 Customer collateral 3,625 3,524 Prepaid expenses and other current assets 1,208 1,175 Cash, cash equivalents, restricted cash and",
+      "explanation": "A passage supports the claim (verifier confidence 0.93).",
+      "cites_gold": true,
+      "latency_s": 2.243726827399951
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3650706291999084
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2024-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "36389cca-9ce4-4d88-ae51-262e02649c8d",
+      "quote": "benefit ( 775 ) ( 3 %) ( 828 ) ( 4 %) ( 758 ) ( 3 %) Reassessment of an uncertain tax position \u2014 \u2014 % \u2014 \u2014 % ( 142 ) ( 1 %) Conclusion of audits \u2014 \u2014 % ( 223 ) ( 1 %) \u2014 \u2014 % Tax position taken on certain expenses ( 263 ) ( 1 %) \u2014 \u2014 % \u2014 \u2014 % Other, net ( 151 ) ( 1 %) ( 56 ) \u2014 % 1 \u2014 % Income tax provision $ 4,136 17 % $",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.97).",
+      "cites_gold": true,
+      "latency_s": 2.3650706291999084
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2025-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "36389cca-9ce4-4d88-ae51-262e02649c8d",
+      "quote": "benefit ( 775 ) ( 3 %) ( 828 ) ( 4 %) ( 758 ) ( 3 %) Reassessment of an uncertain tax position \u2014 \u2014 % \u2014 \u2014 % ( 142 ) ( 1 %) Conclusion of audits \u2014 \u2014 % ( 223 ) ( 1 %) \u2014 \u2014 % Tax position taken on certain expenses ( 263 ) ( 1 %) \u2014 \u2014 % \u2014 \u2014 % Other, net ( 151 ) ( 1 %) ( 56 ) \u2014 % 1 \u2014 % Income tax provision $ 4,136 17 % $",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "latency_s": 2.3650706291999084
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2025-09-30-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "36389cca-9ce4-4d88-ae51-262e02649c8d",
+      "quote": "benefit ( 775 ) ( 3 %) ( 828 ) ( 4 %) ( 758 ) ( 3 %) Reassessment of an uncertain tax position \u2014 \u2014 % \u2014 \u2014 % ( 142 ) ( 1 %) Conclusion of audits \u2014 \u2014 % ( 223 ) ( 1 %) \u2014 \u2014 % Tax position taken on certain expenses ( 263 ) ( 1 %) \u2014 \u2014 % \u2014 \u2014 % Other, net ( 151 ) ( 1 %) ( 56 ) \u2014 % 1 \u2014 % Income tax provision $ 4,136 17 % $",
+      "explanation": "A passage supports the claim (verifier confidence 0.73).",
+      "cites_gold": true,
+      "latency_s": 2.3650706291999084
+    },
+    {
+      "claim_id": "xbrl-V-IncomeTaxExpenseBenefit-2025-09-30-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3650706291999084
+    },
+    {
+      "claim_id": "xbrl-V-Liabilities-2025-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "e7cac133-75eb-46bc-ba7a-903dc42236e0",
+      "quote": "\u2014 Accrued litigation 3,033 1,727 Total current liabilities 35,048 26,517 Long-term debt 19,602 20,836 Deferred tax liabilities 5,549 5,301 Other liabilities 1,519 2,720 Total liabilities 61,718 55,374 Commitments and contingencies (Note 18 and Note 20) Equity Preferred stock, $ 0.0001 par value, 5 shares issued and",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.162543442599963
+    },
+    {
+      "claim_id": "xbrl-V-Liabilities-2025-09-30-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "e7cac133-75eb-46bc-ba7a-903dc42236e0",
+      "quote": "\u2014 Accrued litigation 3,033 1,727 Total current liabilities 35,048 26,517 Long-term debt 19,602 20,836 Deferred tax liabilities 5,549 5,301 Other liabilities 1,519 2,720 Total liabilities 61,718 55,374 Commitments and contingencies (Note 18 and Note 20) Equity Preferred stock, $ 0.0001 par value, 5 shares issued and",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": true,
+      "latency_s": 2.162543442599963
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.162543442599963
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.162543442599963
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-value_perturbed",
+      "predicted": "supported",
+      "chunk_id": "bf31456a-0092-4e8b-b60c-625d44b04d65",
+      "quote": "adjustments 203 575 Total accumulated other comprehensive income (loss) 22 248 Total equity 35,661 37,909 Total liabilities and equity $ 95,049 $ 99,627 See accompanying notes, which are an integral part of these unaudited consolidated fin",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.162543442599963
+    },
+    {
+      "claim_id": "xbrl-V-LongTermDebtNoncurrent-2025-09-30-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.16, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 2.3149947304000307
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3149947304000307
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2024-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "4144efca-a3b7-4f39-a388-48e08c16918f",
+      "quote": "194 ) Accrued and other liabilities ( 373 ) ( 676 ) 1,291 Accrued litigation 1,303 ( 28 ) 295 Net cash provided by (used in) operating activities 23,059 19,950 20,755 Investing Activities Purchases of property, equipment and technology ( 1,482 ) ( 1,257 ) ( 1,059 ) Purchases of investment securities \u2014 ( 4,443 ) (",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.97).",
+      "cites_gold": true,
+      "latency_s": 2.3149947304000307
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2025-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "4144efca-a3b7-4f39-a388-48e08c16918f",
+      "quote": "194 ) Accrued and other liabilities ( 373 ) ( 676 ) 1,291 Accrued litigation 1,303 ( 28 ) 295 Net cash provided by (used in) operating activities 23,059 19,950 20,755 Investing Activities Purchases of property, equipment and technology ( 1,482 ) ( 1,257 ) ( 1,059 ) Purchases of investment securities \u2014 ( 4,443 ) (",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": true,
+      "latency_s": 2.3149947304000307
+    },
+    {
+      "claim_id": "xbrl-V-NetCashProvidedByUsedInOperatingActivities-2025-09-30-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 2.3149947304000307
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.1791079705999437
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.1791079705999437
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.1791079705999437
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2024-09-30-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 2.1791079705999437
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.1791079705999437
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3286572555998646
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "5f9d75c1-982c-4202-b449-4c5dfc7dc344",
+      "quote": ") Three Months Ended June 30, Nine Months Ended June 30, 2026 2025 2026 2025 (in millions) Net income $ 5,628 $ 5,272 $ 17,502 $ 14,968 Other comprehensive income (loss): Investment securities: Net unrealized gain (loss) ( 4 ) ( 3 ) ( 13 ) ( 23 ) Income tax effect 1 1 3 5 Defined benefit pension and other",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 2.3286572555998646
+    },
+    {
+      "claim_id": "xbrl-V-NetIncomeLoss-2025-09-30-value_true",
+      "predicted": "contradicted",
+      "chunk_id": "996afce7-a35a-48e5-995b-e752c3a6517a",
+      "quote": "2026 2025 2026 2025 (in millions) Net income $ 6,021 $ 4,577 $ 11,874 $ 9,696 Other comprehensive income (loss): Investment securities: Net unrealized gain (loss) ( 7 ) 4 ( 9 ) ( 20 ) Income tax effect 2 ( 2 ) 2 4 Defined benefit pension and other postretirement plans: Net unrealized actuarial gain (loss) and prior",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "latency_s": 2.3286572555998646
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3286572555998646
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2024-09-30-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.3286572555998646
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2024-09-30-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.34048633020011
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2025-09-30-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "69ddaab7-8498-488d-968f-5f09d35d0f5b",
+      "quote": "31, Six Months Ended March 31, 2026 2025 2026 2025 (in millions, except per share data) Net revenue $ 11,230 $ 9,594 $ 22,131 $ 19,104 Operating Expenses Personnel 1,841 1,657 3,605 3,470 Marketing 545 381 955 687 Network and processing 260 224 493 431 Professional fees 238 173 446 316 Depreciation and amortization",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 2.34048633020011
+    },
+    {
+      "claim_id": "xbrl-V-OperatingIncomeLoss-2025-09-30-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.34048633020011
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2023-09-30-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 2.34048633020011
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2023-09-30-value_true",
+      "predicted": "supported",
+      "chunk_id": "1c6fcbb5-08f9-4b13-94f9-01f839213d26",
+      "quote": "revenue 14,166 12,665 11,638 12 % 9 % Other revenue 4,053 3,197 2,479 27 % 29 % Client incentives (15,751) (13,764) (12,297) 14 % 12 % Net revenue $ 40,000 $ 35,926 $ 32,653 11 % 10 % (1) Figures in the table may not recalculate exactly due to rounding.",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.34048633020011
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "1c6fcbb5-08f9-4b13-94f9-01f839213d26",
+      "quote": "revenue 14,166 12,665 11,638 12 % 9 % Other revenue 4,053 3,197 2,479 27 % 29 % Client incentives (15,751) (13,764) (12,297) 14 % 12 % Net revenue $ 40,000 $ 35,926 $ 32,653 11 % 10 % (1) Figures in the table may not recalculate exactly due to rounding.",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.4037166867999984
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "03175679-57a8-41bd-90af-ce5cf812ebb7",
+      "quote": "4,053 3,197 2,479 Client incentives ( 15,751 ) ( 13,764 ) ( 12,297 ) Net revenue $ 40,000 $ 35,926 $ 32,653 For the Years Ended September 30, 2025 2024 2023 (in millions) U.S. $ 15,633 $ 14,780 $ 14,138 International 24,367 21,146 18,515 Net revenue $ 40,000 $ 35,926 $ 32,653 For fiscal 2025, 2024, and 2023, revenue",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": true,
+      "latency_s": 2.4037166867999984
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2024-09-30-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "1c6fcbb5-08f9-4b13-94f9-01f839213d26",
+      "quote": "revenue 14,166 12,665 11,638 12 % 9 % Other revenue 4,053 3,197 2,479 27 % 29 % Client incentives (15,751) (13,764) (12,297) 14 % 12 % Net revenue $ 40,000 $ 35,926 $ 32,653 11 % 10 % (1) Figures in the table may not recalculate exactly due to rounding.",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.4037166867999984
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2025-09-30-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "03175679-57a8-41bd-90af-ce5cf812ebb7",
+      "quote": "4,053 3,197 2,479 Client incentives ( 15,751 ) ( 13,764 ) ( 12,297 ) Net revenue $ 40,000 $ 35,926 $ 32,653 For the Years Ended September 30, 2025 2024 2023 (in millions) U.S. $ 15,633 $ 14,780 $ 14,138 International 24,367 21,146 18,515 Net revenue $ 40,000 $ 35,926 $ 32,653 For fiscal 2025, 2024, and 2023, revenue",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "latency_s": 2.4037166867999984
+    },
+    {
+      "claim_id": "xbrl-V-RevenueFromContractWithCustomerExcludingAssessedTax-2025-09-30-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "a03c9c37-430c-413c-a0ae-8fb58abaa8fe",
+      "quote": "in millions) U.S. $ 4,319 $ 3,811 $ 8,482 $ 7,549 International 6,911 5,783 13,649 11,555 Net revenue $ 11,230 $ 9,594 $ 22,131 $ 19,104 For the three months ended March 31, 2026 and 2025, revenue from value-added services was $ 3.3 billion and $ 2.6 billion, respectively.",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": null,
+      "latency_s": 2.4037166867999984
+    },
+    {
+      "claim_id": "AAPL-001-C1",
+      "predicted": "supported",
+      "chunk_id": "7b3f0d21-1f71-4763-a35a-13b878162350",
+      "quote": "Apple TV \u00ae , which offers exclusive original content and live sports. Payment Services The Company offers payment services, including Apple Card \u00ae , a co-branded credit card, and Apple Pay \u00ae , a cashless payment service. Segments The Company manages its business primarily on a geographic basis.",
+      "explanation": "A passage supports the claim (verifier confidence 0.78).",
+      "cites_gold": null,
+      "latency_s": 1.6912843690000348
+    },
+    {
+      "claim_id": "AAPL-001-C2",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.19, best contradiction 0.50).",
+      "cites_gold": null,
+      "latency_s": 1.6912843690000348
+    },
+    {
+      "claim_id": "AAPL-001-C3",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.6912843690000348
+    },
+    {
+      "claim_id": "MSFT-001-C1",
+      "predicted": "supported",
+      "chunk_id": "78b009d6-08b6-4db1-8433-e3a5bfb23258",
+      "quote": "During the periods presented, we reported our financial performance based on the following three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing. Our reportable segments are described below.",
+      "explanation": "A passage supports the claim (verifier confidence 0.97).",
+      "cites_gold": null,
+      "latency_s": 1.3152105539999563
+    },
+    {
+      "claim_id": "MSFT-001-C2",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.3152105539999563
+    },
+    {
+      "claim_id": "MSFT-001-C3",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.3152105539999563
+    },
+    {
+      "claim_id": "NVDA-001-C1",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.37, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 1.5900676769997517
+    },
+    {
+      "claim_id": "NVDA-001-C2",
+      "predicted": "contradicted",
+      "chunk_id": "74e4dc03-5df2-4557-82cc-5022c8bfced0",
+      "quote": "We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Limited, or TSMC, and Samsung Electronics Co., Ltd., or Samsung, to produce our semiconductor wafers. We purchase memory from SK Hynix Inc., Micron Technology, Inc., and Samsung. We utilize CoWoS technology for semiconductor packagi",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 1.5900676769997517
+    },
+    {
+      "claim_id": "NVDA-001-C3",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "latency_s": 1.5900676769997517
+    },
+    {
+      "claim_id": "V-001-C1",
+      "predicted": "supported",
+      "chunk_id": "1749f8f7-b351-4034-85d3-16e872f73cd6",
+      "quote": "International Visa Twelve Months Ended June 30, (1) 2025 2024 2023 2025 2024 2023 2025 2024 2023 (in billions) Nominal payments volume Consumer credit $ 2,491 $ 2,356 $ 2,230 $ 3,113 $ 2,958 $ 2,810 $ 5,604 $ 5,314 $ 5,040 Consumer debit (2) 3,213 2,990 2,827 3,338 3,029 2,681 6,551 6,020 5,507 Commercial (3) 1,084",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "latency_s": 1.6657761183332696
+    },
+    {
+      "claim_id": "V-001-C2",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.03, best contradiction 0.01).",
+      "cites_gold": null,
+      "latency_s": 1.6657761183332696
+    },
+    {
+      "claim_id": "V-001-C3",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.05, best contradiction 0.02).",
+      "cites_gold": null,
+      "latency_s": 1.6657761183332696
+    },
+    {
+      "claim_id": "XOM-001-C1",
+      "predicted": "supported",
+      "chunk_id": "ca913067-d226-4b4c-acfe-9511ffa01ffb",
+      "quote": "Risk Management The Corporation\u2019s size, strong capital structure, geographic diversity, and the complementary nature of its business segments reduce the Corporation\u2019s enterprise-wide risk from changes in commodity prices, currency rates, and interest rates.",
+      "explanation": "A passage supports the claim (verifier confidence 0.57).",
+      "cites_gold": null,
+      "latency_s": 2.09470226066666
+    },
+    {
+      "claim_id": "XOM-001-C2",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.45, best contradiction 0.44).",
+      "cites_gold": null,
+      "latency_s": 2.09470226066666
+    },
+    {
+      "claim_id": "XOM-001-C3",
+      "predicted": "supported",
+      "chunk_id": "3be5eb65-ce67-43c5-9910-72b07891d97a",
+      "quote": "65.64 NGL, per barrel 20.87 28.98 47.44 \u2014 30.83 47.75 21.71 Natural gas, per thousand cubic feet 1.07 1.21 11.91 1.90 2.27 7.72 3.15 Bitumen, per barrel \u2014 46.13 \u2014 \u2014 \u2014 \u2014 46.13 Synthetic oil, per barrel \u2014 63.61 \u2014 \u2014 \u2014 \u2014 63.61 Average production costs, per oil-equivalent barrel - total 11.07 15.63 30.70 20.38 5.15 5.60",
+      "explanation": "A passage supports the claim (verifier confidence 0.96).",
+      "cites_gold": null,
+      "latency_s": 2.09470226066666
+    }
+  ]
+}

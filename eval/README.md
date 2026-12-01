@@ -92,6 +92,7 @@ Every figure below is a committed report under `reports/`.
 | Retrieval, c1330 | [dense](reports/baseline__retrieval__all__c1330.md) · [lexical](reports/lexical__retrieval__all__c1330.md) · [hybrid](reports/hybrid__retrieval__all__c1330.md) |
 | Retrieval, c2289 | [dense](reports/baseline__retrieval__all__c2289.md) · [lexical](reports/lexical__retrieval__all__c2289.md) · [hybrid](reports/hybrid__retrieval__all__c2289.md) |
 | End-to-end, c1330 test | [LLM](reports/baseline__e2e__test__c1330.md) · [NLI zero-shot](reports/nli_zeroshot__e2e__test__c1330.md) · [NLI fine-tuned](reports/nli_finetuned__e2e__test__c1330.md) · [hybrid + NLI](reports/hybrid__e2e__test__c1330.md) |
+| End-to-end, c2289 test | [lexical](reports/lexical__e2e__test__c2289.md) · [hybrid](reports/hybrid__e2e__test__c2289.md) |
 | Rerank depth, c1330 dev | [k=5](reports/hybrid__verify__dev__c1330.md) · [k=10](reports/hybrid_k10__verify__dev__c1330.md) · [k=20](reports/hybrid_k20__verify__dev__c1330.md) |
 
 ### Verdict backend · corpus c1330 · 100 test claims, same retrieval
@@ -124,10 +125,39 @@ not. Two things change with the wider corpus:
   failure, and it is why the corpus was widened with periods rather than more
   companies - search filters by company, so a sixth company would not have made
   a single claim harder.
-- **Fusion stops paying.** On c2289 lexical alone edges out hybrid at k=5 and
-  runs 8x faster with no embedding call at all. The intervals overlap, so
-  lexical is not provably better - but it is not worse, and it is much cheaper,
-  which makes hybrid hard to justify here.
+- **Lexical wins on success@5 and loses end-to-end.** See the next section:
+  success@5 turned out to be a poor proxy for the verdict.
+
+### success@5 does not predict the verdict · corpus c2289 · 100 test claims
+
+The two retrievers were run end-to-end, same verifier, same claims:
+
+| | lexical | hybrid |
+|---|---|---|
+| success@5 (retrieval stage) | **0.440** | 0.420 |
+| Accuracy | 0.550 | **0.610** |
+| Macro-F1 | 0.557 | **0.615** |
+| Macro-F1, hand-written claims | 0.568 | **0.725** |
+| Verdicts carrying a citation | 37 | **45** |
+| Cited chunk holds gold evidence | **0.946** | 0.711 |
+| Latency per claim, p50 | **2.2 s** | 3.6 s |
+
+Lexical retrieves the gold passage into the top 5 slightly more often, and still
+loses the verdict by 0.058 macro-F1. The reason is in the last two rows:
+lexical makes the system abstain more (37 citations against 45), and the
+citations it does make are almost always right. Hybrid surfaces more passages
+the verifier is willing to commit on - some wrong, more right.
+
+So a retriever that returns plausible-but-wrong passages can beat one that
+returns nothing, and ranking quality alone cannot tell you which you have. Any
+retrieval change has to be re-measured end-to-end before it is believed. This
+also corrects what the retrieval table suggested on its own: fusion does pay,
+and the shipping default stays `hybrid_rrf`.
+
+The trade is real, though. Lexical's 0.946 citation correctness is partly a
+self-selected easier subset - it only cites when the evidence is unambiguous.
+A deployment that values a trustworthy citation over a complete answer should
+prefer lexical, and the numbers for that choice are above.
 
 ### What better retrieval did and did not buy · corpus c1330
 
