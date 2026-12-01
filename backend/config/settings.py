@@ -197,18 +197,26 @@ ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-opus-5")
 # Analysis mode: set to True to use real LangGraph pipeline
 USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
-# Retrieval strategy: dense (pgvector), lexical (Postgres full-text) or
-# hybrid_rrf (both, fused by reciprocal rank over a RETRIEVAL_POOL-deep list).
-RETRIEVAL_STRATEGY = env("RETRIEVAL_STRATEGY", "dense")
+# Retrieval strategy: hybrid_rrf (dense + lexical, fused by reciprocal rank over
+# a RETRIEVAL_POOL-deep list), dense (pgvector only) or lexical (Postgres
+# full-text only). hybrid_rrf is the default on measurement: it loses to lexical
+# on success@5 and beats it end-to-end by 0.058 macro-F1, because it surfaces
+# passages the verifier will commit on. See eval/README.md.
+RETRIEVAL_STRATEGY = env("RETRIEVAL_STRATEGY", "hybrid_rrf")
 RETRIEVAL_POOL = int(env("RETRIEVAL_POOL", "30"))
 # Passages handed to the verifier. It scores each one and picks the strongest,
 # so this doubles as the rerank depth: raising it trades latency for the
 # chance that the evidence was ranked below position k.
 RETRIEVAL_K = int(env("RETRIEVAL_K", "5"))
 
-# Verdict backend: "llm" (prompted Ollama model) or "nli" (fine-tuned
-# cross-encoder in ONNX, see apps/rag/verifier.py and ml/verifier/).
-VERIFIER_BACKEND = env("VERIFIER_BACKEND", "llm")
+# Verdict backend: "nli" (fine-tuned cross-encoder in ONNX, see
+# apps/rag/verifier.py and ml/verifier/) or "llm" (prompted Ollama model).
+# nli is the default on measurement: macro-F1 0.717 against the LLM's 0.227 on
+# the same 100 test claims, and 3.8 s per claim against 171 s. See
+# eval/README.md. It needs the model in VERIFIER_MODEL_DIR; with no model the
+# verdict path fails rather than falling back, because a silent downgrade to
+# the LLM would make a run's numbers unexplainable.
+VERIFIER_BACKEND = env("VERIFIER_BACKEND", "nli")
 VERIFIER_MODEL_DIR = env("VERIFIER_MODEL_DIR", str(REPO_ROOT / "ml" / "artifacts" / "verifier" / "finetuned"))
 # fp32, deliberately: int8 dynamic quantization collapses DeBERTa-v3 to
 # near-single-class output (measured in ml/artifacts/verifier/metrics.json),

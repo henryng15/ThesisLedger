@@ -65,10 +65,20 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
       USE_REAL_ANALYSIS: ${USE_REAL_ANALYSIS:-true}
+      # The configuration eval/README.md measures. The model lives outside the
+      # ./backend mount, so it gets its own read-only mount below.
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-hybrid_rrf}
+      RETRIEVAL_POOL: ${RETRIEVAL_POOL:-30}
+      RETRIEVAL_K: ${RETRIEVAL_K:-5}
+      VERIFIER_BACKEND: ${VERIFIER_BACKEND:-nli}
+      VERIFIER_MODEL_DIR: /models/verifier/finetuned
+      EMBED_DOCUMENT_PREFIX: ${EMBED_DOCUMENT_PREFIX:-}
+      EMBED_QUERY_PREFIX: ${EMBED_QUERY_PREFIX:-}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      - ./ml/artifacts/verifier:/models/verifier:ro
     depends_on:
       db:
         condition: service_healthy
@@ -98,8 +108,18 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
       USE_REAL_ANALYSIS: ${USE_REAL_ANALYSIS:-true}
+      # The configuration eval/README.md measures. The model lives outside the
+      # ./backend mount, so it gets its own read-only mount below.
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-hybrid_rrf}
+      RETRIEVAL_POOL: ${RETRIEVAL_POOL:-30}
+      RETRIEVAL_K: ${RETRIEVAL_K:-5}
+      VERIFIER_BACKEND: ${VERIFIER_BACKEND:-nli}
+      VERIFIER_MODEL_DIR: /models/verifier/finetuned
+      EMBED_DOCUMENT_PREFIX: ${EMBED_DOCUMENT_PREFIX:-}
+      EMBED_QUERY_PREFIX: ${EMBED_QUERY_PREFIX:-}
     volumes:
       - ./backend:/app
+      - ./ml/artifacts/verifier:/models/verifier:ro
     depends_on:
       db:
         condition: service_healthy

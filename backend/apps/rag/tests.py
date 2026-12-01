@@ -19,6 +19,18 @@ class FakeChunk(SimpleNamespace):
 CHUNK = FakeChunk(id="11111111-1111-4111-8111-111111111111", text="Services revenue grew 14% this year.", section="Item 7")
 
 
+@pytest.fixture(autouse=True)
+def llm_verdict_backend(settings):
+    """Pin the verdict path these tests exercise.
+
+    The app's default is the NLI verifier, so without this the LLM citation
+    tests never reach the code they assert on - and two of them would load the
+    real ONNX model and pass for the wrong reason. The NLI tests below set it
+    back to "nli" themselves.
+    """
+    settings.VERIFIER_BACKEND = "llm"
+
+
 def _patch(monkeypatch, llm_json: str, backend: str = "ollama"):
     """Stub retrieval and the LLM gateway, leaving the citation rule real."""
     monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [CHUNK])
