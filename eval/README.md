@@ -76,44 +76,64 @@ chunk is the *right* one.
 
 | Report | |
 |---|---|
-| Retrieval baseline, all splits | [reports/baseline__retrieval__all.md](reports/baseline__retrieval__all.md) |
-| Retrieval baseline, test | [reports/baseline__retrieval__test.md](reports/baseline__retrieval__test.md) |
+| Retrieval: dense / lexical / hybrid, all splits | [baseline](reports/baseline__retrieval__all.md) · [lexical](reports/lexical__retrieval__all.md) · [hybrid](reports/hybrid__retrieval__all.md) |
 | LLM verifier, end-to-end, test | [reports/baseline__e2e__test.md](reports/baseline__e2e__test.md) |
-| NLI verifier, end-to-end, test | [reports/nli_finetuned__e2e__test.md](reports/nli_finetuned__e2e__test.md) |
-| NLI verifier, dev | [reports/nli_finetuned__verify__dev.md](reports/nli_finetuned__verify__dev.md) |
+| NLI zero-shot / fine-tuned, end-to-end, test | [zero-shot](reports/nli_zeroshot__e2e__test.md) · [fine-tuned](reports/nli_finetuned__e2e__test.md) |
+| Hybrid retrieval + NLI, end-to-end, test | [reports/hybrid__e2e__test.md](reports/hybrid__e2e__test.md) |
+| Rerank-depth sweep, dev | [k=5](reports/hybrid__verify__dev.md) · [k=10](reports/hybrid_k10__verify__dev.md) · [k=20](reports/hybrid_k20__verify__dev.md) |
 
-Same retrieval (dense nomic-embed-text, top-5), same 100 test claims, only the
-verdict backend differs:
+### Verdict backend (same retrieval, same 100 test claims)
 
-| | LLM `llama3.2:3b` | NLI fine-tuned |
+| | LLM `llama3.2:3b` | NLI zero-shot | NLI fine-tuned |
+|---|---|---|---|
+| Accuracy | 0.340 | 0.530 | **0.720** |
+| Macro-F1 | 0.227 | 0.518 | **0.717** |
+| Correct `contradicted` | 0 of 35 | - | 23 of 35 |
+| Latency per claim, CPU | 171 s | 3.8 s | 3.8 s |
+
+Replacing the prompted LLM with any NLI cross-encoder more than doubles
+macro-F1; the domain fine-tune adds another 0.20 on top.
+
+### Retrieval (gold evidence, all splits)
+
+| Strategy | success@5 | success@10 | MRR | p50 |
+|---|---|---|---|---|
+| dense | 0.367 | 0.553 | 0.280 | 1636 ms |
+| lexical | 0.487 | 0.673 | 0.318 | **104 ms** |
+| **hybrid RRF** | **0.573** | 0.680 | 0.324 | 1371 ms |
+
+The claims carry exact figures, which embeddings blur and term matching does
+not. Lexical alone beats dense by 12 points and needs no embedding call at all.
+
+### What better retrieval did and did not buy
+
+| test split | dense | hybrid |
 |---|---|---|
-| Accuracy | 0.340 [0.26, 0.44] | **0.720** [0.63, 0.81] |
-| Macro-F1 | 0.227 [0.16, 0.30] | **0.717** [0.62, 0.80] |
-| Correct `contradicted` | 0 of 35 | 23 of 35 |
-| Cited chunk holds gold evidence | - | 0.565 |
-| Latency per claim, CPU | 171 s | 3.8 s |
+| Macro-F1 | 0.717 | 0.727 |
+| Cited chunk holds gold evidence | 0.565 | **0.826** |
 
-Retrieval, measured against gold evidence rather than the retriever's own
-cosine score:
+Retrieval was wrong about *where* the evidence was far more often than it was
+wrong about the verdict. Hybrid fixes most of the citation errors and moves
+macro-F1 by 0.01. The earlier reading - that retrieval was the binding
+constraint on accuracy - does not survive this measurement. What remains is the
+verifier abstaining: 16 of 100 claims come back `insufficient_evidence` with
+the right passage in hand.
 
-| | Value [95% CI] |
-|---|---|
-| success@5, all splits | 0.367 [0.293, 0.440] |
-| success@5, test | 0.533 [0.400, 0.667] |
+### Rerank depth (dev, 44 claims)
 
-What the numbers say now:
+The verifier scores every passage it is given, so handing it a deeper pool is
+reranking without a second model:
 
-- **The verifier was the bottleneck, and it has moved.** The LLM answered
-  `insufficient_evidence` for 96 of 100 claims and got none of the 60 XBRL
-  claims with gold evidence right. A 184M-parameter cross-encoder fine-tuned on
-  the task triples macro-F1 and is 45x faster on the same CPU.
-- **Retrieval is the bottleneck now.** The verifier scores 0.862 macro-F1 when
-  handed the right passage but 0.717 through the pipeline, and the chunk it
-  cites holds the gold evidence only 56% of the time.
-- **The skill is not template memorisation.** XBRL claims come from six
-  templates shared by train and test; on the 15 hand-written claims, which share
-  none of them, the model scores higher (0.867) than on the generated ones
-  (0.694).
+| k | Macro-F1 | Cited correct | p50 |
+|---|---|---|---|
+| **5** | 0.742 | **0.500** | **3.7 s** |
+| 10 | 0.774 | 0.393 | 6.3 s |
+| 20 | 0.781 | 0.433 | 9.9 s |
+
+macro-F1 plateaus at 10 and every interval overlaps, while citation correctness
+drops at both deeper settings and latency grows 2.7x. Taking the max over more
+passages finds a confident wrong passage more often than a right one, so k
+stays 5.
 
 ## Tests
 
