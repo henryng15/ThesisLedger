@@ -78,32 +78,43 @@ chunk is the *right* one.
 |---|---|
 | Retrieval baseline, all splits | [reports/baseline__retrieval__all.md](reports/baseline__retrieval__all.md) |
 | Retrieval baseline, test | [reports/baseline__retrieval__test.md](reports/baseline__retrieval__test.md) |
-| End-to-end baseline, test (100 claims) | [reports/baseline__e2e__test.md](reports/baseline__e2e__test.md) |
+| LLM verifier, end-to-end, test | [reports/baseline__e2e__test.md](reports/baseline__e2e__test.md) |
+| NLI verifier, end-to-end, test | [reports/nli_finetuned__e2e__test.md](reports/nli_finetuned__e2e__test.md) |
+| NLI verifier, dev | [reports/nli_finetuned__verify__dev.md](reports/nli_finetuned__verify__dev.md) |
 
-Baseline = dense nomic-embed-text retrieval, top-5 passages to llama3.2:3b,
-greedy decoding, run on a rented RTX 4000 Ada (`scripts/runpod_ollama.py`,
-6.9 min of pod time, about $0.03).
+Same retrieval (dense nomic-embed-text, top-5), same 100 test claims, only the
+verdict backend differs:
+
+| | LLM `llama3.2:3b` | NLI fine-tuned |
+|---|---|---|
+| Accuracy | 0.340 [0.26, 0.44] | **0.720** [0.63, 0.81] |
+| Macro-F1 | 0.227 [0.16, 0.30] | **0.717** [0.62, 0.80] |
+| Correct `contradicted` | 0 of 35 | 23 of 35 |
+| Cited chunk holds gold evidence | - | 0.565 |
+| Latency per claim, CPU | 171 s | 3.8 s |
+
+Retrieval, measured against gold evidence rather than the retriever's own
+cosine score:
 
 | | Value [95% CI] |
 |---|---|
-| Retrieval success@5, all splits | 0.367 [0.293, 0.440] |
-| Retrieval success@5, test | 0.533 [0.400, 0.667] |
-| Verification accuracy, test | 0.340 [0.260, 0.440] |
-| Verification macro-F1, test | 0.227 [0.162, 0.303] |
-| Latency per claim p50 (GPU) | 2.1 s (171 s on CPU) |
+| success@5, all splits | 0.367 [0.293, 0.440] |
+| success@5, test | 0.533 [0.400, 0.667] |
 
-What the baseline shows:
+What the numbers say now:
 
-- **Retrieval was never at 100%.** The previous metric graded relevance by the
-  retriever's own cosine score. Against gold evidence, the right passage is in
-  the top 5 for about a third of claims across all splits.
-- **The verifier is the larger bottleneck.** 96 of 100 claims come back
-  `insufficient_evidence`; 91 of those are the model's own verdict, not the
-  citation check downgrading it. On the 60 XBRL claims with gold evidence it is
-  right on **none**, and that holds whether or not the evidence was retrieved
-  (0/32 with it in the top 5, 0/28 without). It never predicts `contradicted`.
-- It is right on every period-based `insufficient_evidence` claim (25/25), but
-  only because it answers that for nearly everything.
+- **The verifier was the bottleneck, and it has moved.** The LLM answered
+  `insufficient_evidence` for 96 of 100 claims and got none of the 60 XBRL
+  claims with gold evidence right. A 184M-parameter cross-encoder fine-tuned on
+  the task triples macro-F1 and is 45x faster on the same CPU.
+- **Retrieval is the bottleneck now.** The verifier scores 0.862 macro-F1 when
+  handed the right passage but 0.717 through the pipeline, and the chunk it
+  cites holds the gold evidence only 56% of the time.
+- **The skill is not template memorisation.** XBRL claims come from six
+  templates shared by train and test; on the 15 hand-written claims, which share
+  none of them, the model scores higher (0.867) than on the generated ones
+  (0.694).
+
 ## Tests
 
 ```bash

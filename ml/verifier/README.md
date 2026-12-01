@@ -100,5 +100,73 @@ Thresholds are tuned on dev; `tune_thresholds.py` refuses a test-split report.
 
 ## Results
 
-Filled in from `ml/artifacts/verifier/metrics.json` and the eval reports once a
-full run lands.
+Trained on an A40 for 19.8 minutes (`scripts/runpod_job.py`, $0.69 of pod time).
+
+**On gold-paired premises** (1,245 dev pairs, 4 companies held out of training):
+
+| Model | Accuracy | Macro-F1 |
+|---|---|---|
+| DeBERTa-v3 NLI, zero-shot | 0.459 | 0.366 |
+| **fine-tuned** | **0.873** | **0.862** |
+| fine-tuned, ONNX fp32 | 0.868 | 0.853 |
+| fine-tuned, ONNX int8 | 0.433 | 0.201 |
+
+int8 dynamic quantization returns *identical* numbers for the base and
+fine-tuned graphs, which is what a collapse to near-single-class output looks
+like. DeBERTa-v3's disentangled attention is known to quantize badly. The fp32
+graph is 190 MB, so it ships instead.
+
+**Through the app's pipeline** (dense retrieval, top-5 passages, test split,
+`eval/reports/nli_finetuned__e2e__test.md`):
+
+| | LLM (`llama3.2:3b`) | NLI fine-tuned |
+|---|---|---|
+| Accuracy | 0.340 [0.26, 0.44] | **0.720** [0.63, 0.81] |
+| Macro-F1 | 0.227 [0.16, 0.30] | **0.717** [0.62, 0.80] |
+| Latency per claim (CPU) | 171 s | **3.8 s** |
+| Correct `contradicted` | 0 of 35 | 23 of 35 |
+
+The gap between 0.862 on gold-paired premises and 0.717 through the pipeline is
+retrieval: the cited chunk holds the gold evidence only 56% of the time. That
+is now the binding constraint, which it was not before.
+
+### Did it learn the task or the templates?
+
+XBRL claims are generated from six sentence templates, and training and test
+claims share them, so a high score could mean template memorisation. The 15
+hand-written claims in `eval/claims.json` are the control - different wording,
+written by a person:
+
+| Claim source | n | Accuracy | Macro-F1 |
+|---|---|---|---|
+| hand-written | 15 | 0.867 | 0.861 |
+| XBRL-generated | 85 | 0.694 | 0.688 |
+
+It scores **higher** on the hand-written claims, so the skill transfers past the
+templates. The 15-claim sample is small, so treat the exact figure loosely; what
+matters is the absence of a drop.
+
+### By claim type
+
+| Claim type | NLI | LLM |
+|---|---|---|
+| comparison, decreased | 11/16 | 0/16 |
+| comparison, increased | 10/16 | 0/16 |
+| value perturbed 25-30% | 9/14 | 0/14 |
+| value as reported | 5/14 | 0/14 |
+| period after the filing | 12/13 | 13/13 |
+| period before the filing | 12/12 | 12/12 |
+
+The LLM is only right where answering "insufficient evidence" happens to be
+correct. Every type that needs a number read off a table, it gets wrong.
+
+The NLI model is better at catching a *wrong* number (9/14) than confirming a
+right one (5/14) - a conservative bias, which is the safer direction for a tool
+whose promise is never asserting what it cannot cite.
+
+### Decision thresholds
+
+Tuned on the 44-claim dev split (`eval/tune_thresholds.py`): the best pair beat
+the neutral 0.5 / 0.5 by 0.001 macro-F1, less than one claim. That is noise, so
+the config keeps 0.5 / 0.5. A larger dev split would be needed to tune these
+meaningfully.
