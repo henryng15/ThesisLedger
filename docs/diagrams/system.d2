@@ -1,0 +1,61 @@
+direction: right
+
+user: User\nInvestor / analyst {shape: person}
+
+app: Application {
+  style.fill: "#eff6ff"
+  frontend: Next.js\nReview and approve claims {
+    icon: https://cdn.simpleicons.org/nextdotjs/000000
+  }
+  api: Django REST\nTheses, claims, jobs {
+    icon: https://cdn.simpleicons.org/django/092E20
+  }
+  worker: Celery worker\nExtraction and analysis {
+    icon: https://cdn.simpleicons.org/celery/37814A
+  }
+  frontend -> api: REST + polling
+}
+
+state: Data and queue {
+  style.fill: "#f0fdf4"
+  redis: Redis\nBroker + job cache {
+    shape: cylinder
+    icon: https://cdn.simpleicons.org/redis/DC382D
+  }
+  postgres: PostgreSQL\nFilings, chunks, claims, evidence\npgvector + full-text index {
+    shape: cylinder
+    icon: https://cdn.simpleicons.org/postgresql/4169E1
+  }
+}
+
+inference: AI services {
+  style.fill: "#fdf4ff"
+  claude: Anthropic API\nClaude Haiku: extract claims {
+    icon: https://cdn.simpleicons.org/anthropic/191919
+  }
+  ollama: Ollama\nnomic-embed-text: embeddings {
+    icon: https://cdn.simpleicons.org/ollama/000000
+  }
+  verifier: DeBERTa NLI\nFine-tuned ONNX · CPU\nRuns inside worker {
+    icon: https://cdn.simpleicons.org/onnx/005CED
+  }
+}
+
+ingestion: Offline ingestion {
+  style.fill: "#fff7ed"
+  sec: SEC EDGAR\n10-K / 10-Q + metadata {shape: document}
+  process: Clean HTML → chunks\nEmbed and index
+  sec -> process: download
+}
+
+user -> app.frontend: thesis / review
+app.api -> state.postgres: persist + read
+app.api -> state.redis: enqueue + cache
+state.redis -> app.worker: consume jobs
+app.worker -> state.postgres: claims / evidence / job status
+app.worker -> inference.claude: thesis → claims
+app.worker -> inference.ollama: query embedding
+app.worker -> inference.verifier: claim + top-5 chunks
+ingestion.process -> inference.ollama: document embeddings
+ingestion.process -> state.postgres: filings + chunks + vectors
+

@@ -6,6 +6,12 @@ Stack: Django REST + Celery/Redis · PostgreSQL + pgvector · LangChain + LangGr
 
 Data model: [docs/data_model.md](docs/data_model.md) · API contract: [docs/api_contract.md](docs/api_contract.md) · Branching: [docs/branching.md](docs/branching.md)
 
+## Architecture overview
+
+![ThesisLedger system architecture](docs/diagrams/system.svg)
+
+[Detailed verification flow](docs/diagrams/verification.svg) · [Diagram sources and notes](docs/diagrams/README.md)
+
 ## Quickstart (backend)
 
 Requires Docker and Python 3.12+.

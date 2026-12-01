@@ -1,0 +1,36 @@
+direction: down
+
+claim: Approved claim\nUser reviewed {shape: document}
+query: Query embedding\nOllama · nomic-embed-text {
+  icon: https://cdn.simpleicons.org/ollama/000000
+}
+db: PostgreSQL\nCompany-filtered chunks {
+  shape: cylinder
+  icon: https://cdn.simpleicons.org/postgresql/4169E1
+}
+vector: Dense retrieval\npgvector cosine ranking
+lexical: Lexical retrieval\nPostgreSQL full-text ranking
+fusion: Reciprocal rank fusion\nPool 30 → top 5
+nli: DeBERTa cross-encoder\nFine-tuned · ONNX on CPU {
+  icon: https://cdn.simpleicons.org/onnx/005CED
+}
+decision: Highest support / contradiction\nThreshold 0.5 / 0.5 {shape: diamond}
+outcome: Verdict\nSupported / Contradicted\nInsufficient evidence
+source: Selected full chunk\nSEC URL + accession + period {shape: document}
+review: User checks source\nA real excerpt can still be irrelevant {shape: person}
+
+claim -> query: embed
+query -> vector
+claim -> lexical: query text
+db -> vector: vectors
+db -> lexical: indexed text
+vector -> fusion
+lexical -> fusion
+fusion -> nli: top 5
+claim -> nli: claim
+nli -> decision: NLI probabilities
+decision -> outcome: verdict
+decision -> source: if supported / contradicted
+outcome -> review
+source -> review
+

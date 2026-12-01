@@ -1,5 +1,10 @@
 # ThesisLedger — Architecture
 
+> The diagrams and descriptions below are an older snapshot. For the current
+> Haiku claim extraction, hybrid retrieval, and DeBERTa verifier, see the
+> [system diagram](diagrams/system.svg), [verification flow](diagrams/verification.svg),
+> and [implementation notes](diagrams/README.md).
+
 ## System overview
 
 ```mermaid
