@@ -201,6 +201,10 @@ USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 # hybrid_rrf (both, fused by reciprocal rank over a RETRIEVAL_POOL-deep list).
 RETRIEVAL_STRATEGY = env("RETRIEVAL_STRATEGY", "dense")
 RETRIEVAL_POOL = int(env("RETRIEVAL_POOL", "30"))
+# Passages handed to the verifier. It scores each one and picks the strongest,
+# so this doubles as the rerank depth: raising it trades latency for the
+# chance that the evidence was ranked below position k.
+RETRIEVAL_K = int(env("RETRIEVAL_K", "5"))
 
 # Verdict backend: "llm" (prompted Ollama model) or "nli" (fine-tuned
 # cross-encoder in ONNX, see apps/rag/verifier.py and ml/verifier/).
@@ -220,6 +224,15 @@ VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"
 # Part of the analysis cache key. Bump it whenever the model, prompt or
 # retrieval changes, so verdicts produced by the old pipeline are not served.
 PIPELINE_VERSION = env("PIPELINE_VERSION", "3")
+
+# nomic-embed-text is trained with the task prefixes "search_document: " on
+# indexed text and "search_query: " on queries, and does not add them itself.
+# They default to empty because a prefix on the query side alone would not match
+# vectors already in the index: changing these means re-embedding the corpus.
+# eval/configs/prefix.yaml measures the pair against a re-embedded corpus.
+EMBED_DOCUMENT_PREFIX = env("EMBED_DOCUMENT_PREFIX", "")
+EMBED_QUERY_PREFIX = env("EMBED_QUERY_PREFIX", "")
+EMBED_BATCH_SIZE = int(env("EMBED_BATCH_SIZE", "32"))
 
 # Embedding dimension for pgvector columns (Ollama nomic-embed-text = 768).
 EMBEDDING_DIM = int(env("EMBEDDING_DIM", "768"))

@@ -212,7 +212,7 @@ def classify_claim(
     claim_text: str,
     company_id: str,
     company_ticker: str,
-    k: int = 5,
+    k: int | None = None,
 ) -> ClassificationResult:
     """Classify a claim against SEC filing evidence.
 
@@ -220,11 +220,13 @@ def classify_claim(
         claim_text: The claim to verify
         company_id: UUID of the company
         company_ticker: Ticker for display
-        k: Number of chunks to retrieve
+        k: Number of chunks to retrieve; defaults to settings.RETRIEVAL_K
 
     Returns:
         ClassificationResult with status, explanation, and quote
     """
+    k = k if k is not None else settings.RETRIEVAL_K
+
     # Retrieve relevant chunks
     try:
         chunks = retrieve(company_id, claim_text, k=k)

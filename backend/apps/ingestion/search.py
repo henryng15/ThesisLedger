@@ -40,13 +40,14 @@ def search_chunks_real(
     Raises:
         RetrievalUnavailable: if the query embedding cannot be computed
     """
+    from django.conf import settings
     from pgvector.django import CosineDistance
 
     from apps.ingestion.embeddings import get_embedding
     from apps.ledger.models import Chunk
 
     try:
-        query_embedding = get_embedding(query)
+        query_embedding = get_embedding(query, prefix=settings.EMBED_QUERY_PREFIX)
     except Exception as e:
         raise RetrievalUnavailable(f"could not embed query: {e}") from e
 

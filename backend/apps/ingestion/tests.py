@@ -92,8 +92,10 @@ def test_ingest_filing_rejects_text_with_no_chunks(company):
 
 
 def test_get_embedding_parses_payload(monkeypatch):
+    """/api/embed answers with a list of vectors even for a single input."""
     monkeypatch.setattr(
-        embeddings_module.httpx, "post", lambda *a, **kw: DummyResponse({"embedding": [0.1, 0.2, 0.3]})
+        embeddings_module.httpx, "post",
+        lambda *a, **kw: DummyResponse({"embeddings": [[0.1, 0.2, 0.3]]}),
     )
     assert embeddings_module.get_embedding("hello") == [0.1, 0.2, 0.3]
 
@@ -148,3 +150,56 @@ def test_rrf_rewards_chunks_both_rankings_agree_on():
 def test_retrieve_rejects_an_unknown_strategy():
     with pytest.raises(ValueError, match="unknown retrieval strategy"):
         search.retrieve("cid", "query", strategy="magic")
+
+
+# --- embedding batching and prefixes ----------------------------------------
+
+from apps.ingestion import embeddings  # noqa: E402
+
+
+def test_embed_texts_batches_and_applies_the_prefix(monkeypatch, settings):
+    settings.EMBED_BATCH_SIZE = 2
+    calls = []
+
+    class FakeResponse:
+        def __init__(self, n):
+            self.n = n
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"embeddings": [[0.1] * 768] * self.n}
+
+    def fake_post(url, *, json, headers, timeout):
+        calls.append(json["input"])
+        return FakeResponse(len(json["input"]))
+
+    monkeypatch.setattr(embeddings.httpx, "post", fake_post)
+
+    vectors = embeddings.embed_texts(["a", "b", "c"], prefix="search_document: ")
+
+    assert len(vectors) == 3
+    assert calls == [["search_document: a", "search_document: b"], ["search_document: c"]]
+
+
+def test_embed_texts_rejects_a_short_reply(monkeypatch):
+    """A reply with fewer vectors than inputs would silently misalign chunks."""
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"embeddings": [[0.1] * 768]}
+
+    monkeypatch.setattr(embeddings.httpx, "post", lambda *a, **kw: FakeResponse())
+
+    with pytest.raises(ValueError, match="Invalid embedding response"):
+        embeddings.embed_texts(["a", "b"])
+
+
+def test_embed_texts_with_no_input_makes_no_request(monkeypatch):
+    monkeypatch.setattr(embeddings.httpx, "post", lambda *a, **kw: pytest.fail("called Ollama"))
+
+    assert embeddings.embed_texts([]) == []

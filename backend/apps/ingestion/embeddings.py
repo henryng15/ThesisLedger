@@ -18,101 +18,99 @@ logger = logging.getLogger(__name__)
 TIMEOUT = httpx.Timeout(60.0, connect=10.0)
 
 
-def get_embedding(text: str, model: Optional[str] = None) -> list[float]:
-    """Get embedding vector for text using Ollama.
+def get_embedding(text: str, model: Optional[str] = None, *, prefix: str = "") -> list[float]:
+    """Get an embedding vector for one text.
 
     Args:
         text: Text to embed
         model: Model name (defaults to settings.OLLAMA_EMBED_MODEL)
+        prefix: Task prefix; see embed_texts
 
     Returns:
         List of floats representing the embedding
+    """
+    return embed_texts([text], model, prefix=prefix)[0]
+
+
+def embed_texts(
+    texts: list[str],
+    model: Optional[str] = None,
+    *,
+    prefix: str = "",
+    batch_size: Optional[int] = None,
+) -> list[list[float]]:
+    """Embed many texts, batched through Ollama's /api/embed.
+
+    One request per text is latency-bound rather than compute-bound, which
+    matters most when Ollama is on a rented GPU: the round trip then costs more
+    than the forward pass. /api/embed takes a list.
+
+    Args:
+        prefix: prepended to every text. nomic-embed-text is trained with
+            "search_document: " on indexed text and "search_query: " on
+            queries and does not add them itself; omitting them costs retrieval
+            quality. Callers pass DOCUMENT_PREFIX or QUERY_PREFIX.
 
     Raises:
-        httpx.HTTPError: On connection or API errors
-        ValueError: On invalid response
+        httpx.HTTPError on transport failures, ValueError on a malformed reply.
+        Nothing is substituted for a failed embedding: a placeholder vector
+        would sit in the index looking like a real one.
     """
+    if not texts:
+        return []
     model = model or settings.OLLAMA_EMBED_MODEL
-    url = f"{settings.OLLAMA_URL}/api/embeddings"
+    size = batch_size or settings.EMBED_BATCH_SIZE
+    url = f"{settings.OLLAMA_URL}/api/embed"
+    out: list[list[float]] = []
 
-    response = httpx.post(
-        url,
-        json={"model": model, "prompt": text},
-        headers=ollama_headers(),
-        timeout=TIMEOUT,
-    )
-    response.raise_for_status()
-
-    data = response.json()
-    embedding = data.get("embedding")
-
-    if not embedding or not isinstance(embedding, list):
-        raise ValueError(f"Invalid embedding response: {data}")
-
-    return embedding
+    for start in range(0, len(texts), size):
+        batch = [prefix + t for t in texts[start:start + size]]
+        response = httpx.post(
+            url,
+            json={"model": model, "input": batch},
+            headers=ollama_headers(),
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        vectors = response.json().get("embeddings")
+        if not isinstance(vectors, list) or len(vectors) != len(batch):
+            raise ValueError(f"Invalid embedding response for {len(batch)} inputs: {str(vectors)[:200]}")
+        out.extend(vectors)
+    return out
 
 
 def embed_chunks_batch(texts: list[str], model: Optional[str] = None) -> list[list[float]]:
-    """Get embeddings for multiple texts.
-
-    Processes texts one at a time and logs progress for long batches.
-
-    Args:
-        texts: List of texts to embed
-        model: Model name (defaults to settings.OLLAMA_EMBED_MODEL)
-
-    Returns:
-        List of embedding vectors, one per input text
-
-    Raises:
-        Any embedding error, unchanged. A placeholder vector would sit in the
-        index looking like a real one; a zero vector in particular has no
-        defined cosine distance.
-    """
-    embeddings = []
-    total = len(texts)
-
-    for i, text in enumerate(texts):
-        if i > 0 and i % 50 == 0:
-            logger.info(f"Embedded {i}/{total} chunks")
-        embeddings.append(get_embedding(text, model))
-
-    return embeddings
+    """Embed chunk texts for indexing (document prefix)."""
+    return embed_texts(texts, model, prefix=settings.EMBED_DOCUMENT_PREFIX)
 
 
-def embed_all_chunks(batch_size: int = 100) -> int:
-    """Embed all chunks that don't have embeddings yet.
-
-    Args:
-        batch_size: Number of chunks to process at a time
+def embed_all_chunks(batch_size: Optional[int] = None) -> int:
+    """Embed every chunk that has no embedding yet.
 
     Returns:
         Number of chunks embedded
     """
     from apps.ledger.models import Chunk
 
-    chunks = Chunk.objects.filter(embedding__isnull=True).order_by("id")
-    total = chunks.count()
-
+    pending = Chunk.objects.filter(embedding__isnull=True).order_by("id")
+    total = pending.count()
     if total == 0:
         logger.info("No chunks to embed")
         return 0
 
-    logger.info(f"Embedding {total} chunks...")
+    size = batch_size or settings.EMBED_BATCH_SIZE
+    logger.info(f"Embedding {total} chunks in batches of {size}...")
     embedded = 0
+    ids = list(pending.values_list("id", flat=True))
 
-    for chunk in chunks.iterator(chunk_size=batch_size):
-        try:
-            embedding = get_embedding(chunk.text)
-            chunk.embedding = embedding
-            chunk.save(update_fields=["embedding", "updated_at"])
-            embedded += 1
-
-            if embedded % 50 == 0:
-                logger.info(f"Embedded {embedded}/{total} chunks")
-
-        except Exception as e:
-            logger.error(f"Failed to embed chunk {chunk.id}: {e}")
+    for start in range(0, len(ids), size):
+        batch_ids = ids[start:start + size]
+        rows = list(Chunk.objects.filter(id__in=batch_ids).values_list("id", "text"))
+        vectors = embed_texts([text for _, text in rows], prefix=settings.EMBED_DOCUMENT_PREFIX)
+        for (chunk_id, _), vector in zip(rows, vectors):
+            Chunk.objects.filter(id=chunk_id).update(embedding=vector)
+        embedded += len(rows)
+        logger.info(f"Embedded {embedded}/{total} chunks")
 
     logger.info(f"Finished embedding {embedded} chunks")
     return embedded

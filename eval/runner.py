@@ -86,6 +86,13 @@ def apply_verifier_config(cfg: dict) -> None:
 
     r = cfg.get("retriever", {})
     settings.RETRIEVAL_STRATEGY = r.get("strategy", "dense")
+    settings.RETRIEVAL_K = r.get("k", 5)
+    # A prefix only matches vectors indexed with the same one; the config names
+    # it so a report cannot silently describe a mismatched corpus.
+    if "document_prefix" in r:
+        settings.EMBED_DOCUMENT_PREFIX = r["document_prefix"]
+    if "query_prefix" in r:
+        settings.EMBED_QUERY_PREFIX = r["query_prefix"]
     if "pool" in r:
         settings.RETRIEVAL_POOL = r["pool"]
 
