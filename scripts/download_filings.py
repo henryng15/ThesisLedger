@@ -96,14 +96,14 @@ class SECDownloader:
             logger.info("Loaded CIK map for %d tickers", len(self._ticker_map))
         return self._ticker_map.get(ticker.upper())
 
-    def list_10k_filings(self, cik: str, limit: int) -> list[dict]:
-        """Return metadata for the most recent 10-K filings, newest first."""
+    def list_filings(self, cik: str, limit: int, form: str = "10-K") -> list[dict]:
+        """Return metadata for the most recent filings of one form, newest first."""
         data = self._get(SEC_SUBMISSIONS.format(cik=cik)).json()
         recent = data["filings"]["recent"]
 
         filings = []
-        for i, form in enumerate(recent["form"]):
-            if form != "10-K":
+        for i, filed_form in enumerate(recent["form"]):
+            if filed_form != form:
                 continue
             filings.append(
                 {
@@ -117,15 +117,17 @@ class SECDownloader:
                 break
         return filings
 
-    def download(self, ticker: str, cik: str, filing: dict) -> Optional[Path]:
+    def download(self, ticker: str, cik: str, filing: dict, form: str = "10-K") -> Optional[Path]:
         """Fetch one filing's primary document. Returns the path, or None if skipped."""
-        year = filing["report_date"][:4]
         ticker_dir = self.output_dir / ticker
         ticker_dir.mkdir(parents=True, exist_ok=True)
 
         # Stable name — no timestamp — so re-running is idempotent instead of
-        # producing a fresh copy of identical content every time.
-        target = ticker_dir / f"10k_{year}.htm"
+        # producing a fresh copy of identical content every time. The period,
+        # not just the year, because a company files three 10-Qs a year.
+        slug = form.lower().replace("-", "")
+        stem = f"{slug}_{filing['report_date']}" if form != "10-K" else f"10k_{filing['report_date'][:4]}"
+        target = ticker_dir / f"{stem}.htm"
         if target.exists():
             logger.info("  %s already present, skipping", target.name)
             return None
@@ -138,12 +140,13 @@ class SECDownloader:
         resp = self._get(url)
         target.write_text(resp.text, encoding="utf-8")
 
-        meta = ticker_dir / f"10k_{year}.meta.json"
+        meta = ticker_dir / f"{stem}.meta.json"
         meta.write_text(
             json.dumps(
                 {
                     "ticker": ticker,
                     "cik": cik,
+                    "form": form,
                     "accession_number": filing["accession"],
                     "period_end": filing["report_date"],
                     "filed_at": filing["filing_date"],
@@ -158,7 +161,7 @@ class SECDownloader:
         logger.info("  %s (%.0f KB)", target.name, size_kb)
         return target
 
-    def run(self, tickers: list[str], per_ticker: int) -> tuple[int, int]:
+    def run(self, tickers: list[str], per_ticker: int, form: str = "10-K") -> tuple[int, int]:
         downloaded = 0
         failed_tickers = 0
 
@@ -171,14 +174,14 @@ class SECDownloader:
                     failed_tickers += 1
                     continue
 
-                filings = self.list_10k_filings(cik, per_ticker)
+                filings = self.list_filings(cik, per_ticker, form)
                 if not filings:
-                    logger.warning("  no 10-K filings found for %s", ticker)
+                    logger.warning("  no %s filings found for %s", form, ticker)
                     failed_tickers += 1
                     continue
 
                 for filing in filings:
-                    if self.download(ticker, cik, filing):
+                    if self.download(ticker, cik, filing, form):
                         downloaded += 1
 
             except requests.HTTPError as e:
@@ -199,9 +202,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tickers", nargs="+", default=DEFAULT_TICKERS)
     parser.add_argument(
-        "--per-ticker", type=int, default=1, help="How many recent 10-Ks per company"
+        "--per-ticker", type=int, default=1, help="How many recent filings per company"
     )
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    parser.add_argument("--form", default="10-K", help="SEC form type, e.g. 10-K or 10-Q")
     parser.add_argument("--user-agent", default=os.getenv("SEC_USER_AGENT", ""))
     args = parser.parse_args()
 
@@ -213,7 +217,7 @@ def main() -> int:
         return 2
 
     downloader = SECDownloader(args.output_dir, args.user_agent)
-    downloaded, failed = downloader.run(args.tickers, args.per_ticker)
+    downloaded, failed = downloader.run(args.tickers, args.per_ticker, args.form)
 
     logger.info("")
     logger.info("Downloaded %d filings; %d tickers failed", downloaded, failed)

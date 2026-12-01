@@ -1,0 +1,18 @@
+# Dense + lexical, fused by reciprocal rank over POOL-deep lists.
+# Verdict from the fine-tuned NLI verifier, so only retrieval differs from
+# eval/configs/nli_finetuned.yaml.
+name: hybrid_k10
+retriever:
+  strategy: hybrid_rrf
+  k: 10
+  max_k: 10          # retrieval stage ranks this deep for recall@10 / nDCG@10
+  pool: 30           # each half ranks this deep before fusion
+verifier:
+  type: nli
+  model_dir: ml/artifacts/verifier/finetuned
+  onnx_file: model.onnx
+  entail_threshold: 0.5
+  contradict_threshold: 0.5
+datasets:
+  - xbrl_claims.jsonl
+include_human: true

@@ -4,6 +4,7 @@ Reads filing HTML files, cleans them, chunks the text, and creates
 Filing and Chunk records in the database.
 """
 
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -103,16 +104,29 @@ class Command(BaseCommand):
         self, company: Company, filing_path: Path, skip_existing: bool
     ) -> tuple[int, int]:
         """Ingest a single filing file."""
-        # Extract metadata from filename (e.g., 10k_2024.htm)
-        filename = filing_path.stem.lower()
-        filing_type, period_year = self._parse_filename(filename)
+        meta = self._read_sidecar(filing_path)
+        if meta:
+            filing_type = meta.get("form") or self._parse_filename(filing_path.stem.lower())[0]
+            period_end = date.fromisoformat(meta["period_end"])
+            filed_at = date.fromisoformat(meta["filed_at"])
+            accession_number = meta["accession_number"]
+            source_url = meta["source_url"]
+        else:
+            # No sidecar (hand-placed file): fall back to the filename and say so,
+            # because the citation this produces cannot be traced back to EDGAR.
+            filing_type, period_year = self._parse_filename(filing_path.stem.lower())
+            period_end = filed_at = date(period_year, 12, 31)
+            accession_number = self._generate_accession(company.cik, period_year)
+            source_url = f"file://{filing_path.absolute()}"
+            self.stdout.write(self.style.WARNING(
+                f"{filing_path.name}: no .meta.json, guessing period {period_end} "
+                f"and inventing an accession number"
+            ))
 
-        # Check for existing filing
-        period_end = date(period_year, 12, 31)  # Approximate
+        # One filing per (company, form, period): a company files three 10-Qs a
+        # year, so the year alone is not an identity.
         existing = Filing.objects.filter(
-            company=company,
-            filing_type=filing_type,
-            period_end__year=period_year,
+            company=company, filing_type=filing_type, period_end=period_end
         ).first()
 
         if existing:
@@ -140,9 +154,9 @@ class Command(BaseCommand):
                 company,
                 filing_type=filing_type,
                 period_end=period_end,
-                filed_at=period_end,  # Approximate
-                accession_number=self._generate_accession(company.cik, period_year),
-                source_url=f"file://{filing_path.absolute()}",
+                filed_at=filed_at,
+                accession_number=accession_number,
+                source_url=source_url,
                 raw_text=raw_text,
             )
         except IngestionError as e:
@@ -150,6 +164,28 @@ class Command(BaseCommand):
             return 0, 0
 
         return 1, filing.chunks.count()
+
+    def _read_sidecar(self, filing_path: Path) -> dict | None:
+        """The .meta.json written next to each download by scripts/download_filings.py.
+
+        It carries the real accession number, period end, filing date and EDGAR
+        URL. Guessing those from the filename produced citations that pointed at
+        a local path and an accession number that does not exist.
+        """
+        meta_path = filing_path.with_suffix("").with_suffix(".meta.json")
+        if not meta_path.exists():
+            meta_path = filing_path.with_name(filing_path.stem + ".meta.json")
+        if not meta_path.exists():
+            return None
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            for key in ("accession_number", "period_end", "filed_at", "source_url"):
+                if not meta.get(key):
+                    raise KeyError(key)
+            return meta
+        except (json.JSONDecodeError, KeyError, OSError) as e:
+            self.stdout.write(self.style.WARNING(f"{meta_path.name}: unusable ({e})"))
+            return None
 
     def _parse_filename(self, filename: str) -> tuple[str, int]:
         """Extract filing type and year from filename."""

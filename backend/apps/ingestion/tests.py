@@ -203,3 +203,68 @@ def test_embed_texts_with_no_input_makes_no_request(monkeypatch):
     monkeypatch.setattr(embeddings.httpx, "post", lambda *a, **kw: pytest.fail("called Ollama"))
 
     assert embeddings.embed_texts([]) == []
+
+
+# --- ingestion metadata ------------------------------------------------------
+
+import json as _json  # noqa: E402
+from datetime import date as _date  # noqa: E402
+
+from django.core.management import call_command  # noqa: E402
+
+from apps.ledger.models import Filing as _Filing  # noqa: E402
+
+FILING_HTML = "<html><body><p>" + ("Item 7. Management discussion of results. " * 60) + "</p></body></html>"
+
+
+def _write_filing(root, ticker, stem, meta):
+    company_dir = root / ticker
+    company_dir.mkdir(parents=True, exist_ok=True)
+    (company_dir / f"{stem}.htm").write_text(FILING_HTML, encoding="utf-8")
+    if meta is not None:
+        (company_dir / f"{stem}.meta.json").write_text(_json.dumps(meta), encoding="utf-8")
+
+
+@pytest.mark.django_db
+def test_ingest_uses_the_real_metadata_from_the_sidecar(tmp_path, company):
+    """Accession, period and URL must come from EDGAR, not from a filename."""
+    _write_filing(tmp_path, company.ticker, "10k_2025", {
+        "ticker": company.ticker, "cik": company.cik, "form": "10-K",
+        "accession_number": "0000320193-25-000079", "period_end": "2025-09-27",
+        "filed_at": "2025-10-31", "source_url": "https://www.sec.gov/Archives/aapl.htm",
+    })
+
+    call_command("ingest_filings", data_dir=str(tmp_path))
+
+    filing = _Filing.objects.get(company=company)
+    assert filing.accession_number == "0000320193-25-000079"
+    assert filing.period_end == _date(2025, 9, 27)
+    assert filing.filed_at == _date(2025, 10, 31)
+    assert filing.source_url.startswith("https://www.sec.gov/")
+
+
+@pytest.mark.django_db
+def test_three_quarters_of_one_year_are_separate_filings(tmp_path, company):
+    """Identity is (company, form, period); a year alone would collapse the 10-Qs."""
+    for month, day in ((3, 29), (6, 28), (9, 27)):
+        _write_filing(tmp_path, company.ticker, f"10q_2025-{month:02d}-{day:02d}", {
+            "ticker": company.ticker, "cik": company.cik, "form": "10-Q",
+            "accession_number": f"0000320193-25-0000{month}", "period_end": f"2025-{month:02d}-{day:02d}",
+            "filed_at": f"2025-{month:02d}-{day:02d}", "source_url": f"https://sec.gov/q{month}.htm",
+        })
+
+    call_command("ingest_filings", data_dir=str(tmp_path))
+
+    quarters = _Filing.objects.filter(company=company, filing_type="10-Q")
+    assert quarters.count() == 3
+    assert sorted(f.period_end.month for f in quarters) == [3, 6, 9]
+
+
+@pytest.mark.django_db
+def test_a_filing_without_a_sidecar_still_ingests_and_warns(tmp_path, company, capsys):
+    _write_filing(tmp_path, company.ticker, "10k_2024", None)
+
+    call_command("ingest_filings", data_dir=str(tmp_path))
+
+    assert _Filing.objects.filter(company=company).count() == 1
+    assert "no .meta.json" in capsys.readouterr().out
