@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import shutil
 import time
 from pathlib import Path
 
@@ -213,6 +214,10 @@ def main() -> int:
         print(name, "onnx dev:", metrics[f"{name}_onnx"], flush=True)
 
     (args.out / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
+
+    # The best weights are already exported to ONNX; the Trainer checkpoints are
+    # ~2 GB of optimizer state nobody fetches, and they slow every download.
+    shutil.rmtree(args.out / "checkpoints", ignore_errors=True)
     print(f"wrote {args.out / 'metrics.json'}")
     return 0
 

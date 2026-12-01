@@ -206,6 +206,9 @@ VERIFIER_MODEL_DIR = env("VERIFIER_MODEL_DIR", str(REPO_ROOT / "ml" / "artifacts
 # a known consequence of its disentangled attention.
 VERIFIER_ONNX_FILE = env("VERIFIER_ONNX_FILE", "model.onnx")
 VERIFIER_MAX_LEN = int(env("VERIFIER_MAX_LEN", "512"))
+# 0 lets onnxruntime choose (one thread per core). Measured on a 16-core box,
+# 4 threads beat that: 383 vs 498 ms per pair, the rest lost to contention.
+VERIFIER_THREADS = int(env("VERIFIER_THREADS", "4"))
 VERIFIER_ENTAIL_THRESHOLD = float(env("VERIFIER_ENTAIL_THRESHOLD", "0.5"))
 VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"))
 
