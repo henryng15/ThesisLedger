@@ -90,7 +90,16 @@ class ClassificationResult(BaseModel):
     )
     backend: Optional[str] = Field(
         default=None,
-        description="Which LLM produced the verdict (ollama or a fallback)"
+        description="What produced the verdict: ollama, a fallback LLM, or nli"
+    )
+    confidence: Optional[float] = Field(
+        default=None,
+        description="Verifier probability behind the verdict (nli backend only)"
+    )
+    scores: Optional[dict] = Field(
+        default=None,
+        description="Best P(entailment) and P(contradiction) over the passages (nli backend), "
+        "kept so decision thresholds can be tuned offline"
     )
 
 
@@ -238,6 +247,9 @@ def classify_claim(
             chunk_id=None,
         )
 
+    if settings.VERIFIER_BACKEND == "nli":
+        return _classify_with_nli(claim_text, chunks)
+
     # Format evidence for prompt
     evidence_parts = []
     chunk_map = {}
@@ -306,6 +318,50 @@ def classify_claim(
             chunk_id=None,
             error=f"llm: {e}",
         )
+
+
+def _classify_with_nli(claim_text: str, chunks: list) -> ClassificationResult:
+    """Verdict from the fine-tuned cross-encoder (apps/rag/verifier.py)."""
+    from apps.rag import verifier
+
+    try:
+        v = verifier.decide(claim_text, chunks)
+    except Exception as e:
+        logger.error(f"NLI verification failed: {e}")
+        return ClassificationResult(
+            status="insufficient_evidence",
+            explanation=f"Verification failed due to error: {e}",
+            quote="",
+            error=f"nli: {e}",
+        )
+
+    scores = {"p_entail": v.p_entail, "p_contradict": v.p_contradict}
+    if v.chunk is None:
+        return ClassificationResult(
+            status="insufficient_evidence",
+            explanation=(
+                "None of the retrieved passages clearly supports or refutes the claim "
+                f"(best support {v.p_entail:.2f}, best contradiction {v.p_contradict:.2f})."
+            ),
+            quote="",
+            backend="nli",
+            confidence=v.confidence,
+            scores=scores,
+        )
+
+    distance = getattr(v.chunk, "distance", None)
+    section = f" in {v.chunk.section}" if getattr(v.chunk, "section", "") else ""
+    verb = "supports" if v.status == "supported" else "contradicts"
+    return ClassificationResult(
+        status=v.status,
+        explanation=f"A passage{section} {verb} the claim (verifier confidence {v.confidence:.2f}).",
+        quote=v.quote,
+        chunk_id=str(v.chunk.id),
+        similarity=1.0 - float(distance) if distance is not None else None,
+        backend="nli",
+        confidence=v.confidence,
+        scores=scores,
+    )
 
 
 def classify_claim_simple(

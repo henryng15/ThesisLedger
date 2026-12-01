@@ -20,6 +20,10 @@ langgraph==0.2.60
 httpx==0.28.1
 anthropic==0.120.2
 
+# Claim verifier inference (ONNX on CPU, no torch)
+onnxruntime==1.32.0
+tokenizers==0.23.3
+
 # SEC filing processing
 beautifulsoup4==4.12.3
 lxml==5.3.0

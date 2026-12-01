@@ -233,3 +233,71 @@ def test_real_verdict_has_no_error_and_records_backend(monkeypatch):
 
     assert result.error is None
     assert result.backend == "ollama"
+
+
+# --- NLI verifier backend ----------------------------------------------------
+
+import numpy as np  # noqa: E402
+
+from apps.rag import verifier  # noqa: E402
+
+
+class FakeNLI:
+    """Scores a premise by keyword: 'grew' entails, 'fell' contradicts."""
+
+    def probabilities(self, premises, hypothesis, batch_size=8):
+        rows = []
+        for p in premises:
+            if "grew" in p:
+                rows.append([0.9, 0.05, 0.05])
+            elif "fell" in p:
+                rows.append([0.05, 0.05, 0.9])
+            else:
+                rows.append([0.1, 0.8, 0.1])
+        return np.array(rows)
+
+
+def test_windows_are_substrings_and_bounded():
+    table = "Total net sales $ 416,161 6 % $ 391,035 " * 30
+    prose = "Revenue grew this year. Services expanded across regions. " * 10
+    for passage in (verifier.normalize(table), verifier.normalize(prose)):
+        pieces = verifier.windows(passage)
+        assert pieces
+        assert all(p in passage for p in pieces)
+        assert all(len(p) <= verifier.WINDOW_CHARS for p in pieces)
+
+
+def test_decide_cites_the_entailing_passage_with_a_verbatim_quote(monkeypatch, settings):
+    settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5
+    monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
+    chunks = [FakeChunk(id="a", text="Unrelated text. More of it."),
+              FakeChunk(id="b", text="Intro sentence here. Services revenue grew 14%.")]
+
+    v = verifier.decide("Services grew.", chunks)
+
+    assert v.status == "supported" and v.chunk.id == "b"
+    assert v.quote in verifier.normalize(chunks[1].text) and "grew" in v.quote
+
+
+def test_decide_abstains_below_threshold(monkeypatch, settings):
+    settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.95
+    monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
+
+    v = verifier.decide("Services grew.", [FakeChunk(id="a", text="Services revenue grew 14%.")])
+
+    assert v.status == "insufficient_evidence" and v.chunk is None and v.quote == ""
+
+
+def test_classify_claim_uses_nli_backend_when_configured(monkeypatch, settings):
+    settings.VERIFIER_BACKEND = "nli"
+    settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5
+    fell = FakeChunk(id="c", text="Services revenue fell 3% in the year.", section="Item 7", distance=0.3)
+    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [fell])
+    monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
+    monkeypatch.setattr(classification, "complete_json", lambda *a, **kw: pytest.fail("LLM was called"))
+
+    result = classification.classify_claim("Services grew.", "cid", "AAPL")
+
+    assert result.status == "contradicted" and result.backend == "nli"
+    assert result.chunk_id == "c" and result.similarity == pytest.approx(0.7)
+    assert result.scores["p_contradict"] == pytest.approx(0.9)

@@ -70,6 +70,12 @@ PERTURBATIONS = (0.7, 0.75, 1.25, 1.3)
 # How claims name the company; XBRL entity names are legal names ("NVIDIA CORP").
 DISPLAY_NAMES = {
     "AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "NVIDIA", "V": "Visa", "XOM": "Exxon Mobil",
+    # verifier training companies (ml/verifier/train_companies.txt)
+    "JPM": "JPMorgan Chase", "BAC": "Bank of America", "JNJ": "Johnson & Johnson",
+    "PFE": "Pfizer", "UNH": "UnitedHealth", "PG": "Procter & Gamble", "KO": "Coca-Cola",
+    "PEP": "PepsiCo", "WMT": "Walmart", "COST": "Costco", "HD": "Home Depot",
+    "MCD": "McDonald's", "CVX": "Chevron", "COP": "ConocoPhillips", "CAT": "Caterpillar",
+    "BA": "Boeing", "CSCO": "Cisco", "ORCL": "Oracle", "INTC": "Intel", "NFLX": "Netflix",
 }
 
 
@@ -198,8 +204,9 @@ def make_claims(ticker: str, company: str, facts: list[Fact], filing_text: str, 
                 when = f"from fiscal year {prev.fiscal_year} to fiscal year {cur.fiscal_year}"
             for direction in ("increased", "decreased"):
                 truthful = (direction == "increased") == went_up
+                owner = f"{company}'" if company.endswith("s") else f"{company}'s"
                 add(f"comparison_{direction}", "supported" if truthful else "contradicted",
-                    f"{company}'s {label} {direction} {when}.",
+                    f"{owner} {label} {direction} {when}.",
                     [prev.pattern(), cur.pattern()], cur, previous_value=prev.value)
 
     # Periods the filing cannot address: a fiscal year after its latest one, or

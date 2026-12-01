@@ -1,0 +1,22 @@
+# Companies whose 10-Ks are used ONLY to build verifier training data.
+# None may appear in the eval test split (eval/datasets/splits.json); build_data.py checks.
+JPM
+BAC
+JNJ
+PFE
+UNH
+PG
+KO
+PEP
+WMT
+COST
+HD
+MCD
+CVX
+COP
+CAT
+BA
+CSCO
+ORCL
+INTC
+NFLX

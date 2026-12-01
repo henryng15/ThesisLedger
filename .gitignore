@@ -78,3 +78,6 @@ eval/.sec_cache/
 eval/reports/*.partial.jsonl
 # Pod id of a running RunPod GPU (scripts/runpod_ollama.py)
 .runpod_state.json
+# Verifier training filings, datasets and model artifacts (large, reproducible)
+ml/data/
+ml/artifacts/

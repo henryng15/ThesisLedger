@@ -197,6 +197,15 @@ ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-opus-5")
 # Analysis mode: set to True to use real LangGraph pipeline
 USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
+# Verdict backend: "llm" (prompted Ollama model) or "nli" (fine-tuned
+# cross-encoder in ONNX, see apps/rag/verifier.py and ml/verifier/).
+VERIFIER_BACKEND = env("VERIFIER_BACKEND", "llm")
+VERIFIER_MODEL_DIR = env("VERIFIER_MODEL_DIR", str(REPO_ROOT / "ml" / "artifacts" / "verifier" / "finetuned"))
+VERIFIER_ONNX_FILE = env("VERIFIER_ONNX_FILE", "model_int8.onnx")
+VERIFIER_MAX_LEN = int(env("VERIFIER_MAX_LEN", "512"))
+VERIFIER_ENTAIL_THRESHOLD = float(env("VERIFIER_ENTAIL_THRESHOLD", "0.5"))
+VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"))
+
 # Part of the analysis cache key. Bump it whenever the model, prompt or
 # retrieval changes, so verdicts produced by the old pipeline are not served.
 PIPELINE_VERSION = env("PIPELINE_VERSION", "3")

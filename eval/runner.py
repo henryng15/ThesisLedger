@@ -80,6 +80,26 @@ def setup_django(llm_timeout: float, allow_fallback: bool, ollama_url: str | Non
           f"temperature {settings.OLLAMA_TEMPERATURE:g}", flush=True)
 
 
+def apply_verifier_config(cfg: dict) -> None:
+    """Point classify_claim at the verifier the config names (llm or nli)."""
+    from django.conf import settings
+
+    v = cfg.get("verifier", {})
+    settings.VERIFIER_BACKEND = "nli" if v.get("type") == "nli" else "llm"
+    for key, setting in (("model_dir", "VERIFIER_MODEL_DIR"), ("onnx_file", "VERIFIER_ONNX_FILE"),
+                         ("entail_threshold", "VERIFIER_ENTAIL_THRESHOLD"),
+                         ("contradict_threshold", "VERIFIER_CONTRADICT_THRESHOLD")):
+        if key in v:
+            value = v[key]
+            if key == "model_dir" and not Path(value).is_absolute():
+                value = str(ROOT / value)
+            setattr(settings, setting, value)
+    if settings.VERIFIER_BACKEND == "nli":
+        print(f"verifier: nli {settings.VERIFIER_MODEL_DIR}/{settings.VERIFIER_ONNX_FILE} "
+              f"(entail >= {settings.VERIFIER_ENTAIL_THRESHOLD}, "
+              f"contradict >= {settings.VERIFIER_CONTRADICT_THRESHOLD})", flush=True)
+
+
 def git_revision() -> str:
     try:
         rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
@@ -184,6 +204,8 @@ def score_verify(claim: EvalClaim, cfg: dict, corpus: Corpus) -> dict:
         "explanation": result.explanation,
         "cites_gold": corpus.cites_gold(claim, result.chunk_id),
         "backend": result.backend,
+        "confidence": result.confidence,
+        "scores": result.scores,
         "latency_s": latency,
     }
 
@@ -368,6 +390,7 @@ def main() -> int:
         return 1
 
     setup_django(args.llm_timeout, args.allow_fallback, args.ollama_url)
+    apply_verifier_config(cfg)
     corpus = Corpus(sorted({c.ticker for c in claims}))
     missing = sorted({c.ticker for c in claims} - set(corpus.company_ids))
     if missing:

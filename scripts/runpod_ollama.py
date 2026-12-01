@@ -106,9 +106,13 @@ def terminate(pod_id: str) -> None:
         STATE.unlink()
 
 
-def deploy(gpu: str | None, max_price: float, cloud: str) -> tuple[str, float]:
+def deploy(gpu: str | None, max_price: float, cloud: str, *, image: str = IMAGE,
+           ports: str = "11434/http", env: list[dict] | None = None, disk_gb: int = 20,
+           name: str = "thesisledger-ollama", preference=GPU_PREFERENCE) -> tuple[str, float]:
     available = {g["id"] for g in list_gpus()}
-    order = [gpu] if gpu else [g for g in GPU_PREFERENCE if g in available]
+    order = [gpu] if gpu else [g for g in preference if g in available]
+    if env is None:
+        env = [{"key": "OLLAMA_HOST", "value": "0.0.0.0:11434"}, {"key": "OLLAMA_KEEP_ALIVE", "value": "-1"}]
     mutation = """mutation ($input: PodFindAndDeployOnDemandInput!) {
         podFindAndDeployOnDemand(input: $input) { id } }"""
     for gid in order:
@@ -116,11 +120,9 @@ def deploy(gpu: str | None, max_price: float, cloud: str) -> tuple[str, float]:
         try:
             pod = gql(mutation, {"input": {
                 "cloudType": cloud, "gpuCount": 1, "gpuTypeId": gid,
-                "name": "thesisledger-ollama", "imageName": IMAGE,
-                "containerDiskInGb": 20, "volumeInGb": 0,
-                "ports": "11434/http",
-                "env": [{"key": "OLLAMA_HOST", "value": "0.0.0.0:11434"},
-                        {"key": "OLLAMA_KEEP_ALIVE", "value": "-1"}],
+                "name": name, "imageName": image,
+                "containerDiskInGb": disk_gb, "volumeInGb": 0,
+                "ports": ports, "env": env,
             }})["podFindAndDeployOnDemand"]
         except RuntimeError as e:
             print(f"  unavailable: {str(e)[:120]}")
