@@ -117,7 +117,7 @@ like. DeBERTa-v3's disentangled attention is known to quantize badly. The fp32
 graph is 190 MB, so it ships instead.
 
 **Through the app's pipeline** (dense retrieval, top-5 passages, test split,
-`eval/reports/nli_finetuned__e2e__test.md`):
+corpus `c1330`, `eval/reports/nli_finetuned__e2e__test__c1330.md`):
 
 | | LLM (`llama3.2:3b`) | NLI fine-tuned |
 |---|---|---|
@@ -127,8 +127,14 @@ graph is 190 MB, so it ships instead.
 | Correct `contradicted` | 0 of 35 | 23 of 35 |
 
 The gap between 0.862 on gold-paired premises and 0.717 through the pipeline is
-retrieval: the cited chunk holds the gold evidence only 56% of the time. That
-is now the binding constraint, which it was not before.
+retrieval: the cited chunk holds the gold evidence only 56% of the time.
+
+Fixing most of that turned out not to move the verdict, though. Hybrid retrieval
+lifts citation correctness to 0.826 and macro-F1 only to 0.727, so what remains
+is the verifier abstaining with the right passage in hand - 16 of 100 claims.
+Retrieval was wrong about *where* the evidence was far more often than about
+whether the claim held. See [eval/README.md](../../eval/README.md) for the
+retrieval ablation and the corpus the numbers belong to.
 
 ### Did it learn the task or the templates?
 
@@ -141,6 +147,8 @@ written by a person:
 |---|---|---|---|
 | hand-written | 15 | 0.867 | 0.861 |
 | XBRL-generated | 85 | 0.694 | 0.688 |
+
+(corpus `c1330`)
 
 It scores **higher** on the hand-written claims, so the skill transfers past the
 templates. The 15-claim sample is small, so treat the exact figure loosely; what
