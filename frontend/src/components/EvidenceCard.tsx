@@ -50,6 +50,9 @@ export function EvidenceCard({ claim, evidence }: EvidenceCardProps) {
             <span className={styles.metaLabel}>Filing:</span> {source.filing_type}
           </span>
           <span className={styles.metaItem}>
+            <span className={styles.metaLabel}>Accession:</span> {source.accession_number}
+          </span>
+          <span className={styles.metaItem}>
             <span className={styles.metaLabel}>Period end:</span> {source.period_end}
           </span>
           <span className={styles.metaItem}>

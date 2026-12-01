@@ -1,6 +1,11 @@
 // Shapes mirror docs/api_contract.md and backend/apps/ledger/{models,serializers}.py.
 
-export type ThesisStatus = "draft" | "claims_generated" | "approved" | "analyzed";
+export type ThesisStatus =
+  | "draft"
+  | "claims_generated"
+  | "claims_failed"
+  | "approved"
+  | "analyzed";
 export type ClaimOrigin = "llm" | "user";
 export type EvidenceStatus = "supported" | "contradicted" | "insufficient_evidence";
 export type JobStatus = "pending" | "running" | "done" | "failed";
@@ -33,6 +38,8 @@ export interface Thesis {
   company: CompanyBrief;
   text: string;
   status: ThesisStatus;
+  /** Why the last claim extraction failed, or "" — shown next to a retry. */
+  claims_error: string;
   claims: Claim[];
   created_at: string;
 }
@@ -41,6 +48,8 @@ export interface EvidenceSource {
   chunk_id: string;
   section: string;
   filing_type: FilingType;
+  /** SEC accession number of the cited filing; with source_url, finds it on EDGAR. */
+  accession_number: string;
   period_end: string;
   filed_at: string;
   source_url: string;
@@ -85,6 +94,7 @@ export interface CompanyListResponse {
 export interface GenerateClaimsResponse {
   thesis_id: string;
   status: ThesisStatus;
+  claims_error: string;
   claims: Claim[];
 }
 
@@ -108,6 +118,7 @@ export type ApiErrorCode =
   | "not_found"
   | "conflict"
   | "llm_error"
+  | "llm_unavailable"
   | "internal_error";
 
 export interface ApiErrorEnvelope {

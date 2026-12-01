@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
-import { errorMessage } from "@/lib/api/errors";
+import { ApiError, errorMessage } from "@/lib/api/errors";
 import type { Company } from "@/lib/api/types";
 import styles from "./page.module.css";
 
@@ -69,7 +69,14 @@ export default function HomePage() {
         company_id: selectedCompanyId,
         text: thesisText.trim(),
       });
-      await api.generateClaims(thesis.id);
+      try {
+        await api.generateClaims(thesis.id);
+      } catch (err) {
+        // The thesis exists and records why extraction failed. Its claims page
+        // shows that reason with a retry; staying here would leave the thesis
+        // orphaned and make "try again" create a second one.
+        if (!(err instanceof ApiError && err.code === "llm_unavailable")) throw err;
+      }
       router.push(`/theses/${thesis.id}/claims`);
     } catch (err) {
       setSubmitError(errorMessage(err));

@@ -143,3 +143,18 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
+
+.failureTitle {
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+/* The backend passes the provider's error through verbatim; keep it legible
+   without letting a long request id stretch the banner. */
+.failureDetail {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  margin: 0 0 0.75rem;
+  opacity: 0.85;
+}

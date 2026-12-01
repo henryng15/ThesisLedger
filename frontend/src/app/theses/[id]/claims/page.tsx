@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
-import { errorMessage } from "@/lib/api/errors";
+import { ApiError, errorMessage } from "@/lib/api/errors";
 import { saveLastJobId } from "@/lib/storage";
 import type { Claim, Thesis } from "@/lib/api/types";
 import styles from "./claims.module.css";
@@ -28,6 +28,7 @@ export default function ClaimReviewPage() {
   const [approving, setApproving] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [retryingExtraction, setRetryingExtraction] = useState(false);
 
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -67,6 +68,26 @@ export default function ClaimReviewPage() {
       clearTimeout(timer);
     };
   }, [thesisId, reloadKey]);
+
+  // Extraction failed: ask the backend again for this same thesis, then poll
+  // as on first load. No claims are ever invented on the client side.
+  async function retryExtraction() {
+    setActionError(null);
+    setRetryingExtraction(true);
+    try {
+      await api.generateClaims(thesisId);
+      retryLoadThesis();
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "llm_unavailable") {
+        // Failed again before the request returned: reload for the new reason.
+        retryLoadThesis();
+      } else {
+        setActionError(errorMessage(err));
+      }
+    } finally {
+      setRetryingExtraction(false);
+    }
+  }
 
   const approvedCount = useMemo(
     () => thesis?.claims.filter((c) => c.is_approved).length ?? 0,
@@ -280,11 +301,35 @@ export default function ClaimReviewPage() {
         </div>
       )}
 
+      {thesis.status === "claims_failed" && (
+        <div className="errorBanner" role="alert" style={{ marginBottom: "1rem" }}>
+          <p className={styles.failureTitle}>
+            Claim extraction failed, so no claims were saved for this thesis.
+          </p>
+          {thesis.claims.length > 0 && (
+            <p>The claims below are from the previous successful extraction.</p>
+          )}
+          {thesis.claims_error && (
+            <p className={styles.failureDetail}>Reason: {thesis.claims_error}</p>
+          )}
+          <button
+            type="button"
+            className="button"
+            onClick={retryExtraction}
+            disabled={retryingExtraction}
+          >
+            {retryingExtraction ? "Retrying\u2026" : "Retry claim extraction"}
+          </button>
+        </div>
+      )}
+
       {thesis.claims.length === 0 ? (
-        <p className={styles.helpText}>
-          No claims were generated for this thesis.{" "}
-          <Link href="/">Start a new analysis</Link> to try again.
-        </p>
+        thesis.status === "claims_failed" ? null : (
+          <p className={styles.helpText}>
+            No claims were generated for this thesis.{" "}
+            <Link href="/">Start a new analysis</Link> to try again.
+          </p>
+        )
       ) : (
         <>
           <div className={styles.listHeader}>
