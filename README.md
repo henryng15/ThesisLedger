@@ -10,7 +10,7 @@ Data model: [docs/data_model.md](docs/data_model.md) · API contract: [docs/api_
 
 ![ThesisLedger system architecture](docs/diagrams/system.svg)
 
-[Detailed verification flow](docs/diagrams/verification.svg) · [Diagram sources and notes](docs/diagrams/README.md)
+[Backend architecture](docs/diagrams/verification.svg) · [Diagram sources and notes](docs/diagrams/README.md)
 
 ## Quickstart (backend)
 

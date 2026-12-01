@@ -4,8 +4,10 @@ These diagrams describe the implemented default configuration, not a proposed
 Claude-based RAG explanation. The diagrams are inspired by the source-and-SVG
 workflow in [EpochFlow](https://github.com/henryng15/EpochFlow/tree/main/docs/diagrams).
 
-- `system.d2` / `system.svg`: services, storage, AI and offline ingestion.
-- `verification.d2` / `verification.svg`: hybrid retrieval and the NLI verdict path.
+- `system.d2` / `system.svg`: a high-level overview of the user, app, data,
+  AI and SEC sources.
+- `verification.d2` / `verification.svg`: the backend's API, queue, worker,
+  claim extraction and verification paths.
 
 Edit the D2 source and re-render both SVGs with D2 v0.9 or newer:
 

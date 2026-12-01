@@ -1,36 +1,51 @@
 direction: down
 
-claim: Approved claim\nUser reviewed {shape: document}
-query: Query embedding\nOllama · nomic-embed-text {
-  icon: https://cdn.simpleicons.org/ollama/000000
+api: Django REST API\nCreate thesis · approve claims · poll jobs {
+  icon: https://cdn.simpleicons.org/django/092E20
+  style.fill: "#eff6ff"
 }
-db: PostgreSQL\nCompany-filtered chunks {
+queue: Redis\nTask broker + job cache {
+  icon: https://cdn.simpleicons.org/redis/DC382D
+  style.fill: "#fff1f2"
+}
+worker: Celery worker\nRuns extraction and analysis tasks {
+  icon: https://cdn.simpleicons.org/celery/37814A
+  style.fill: "#f0fdf4"
+}
+
+extract: Claim extraction {
+  style.fill: "#fdf4ff"
+  haiku: Anthropic Haiku\nThesis → draft claims {
+    icon: https://cdn.simpleicons.org/anthropic/191919
+  }
+}
+
+verify: Claim verification · per approved claim {
+  style.fill: "#eff6ff"
+  direction: down
+  retrieval: Hybrid retrieval\nDense + lexical → RRF → top 5
+  model: DeBERTa NLI\nFine-tuned · ONNX · CPU {
+    icon: https://cdn.simpleicons.org/onnx/005CED
+  }
+  verdict: Verdict + selected passage\nSupported / contradicted / insufficient
+  retrieval -> model: claim + passages
+  model -> verdict: probabilities
+}
+
+postgres: PostgreSQL + pgvector\nFilings, chunks, claims and evidence {
   shape: cylinder
   icon: https://cdn.simpleicons.org/postgresql/4169E1
+  style.fill: "#f0fdf4"
 }
-vector: Dense retrieval\npgvector cosine ranking
-lexical: Lexical retrieval\nPostgreSQL full-text ranking
-fusion: Reciprocal rank fusion\nPool 30 → top 5
-nli: DeBERTa cross-encoder\nFine-tuned · ONNX on CPU {
-  icon: https://cdn.simpleicons.org/onnx/005CED
+ollama: Ollama\nnomic-embed-text\nQuery embeddings {
+  icon: https://cdn.simpleicons.org/ollama/000000
+  style.fill: "#fff7ed"
 }
-decision: Highest support / contradiction\nThreshold 0.5 / 0.5 {shape: diamond}
-outcome: Verdict\nSupported / Contradicted\nInsufficient evidence
-source: Selected full chunk\nSEC URL + accession + period {shape: document}
-review: User checks source\nA real excerpt can still be irrelevant {shape: person}
 
-claim -> query: embed
-query -> vector
-claim -> lexical: query text
-db -> vector: vectors
-db -> lexical: indexed text
-vector -> fusion
-lexical -> fusion
-fusion -> nli: top 5
-claim -> nli: claim
-nli -> decision: NLI probabilities
-decision -> outcome: verdict
-decision -> source: if supported / contradicted
-outcome -> review
-source -> review
-
+api -> queue: enqueue tasks
+queue -> worker: consume
+worker -> extract.haiku: generate claims
+worker -> verify.retrieval: approved claims
+worker -> ollama: query embeddings
+worker -> postgres: chunks / claims / evidence
+api -> postgres: read / write
