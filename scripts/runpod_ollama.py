@@ -183,11 +183,28 @@ def pull_models(url: str, models: list[str]) -> None:
                     raise RuntimeError(f"pull {model}: stream ended with {last}")
                 break
         print(f"pulled {model} in {time.time() - started:.0f}s", flush=True)
-    # Load the chat model now so the first timed claim does not pay for it.
-    r = requests.post(f"{url}/api/chat", json={"model": models[0], "stream": False,
-                      "messages": [{"role": "user", "content": "ok"}]}, timeout=600)
-    if r.status_code != 200:
-        raise RuntimeError(f"warm-up chat: HTTP {r.status_code} {r.text[:300]}")
+    warm_up(url, models[0])
+
+
+def warm_up(url: str, model: str) -> None:
+    """Load the weights now so the first timed request does not pay for it.
+
+    Which endpoint does that depends on the model: an embedding model answers
+    400 "does not support chat". Try both and accept whichever loads it.
+    """
+    attempts = (
+        ("/api/embed", {"model": model, "input": "ok"}),
+        ("/api/chat", {"model": model, "stream": False,
+                       "messages": [{"role": "user", "content": "ok"}]}),
+    )
+    errors = []
+    for path, payload in attempts:
+        r = requests.post(f"{url}{path}", json=payload, timeout=600)
+        if r.status_code == 200:
+            print(f"warmed up {model} via {path}", flush=True)
+            return
+        errors.append(f"{path} -> {r.status_code} {r.text[:120]}")
+    raise RuntimeError("warm-up failed: " + "; ".join(errors))
 
 
 def up(args) -> tuple[str, str, float]:
