@@ -1,9 +1,26 @@
 # ThesisLedger — Architecture
 
-> The diagrams and descriptions below are an older snapshot. For the current
-> Haiku claim extraction, hybrid retrieval, and DeBERTa verifier, see the
-> [system overview](diagrams/system.svg), [backend architecture](diagrams/verification.svg),
-> and [implementation notes](diagrams/README.md).
+## 1. System overview
+
+The frontend collects a thesis and lets the user review claims. The backend
+coordinates claim extraction and verification against SEC filings stored in
+PostgreSQL. Claude Haiku is an external API; Ollama and DeBERTa run locally.
+
+![System overview](diagrams/system.svg)
+
+## 2. Backend details
+
+Django accepts requests and sends background work through Redis to Celery.
+Claim extraction and verification are separate tasks: the user reviews claims
+before hybrid retrieval and the fine-tuned DeBERTa verifier check them.
+
+![Backend details](diagrams/verification.svg)
+
+The diagrams show the default successful path. Operational limitations and
+diagram sources are documented in [diagram notes](diagrams/README.md).
+
+<details>
+<summary>Older architecture snapshot (historical, not the current flow)</summary>
 
 ## System overview
 
@@ -151,3 +168,5 @@ flowchart LR
 
 The `k8s/` manifests exist to demonstrate horizontal worker scaling; they are
 not the deployment target.
+
+</details>

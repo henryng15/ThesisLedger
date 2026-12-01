@@ -8,9 +8,20 @@ Data model: [docs/data_model.md](docs/data_model.md) · API contract: [docs/api_
 
 ## Architecture overview
 
+Start here: the user reviews claims in the frontend; the backend checks them
+against SEC filings using the database and AI components.
+
 ![ThesisLedger system architecture](docs/diagrams/system.svg)
 
-[Backend architecture](docs/diagrams/verification.svg) · [Diagram sources and notes](docs/diagrams/README.md)
+### Backend: what happens inside
+
+The API sends background tasks through Redis to Celery. Claude Haiku extracts
+claims; after user approval, hybrid retrieval finds passages and the local
+DeBERTa model verifies each claim.
+
+![ThesisLedger backend architecture](docs/diagrams/verification.svg)
+
+[Diagram sources and notes](docs/diagrams/README.md)
 
 ## Quickstart (backend)
 
