@@ -112,6 +112,7 @@ def main() -> int:
     parser.add_argument("--disk-gb", type=int, default=40)
     parser.add_argument("--max-minutes", type=float, default=120)
     parser.add_argument("--boot-timeout", type=int, default=600)
+    parser.add_argument("--attempts", type=int, default=3)
     args = parser.parse_args()
 
     def on_signal(signum, _frame):
@@ -122,10 +123,20 @@ def main() -> int:
     started = time.time()
     pod_id, cost, host, port = None, 0.0, None, None
     try:
-        pod_id, cost = deploy(args.gpu, args.max_price, "SECURE", image=IMAGE, ports="22/tcp",
-                              env=[{"key": "PUBLIC_KEY", "value": pubkey}], disk_gb=args.disk_gb,
-                              name="thesisledger-job", preference=GPU_PREFERENCE)
-        host, port = wait_for_ssh(pod_id, args.boot_timeout)
+        for attempt in range(1, args.attempts + 1):
+            pod_id, cost = deploy(args.gpu, args.max_price, "SECURE", image=IMAGE, ports="22/tcp",
+                                  env=[{"key": "PUBLIC_KEY", "value": pubkey}], disk_gb=args.disk_gb,
+                                  name="thesisledger-job", preference=GPU_PREFERENCE)
+            try:
+                host, port = wait_for_ssh(pod_id, args.boot_timeout)
+                break
+            except RuntimeError as e:
+                # A host stuck pulling the image bills for nothing; move on.
+                print(f"attempt {attempt}/{args.attempts}: {e}; terminating this host", flush=True)
+                terminate(pod_id)
+                pod_id = None
+        if host is None:
+            raise RuntimeError(f"no pod reachable over ssh in {args.attempts} attempts")
         upload(host, port, args.upload)
         remote(host, port, "nvidia-smi --query-gpu=name,memory.total --format=csv,noheader\n"
                + PIN_TORCH + "\n" + args.setup)
