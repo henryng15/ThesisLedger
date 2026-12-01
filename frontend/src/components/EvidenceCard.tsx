@@ -35,7 +35,12 @@ export function EvidenceCard({ claim, evidence }: EvidenceCardProps) {
 
       {evidence.explanation && <p className={styles.explanation}>{evidence.explanation}</p>}
 
-      {evidence.quote && <blockquote className={styles.quote}>&ldquo;{evidence.quote}&rdquo;</blockquote>}
+      {evidence.quote && (
+        <>
+          <p className={styles.explanation}>Retrieved passage — check the filing to confirm it supports the verdict.</p>
+          <blockquote className={styles.quote}>&ldquo;{evidence.quote}&rdquo;</blockquote>
+        </>
+      )}
 
       {evidence.similarity !== null && (
         <p className={styles.similarity}>Similarity score: {evidence.similarity.toFixed(2)}</p>

@@ -138,13 +138,20 @@ The two retrievers were run end-to-end, same verifier, same claims:
 | Accuracy | 0.550 | **0.610** |
 | Macro-F1 | 0.557 | **0.615** |
 | Macro-F1, hand-written claims | 0.568 | **0.725** |
-| Verdicts carrying a citation | 37 | **45** |
+| Citations judged against gold evidence | 37 | **45** |
 | Cited chunk holds gold evidence | **0.946** | 0.711 |
 | Latency per claim, p50 | **2.2 s** | 3.6 s |
 
+The hybrid run actually produced 61 non-abstaining verdicts; only 45 had gold
+patterns that permit this citation check. Of those 45, 32 cited chunks contain
+the gold patterns, but only 22 displayed quotes contain all of them. This is
+an exact pattern check, not proof that a quotation establishes a verdict. The
+runner now reports this quote-level measure separately; the original reports
+and verdict metrics remain unchanged.
+
 Lexical retrieves the gold passage into the top 5 slightly more often, and still
 loses the verdict by 0.058 macro-F1. The reason is in the last two rows:
-lexical makes the system abstain more (37 citations against 45), and the
+lexical has fewer citations that can be checked against gold patterns, and the
 citations it does make are almost always right. Hybrid surfaces more passages
 the verifier is willing to commit on - some wrong, more right.
 

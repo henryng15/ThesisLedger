@@ -29,8 +29,8 @@ def test_verification_summary_reports_citation_and_sources():
     claims = [_claim(0, "supported"), _claim(1, "contradicted"),
               _claim(2, "insufficient_evidence", source="human", patterns=())]
     rows = [
-        {"predicted": "supported", "chunk_id": "a", "cites_gold": True, "latency_s": 2.0},
-        {"predicted": "supported", "chunk_id": "b", "cites_gold": False, "latency_s": 4.0},
+        {"predicted": "supported", "chunk_id": "a", "quote": "1,000", "cites_gold": True, "latency_s": 2.0},
+        {"predicted": "supported", "chunk_id": "b", "quote": "other", "cites_gold": False, "latency_s": 4.0},
         {"predicted": "insufficient_evidence", "chunk_id": None, "cites_gold": None, "latency_s": 3.0},
     ]
 
@@ -38,7 +38,8 @@ def test_verification_summary_reports_citation_and_sources():
 
     assert s["accuracy"]["value"] == 2 / 3
     assert s["confusion"]["contradicted"]["supported"] == 1
-    assert s["citation"] == {"verdicts_with_citation": 2, "cites_gold_evidence": 0.5, "n_judged": 2}
+    assert s["citation"] == {"verdicts_with_citation": 2, "cites_gold_evidence": 0.5, "n_judged": 2,
+                             "quote_contains_gold_patterns": 0.5, "n_quote_judged": 2}
     assert s["by_source"]["human"] == {"n": 1, "accuracy": 1.0, "macro_f1": 1.0}
     assert s["latency_s"]["p50"] == 3.0
 

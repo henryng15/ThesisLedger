@@ -15,9 +15,8 @@ discipline, so a model trained on exactly that task is the fix.
 
 A cross-encoder also removes two problems by construction:
 
-- **The quote cannot be fabricated.** It is the window of the cited passage the
-  model scores highest, copied out of the passage. The LLM path had to generate
-  a quote and then be checked for verbatim-ness, and downgraded when it failed.
+- **The quote is copied from the filing.** The whole selected passage is shown
+  to preserve its context. A real passage may still fail to support the verdict.
 - **Abstention is a threshold, not a mood.** `insufficient_evidence` is what
   happens below `VERIFIER_ENTAIL_THRESHOLD` / `VERIFIER_CONTRADICT_THRESHOLD`,
   so the precision/coverage trade-off is a dial tuned on dev data.
@@ -60,7 +59,7 @@ The script scores the base checkpoint zero-shot first, keeps the epoch with the
 best dev macro-F1, exports both models to ONNX, quantizes to int8, and scores
 each graph on dev so the cost of quantization is measured rather than assumed.
 
-Run it on a GPU — never on the dev machine (see CLAUDE.md):
+Run it on a GPU — never on the dev machine (see AGENTS.md):
 
 ```bash
 export RUNPOD_API_KEY=...
@@ -89,8 +88,7 @@ one.
 `onnxruntime` plus `tokenizers`, no torch, so the API image stays small. The
 model loads once per process and is shared across claims. For each claim the
 retrieved passages are scored in one batch, the verdict comes from the
-strongest passage, and a second batch over that passage's windows picks the
-quote.
+strongest passage, and the entire selected passage is returned as the quote.
 
 Settings: `VERIFIER_MODEL_DIR`, `VERIFIER_ONNX_FILE` (`model_int8.onnx` by
 default), `VERIFIER_MAX_LEN`, `VERIFIER_ENTAIL_THRESHOLD`,

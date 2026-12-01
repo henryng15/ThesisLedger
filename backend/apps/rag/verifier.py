@@ -2,9 +2,8 @@
 
 Takes the LLM out of the verdict path. For each retrieved passage the model
 gives P(entailment), P(neutral), P(contradiction) for the claim; the verdict
-comes from the strongest passage against thresholds tuned on dev data, and the
-quote is the window of that passage the model scores highest - copied from the
-passage, so verbatim by construction.
+comes from the strongest passage against thresholds tuned on dev data. The
+quote is the entire selected passage, preserving context short windows can omit.
 
 The model is trained in ml/verifier/train.py; this module needs only
 onnxruntime and tokenizers (no torch). Passages are whitespace-normalised
@@ -15,7 +14,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,8 +28,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 LABELS = ("entailment", "neutral", "contradiction")
-WINDOW_CHARS = 320
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
 
 
 def normalize(text: str) -> str:
@@ -94,30 +90,6 @@ def get_verifier() -> NLIVerifier:
     return _verifier
 
 
-def windows(passage: str) -> list[str]:
-    """Quote candidates: sentences, merged or cut to about WINDOW_CHARS.
-
-    Table text has no sentence breaks, so long runs are cut on word boundaries.
-    Every window is a substring of the passage.
-    """
-    pieces, current = [], ""
-    for sentence in _SENTENCE_END.split(passage):
-        if len(current) + len(sentence) + 1 <= WINDOW_CHARS:
-            current = f"{current} {sentence}".strip()
-            continue
-        if current:
-            pieces.append(current)
-        while len(sentence) > WINDOW_CHARS:
-            cut = sentence.rfind(" ", 0, WINDOW_CHARS)
-            cut = cut if cut > 0 else WINDOW_CHARS
-            pieces.append(sentence[:cut])
-            sentence = sentence[cut:].strip()
-        current = sentence
-    if current:
-        pieces.append(current)
-    return [p for p in pieces if p and p in passage]
-
-
 def decide(claim: str, chunks: list["Chunk"]) -> Verdict:
     """Verdict, cited chunk and quote for a claim over its retrieved chunks."""
     verifier = get_verifier()
@@ -127,13 +99,10 @@ def decide(claim: str, chunks: list["Chunk"]) -> Verdict:
     p_entail, p_contra = float(probs[e_idx, 0]), float(probs[c_idx, 2])
 
     if p_entail >= settings.VERIFIER_ENTAIL_THRESHOLD and p_entail >= p_contra:
-        status, idx, column, confidence = "supported", e_idx, 0, p_entail
+        status, idx, confidence = "supported", e_idx, p_entail
     elif p_contra >= settings.VERIFIER_CONTRADICT_THRESHOLD:
-        status, idx, column, confidence = "contradicted", c_idx, 2, p_contra
+        status, idx, confidence = "contradicted", c_idx, p_contra
     else:
         return Verdict("insufficient_evidence", 1 - max(p_entail, p_contra), None, "", p_entail, p_contra)
 
-    candidates = windows(passages[idx]) or [passages[idx]]
-    window_probs = verifier.probabilities(candidates, claim)
-    quote = candidates[int(window_probs[:, column].argmax())]
-    return Verdict(status, confidence, chunks[idx], quote, p_entail, p_contra)
+    return Verdict(status, confidence, chunks[idx], chunks[idx].text, p_entail, p_contra)

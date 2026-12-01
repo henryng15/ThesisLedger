@@ -170,6 +170,12 @@ def run_real_analysis(job: AnalysisJob) -> None:
             company_ticker=company.ticker,
         )
 
+        # An infrastructure failure is not an evidence verdict. Do not persist
+        # placeholders or mark a partially checked analysis as successful.
+        for result in results:
+            if result.get("error"):
+                raise RuntimeError(f"Claim verification failed: {result['error']}")
+
         claims_by_id = {str(claim.id): claim for claim in claims}
         chunk_ids = [r["chunk_id"] for r in results if r.get("chunk_id")]
         chunks_by_id = {str(c.id): c for c in Chunk.objects.filter(id__in=chunk_ids)}

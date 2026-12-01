@@ -478,6 +478,27 @@ def test_real_analysis_verifies_the_approved_claims(thesis, claims, echo_classif
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("reason", ["nli: model absent", "retrieval: unavailable"])
+def test_analysis_errors_fail_job_without_writing_verdicts(thesis, claims, monkeypatch, reason):
+    from apps.ledger.services import create_analysis_job, run_real_analysis
+    from apps.rag import classification, graph
+
+    _approve(claims[0])
+    job = create_analysis_job(thesis)
+    monkeypatch.setattr(graph, "classify_claim", lambda **kw: classification.ClassificationResult(
+        status="insufficient_evidence", explanation="not checked", quote="", error=reason
+    ))
+
+    with pytest.raises(RuntimeError, match="Claim verification failed"):
+        run_real_analysis(job)
+
+    job.refresh_from_db()
+    assert job.status == AnalysisJob.Status.FAILED
+    assert reason in job.error
+    assert job.evidence.count() == 0
+
+
+@pytest.mark.django_db
 def test_rerunning_a_job_replaces_its_evidence(thesis, claims, echo_classifier):
     """A Celery retry runs the analysis again; it must not duplicate rows."""
     from apps.ledger.services import create_analysis_job, fail_job, run_real_analysis

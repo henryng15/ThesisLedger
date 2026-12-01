@@ -269,26 +269,16 @@ class FakeNLI:
         return np.array(rows)
 
 
-def test_windows_are_substrings_and_bounded():
-    table = "Total net sales $ 416,161 6 % $ 391,035 " * 30
-    prose = "Revenue grew this year. Services expanded across regions. " * 10
-    for passage in (verifier.normalize(table), verifier.normalize(prose)):
-        pieces = verifier.windows(passage)
-        assert pieces
-        assert all(p in passage for p in pieces)
-        assert all(len(p) <= verifier.WINDOW_CHARS for p in pieces)
-
-
 def test_decide_cites_the_entailing_passage_with_a_verbatim_quote(monkeypatch, settings):
     settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5
     monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
     chunks = [FakeChunk(id="a", text="Unrelated text. More of it."),
-              FakeChunk(id="b", text="Intro sentence here. Services revenue grew 14%.")]
+              FakeChunk(id="b", text="Intro sentence here. Services revenue grew 14%.\n" + "context " * 100)]
 
     v = verifier.decide("Services grew.", chunks)
 
     assert v.status == "supported" and v.chunk.id == "b"
-    assert v.quote in verifier.normalize(chunks[1].text) and "grew" in v.quote
+    assert v.quote == chunks[1].text and "grew" in v.quote
 
 
 def test_decide_abstains_below_threshold(monkeypatch, settings):

@@ -120,9 +120,9 @@ That has not been checked by retraining.
 
 ### Without the model
 
-The app does not fall back to another verifier on its own. Each claim comes
-back `insufficient_evidence` with the explanation "Verification failed due to
-error: No such file or directory", and the job still completes. To run without
+The app does not fall back to another verifier on its own. If the model cannot
+be loaded, the analysis job fails with an error instead of returning an
+`insufficient_evidence` verdict. To run without
 the model, set `VERIFIER_BACKEND=llm`, which uses `llama3.2:3b` through Ollama:
 it works, but scored macro-F1 0.227 against the verifier's 0.717 on the same
 test claims, at about 171 s per claim on CPU.

@@ -304,10 +304,15 @@ def summarize_verification(claims: list[EvalClaim], rows: list[dict], seed: int)
 
     cited = [r for _, r in scored if r["predicted"] != "insufficient_evidence"]
     judged = [r["cites_gold"] for r in cited if r["cites_gold"] is not None]
+    quote_judged = [is_relevant(r.get("quote", ""), c.evidence_patterns)
+                    for c, r in scored if r["predicted"] != "insufficient_evidence"
+                    and c.has_gold_evidence and r.get("chunk_id")]
     summary["citation"] = {
         "verdicts_with_citation": len(cited),
         "cites_gold_evidence": sum(judged) / len(judged) if judged else None,
         "n_judged": len(judged),
+        "quote_contains_gold_patterns": sum(quote_judged) / len(quote_judged) if quote_judged else None,
+        "n_quote_judged": len(quote_judged),
     }
     latencies = [r["latency_s"] for _, r in scored]
     summary["latency_s"] = {"p50": metrics.percentile(latencies, 50), "p95": metrics.percentile(latencies, 95)}
@@ -360,6 +365,9 @@ def render_markdown(meta: dict, summary: dict) -> str:
     if cit["cites_gold_evidence"] is not None:
         lines.append(f"| cited chunk holds gold evidence | {cit['cites_gold_evidence']:.3f} "
                      f"(of {cit['n_judged']} judged) |")
+    if cit["quote_contains_gold_patterns"] is not None:
+        lines.append(f"| quote contains gold patterns | {cit['quote_contains_gold_patterns']:.3f} "
+                     f"(of {cit['n_quote_judged']} judged; pattern match, not proof) |")
     lat = summary["latency_s"]
     lines += [f"| latency per claim p50 / p95 | {lat['p50']:.1f} s / {lat['p95']:.1f} s |", "",
               "| Verdict | Precision | Recall | F1 | Support |", "|---|---|---|---|---|"]

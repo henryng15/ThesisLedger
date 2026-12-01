@@ -238,7 +238,7 @@ VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"
 
 # Part of the analysis cache key. Bump it whenever the model, prompt or
 # retrieval changes, so verdicts produced by the old pipeline are not served.
-PIPELINE_VERSION = env("PIPELINE_VERSION", "3")
+PIPELINE_VERSION = env("PIPELINE_VERSION", "4")
 
 # nomic-embed-text is trained with the task prefixes "search_document: " on
 # indexed text and "search_query: " on queries, and does not add them itself.
