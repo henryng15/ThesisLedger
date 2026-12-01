@@ -212,6 +212,7 @@ Polled by the frontend every ~2s until `done` or `failed`.
           "chunk_id": "…",
           "section": "Item 7. Management's Discussion and Analysis",
           "filing_type": "10-K",
+          "accession_number": "0000320193-24-000123",
           "period_end": "2024-09-28",
           "filed_at": "2024-11-01",
           "source_url": "https://www.sec.gov/Archives/edgar/data/320193/…"
@@ -226,6 +227,11 @@ Rules:
 - `results` is `[]` while `pending` / `running`; partial results may appear during `running` once the graph writes them (Day 9).
 - `evidence.source` is `null` only when `status` is `insufficient_evidence`. Every other status carries a real chunk — no fabricated citations.
 - `quote` is always a verbatim substring of the cited chunk's text.
+- `source.accession_number` is the SEC accession number of the cited filing,
+  read from the filing's EDGAR metadata at ingest. With `source_url` it lets a
+  reader find the exact document on EDGAR. A filing ingested without its
+  `.meta.json` sidecar carries a generated placeholder instead, and the ingest
+  command warns when that happens.
 
 ---
 

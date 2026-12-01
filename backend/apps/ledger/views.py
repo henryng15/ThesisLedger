@@ -318,6 +318,7 @@ def job_detail(request: Request, job_id: str) -> Response:
                 "chunk_id": str(evidence.chunk.id),
                 "section": evidence.chunk.section,
                 "filing_type": filing.filing_type,
+                "accession_number": filing.accession_number,
                 "period_end": filing.period_end.isoformat(),
                 "filed_at": filing.filed_at.isoformat(),
                 "source_url": filing.source_url,

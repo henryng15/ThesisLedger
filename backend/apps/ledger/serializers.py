@@ -55,6 +55,7 @@ class EvidenceSourceSerializer(serializers.Serializer):
     chunk_id = serializers.UUIDField()
     section = serializers.CharField()
     filing_type = serializers.CharField()
+    accession_number = serializers.CharField()
     period_end = serializers.DateField()
     filed_at = serializers.DateField()
     source_url = serializers.URLField()

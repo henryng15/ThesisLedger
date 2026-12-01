@@ -28,7 +28,9 @@ CHUNK_TEXT = f"Management discussion follows. {QUOTE} Growth was broad based."
 CLAIM_FIELDS = {"id", "ordinal", "text", "origin", "is_approved"}
 THESIS_FIELDS = {"id", "company", "text", "status", "claims_error", "claims", "created_at"}
 EVIDENCE_FIELDS = {"id", "status", "explanation", "quote", "similarity", "source"}
-SOURCE_FIELDS = {"chunk_id", "section", "filing_type", "period_end", "filed_at", "source_url"}
+SOURCE_FIELDS = {
+    "chunk_id", "section", "filing_type", "accession_number", "period_end", "filed_at", "source_url",
+}
 JOB_FIELDS = {
     "id",
     "thesis_id",
@@ -424,6 +426,8 @@ def test_job_detail_shape_and_citation_rule(client, finished_job):
             # Contract rule: any non-insufficient verdict carries a real citation.
             assert set(evidence["source"]) == SOURCE_FIELDS
             assert evidence["quote"]
+            # ...traceable to the exact filing on EDGAR.
+            assert evidence["source"]["accession_number"] == "0000320193-24-000123"
 
 
 # --- real analysis: claim mapping, retries, cache ---------------------------
