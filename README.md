@@ -2,7 +2,7 @@
 
 Turns an investment thesis into testable claims, then checks each claim against SEC 10-K/10-Q evidence via RAG. Every verdict cites a real passage — no fabricated citations.
 
-Stack: Django REST + Celery/Redis · PostgreSQL + pgvector · LangChain + LangGraph · Ollama (local LLM/embeddings, provider fallback) · Next.js + TypeScript · Docker Compose · kind.
+Stack: Django REST + Celery/Redis · PostgreSQL + pgvector · LangChain + LangGraph · Anthropic API (claim extraction) · DeBERTa-v3 NLI verifier in ONNX · Ollama (embeddings) · Next.js + TypeScript · Docker Compose · kind.
 
 Data model: [docs/data_model.md](docs/data_model.md) · API contract: [docs/api_contract.md](docs/api_contract.md) · Branching: [docs/branching.md](docs/branching.md)
 
@@ -17,7 +17,7 @@ cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_companies   # AAPL, MSFT, NVDA
+.venv/bin/python manage.py seed_companies   # AAPL, MSFT, NVDA, V, XOM
 .venv/bin/python manage.py runserver
 ```
 
@@ -39,24 +39,93 @@ Tests:
 cd backend && .venv/bin/python -m pytest
 ```
 
-## Day 5 status
+## What you need to run it
 
-The backend now has a provider-backed claim generation seam and an embedding adapter that can target Ollama locally. The flow is:
+| | Needed for | Where it comes from |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | extracting claims (`claims:generate`) | console.anthropic.com → API keys; put it in `.env` |
+| Ollama with `nomic-embed-text` | embeddings for retrieval | `docker compose --profile with-ollama up -d ollama` |
+| Verifier model | verdicts (`VERIFIER_BACKEND=nli`, the default) | **not distributed** — train it, see below |
+| `SEC_USER_AGENT` | downloading filings from EDGAR | a contact string with your email; SEC rejects requests without one |
+| `RUNPOD_API_KEY` | optional: training the verifier on a rented GPU | runpod.io |
 
-- claim extraction uses the LLM adapter in [backend/apps/ledger/llm_service.py](backend/apps/ledger/llm_service.py)
-- the claim generator falls back to deterministic demo claims if Ollama is unavailable in [backend/apps/ledger/claim_generation.py](backend/apps/ledger/claim_generation.py)
-- embedding requests are routed through [backend/apps/ledger/embeddings.py](backend/apps/ledger/embeddings.py)
+`.env` is gitignored. Keep keys there or in the environment, never in code.
 
-Set these env vars before running locally:
+## How a thesis is processed
+
+1. **Claims** — `claims:generate` asks Anthropic (`CLAIM_EXTRACTION_MODEL`,
+   `claude-haiku-5-5` by default) for up to five testable claims. It takes a few
+   seconds. If the call fails, times out or returns nothing usable, the thesis is
+   marked `claims_failed` with the reason, **no claims are written**, and the
+   claims page offers a retry. Nothing is substituted for real claims.
+2. **Verdicts** — `analyze` checks each approved claim: hybrid retrieval (dense +
+   Postgres full-text, fused by reciprocal rank) picks five passages, and the
+   fine-tuned DeBERTa-v3 verifier decides supported / contradicted /
+   insufficient evidence, citing a quote copied verbatim from the passage. About
+   4 s per claim on CPU.
+
+Why these choices, with the measurements: [eval/README.md](eval/README.md).
+Filings and the corpus: [docs/deployment.md](docs/deployment.md).
+
+## The verifier model
+
+**It is not shared anywhere yet.** The fine-tuned model is 190 MB and lives in
+`ml/artifacts/verifier/finetuned/`, which is gitignored. It is not on the
+Hugging Face Hub and there is no release asset, so a fresh clone does not have
+it. Either copy that directory from a machine that has it, or train it.
+
+The app reads it from `VERIFIER_MODEL_DIR` (default
+`ml/artifacts/verifier/finetuned`), which must hold `model.onnx`,
+`tokenizer.json` and `config.json`. Inference needs only `onnxruntime` and
+`tokenizers`, both in `backend/requirements.txt`.
+
+### Training it
+
+About 20 minutes on one A40-class GPU (roughly $0.70 on RunPod). Training needs
+a GPU: a CPU-only run of a 184M-parameter model is impractical, and on a
+small-RAM machine it gets killed for memory.
 
 ```bash
-cp .env.example .env
-# then adjust:
-# OLLAMA_BASE_URL=http://localhost:11434
-# OLLAMA_LLM_MODEL=llama3.2:3b
-# OLLAMA_EMBED_MODEL=nomic-embed-text
-# LLM_PROVIDER=ollama
+# 1. Filings: the eval companies (data/raw) and 20 companies used only for training
+SEC_USER_AGENT="ThesisLedger/0.1 (you@example.com)" python scripts/download_filings.py
+SEC_USER_AGENT="ThesisLedger/0.1 (you@example.com)" python scripts/download_filings.py \
+    --tickers $(grep -v '^#' ml/verifier/train_companies.txt) --output-dir ml/data/filings
+
+# 2. Training pairs -> ml/data/verifier/{train,dev}.jsonl  (pure Python, no GPU)
+python ml/verifier/build_data.py
+
+# 3a. Train on a rented GPU; the pod is terminated when the job ends
+export RUNPOD_API_KEY=...
+python scripts/runpod_job.py \
+  --upload ml/__init__.py ml/verifier ml/data/verifier \
+  --setup 'pip install -q --break-system-packages -c /tmp/torch.txt "transformers>=4.46,<5" "datasets<4" accelerate sentencepiece protobuf onnx onnxruntime huggingface_hub' \
+  --cmd 'mkdir -p ml/artifacts && (python -u ml/verifier/train.py --smoke && python -u ml/verifier/train.py) 2>&1 | tee ml/artifacts/train.log' \
+  --fetch ml/artifacts
+
+# 3b. ...or on any machine with a CUDA GPU
+pip install "transformers>=4.46,<5" "datasets<4" accelerate sentencepiece protobuf onnx onnxruntime
+python ml/verifier/train.py --smoke && python ml/verifier/train.py
 ```
+
+`--smoke` runs every step on a few dozen examples first, so a broken
+environment fails in a minute rather than after the full run. Pin
+`transformers<5`: version 5 changed the `Trainer` API the script uses. The
+output lands in `ml/artifacts/verifier/finetuned/` (served) and `base/` (the
+untrained model, kept for comparison), with `metrics.json` beside them.
+
+Training is seeded, but GPU kernels are not fully deterministic, so a retrained
+model should land close to the dev numbers in
+[ml/verifier/README.md](ml/verifier/README.md) rather than on them exactly.
+That has not been checked by retraining.
+
+### Without the model
+
+The app does not fall back to another verifier on its own. Each claim comes
+back `insufficient_evidence` with the explanation "Verification failed due to
+error: No such file or directory", and the job still completes. To run without
+the model, set `VERIFIER_BACKEND=llm`, which uses `llama3.2:3b` through Ollama:
+it works, but scored macro-F1 0.227 against the verifier's 0.717 on the same
+test claims, at about 171 s per claim on CPU.
 
 ## API status
 
@@ -69,7 +138,7 @@ Every endpoint is backed by the database. Shapes come from
 | `GET /api/companies/` | real (seeded) |
 | `POST /api/theses/` | real |
 | `GET /api/theses/{id}/` | real |
-| `POST /api/theses/{id}/claims:generate` | real — LLM extraction in a Celery worker; deterministic fallback claims if Ollama is unreachable |
+| `POST /api/theses/{id}/claims:generate` | real — Anthropic extraction in a Celery worker; on failure the thesis is `claims_failed` with the reason and no claims are written (`503 llm_unavailable` when already known) |
 | `PATCH` / `DELETE /api/claims/{id}/` | real |
 | `POST /api/theses/{id}/claims:approve` | real |
 | `POST /api/theses/{id}/analyze` | real — queues a job that verifies the **approved** claims (retrieval + classification) when `USE_REAL_ANALYSIS=true`, mock evidence otherwise. Repeats are served from a cache keyed on the approved claims and `PIPELINE_VERSION` |

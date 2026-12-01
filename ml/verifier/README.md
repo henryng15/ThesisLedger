@@ -71,8 +71,18 @@ python scripts/runpod_job.py \
   --fetch ml/artifacts
 ```
 
-Rebuild the data first with `python ml/verifier/build_data.py` if the corpus or
-chunker changed.
+Build the data first. It needs the filings on disk: the eval companies in
+`data/raw/` and the 20 training-only companies in `ml/data/filings/`:
+
+```bash
+SEC_USER_AGENT="ThesisLedger/0.1 (you@example.com)" python scripts/download_filings.py \
+    --tickers $(grep -v '^#' ml/verifier/train_companies.txt) --output-dir ml/data/filings
+python ml/verifier/build_data.py
+```
+
+Rebuild it whenever the corpus or the chunker changes. The trained model is not
+distributed (see the top-level README), so this is also how a fresh clone gets
+one.
 
 ## Inference (`backend/apps/rag/verifier.py`)
 
