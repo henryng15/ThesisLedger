@@ -24,7 +24,7 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel, Field
 
 from apps.core.llm import complete_json
-from apps.ingestion.search import RetrievalUnavailable, search_chunks_real
+from apps.ingestion.search import RetrievalUnavailable, retrieve
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class ChunkRetriever:
 
     def get_relevant_documents(self, query: str) -> list[Document]:
         """Retrieve relevant chunks as LangChain Documents."""
-        chunks = search_chunks_real(self.company_id, query, k=self.k)
+        chunks = retrieve(self.company_id, query, k=self.k)
 
         documents = []
         for chunk in chunks:
@@ -227,7 +227,7 @@ def classify_claim(
     """
     # Retrieve relevant chunks
     try:
-        chunks = search_chunks_real(company_id, claim_text, k=k)
+        chunks = retrieve(company_id, claim_text, k=k)
     except RetrievalUnavailable as e:
         logger.error(f"Retrieval unavailable for claim {claim_text[:50]}...: {e}")
         return ClassificationResult(

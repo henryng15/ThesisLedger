@@ -104,3 +104,47 @@ def test_get_embedding_raises_on_unexpected_payload(monkeypatch):
     )
     with pytest.raises(ValueError):
         embeddings_module.get_embedding("hello")
+
+
+# --- lexical and hybrid retrieval -------------------------------------------
+
+from types import SimpleNamespace  # noqa: E402
+
+from apps.ingestion import search  # noqa: E402
+from apps.ledger.lexical import lexical_query_terms, normalize_for_lexical  # noqa: E402
+
+
+def test_normalisation_splits_numbers_the_way_postgres_splits_table_cells():
+    """A claim saying $416.2 billion must share a token with a cell of 416,161."""
+    claim = set(normalize_for_lexical("Apple reported revenue of $416.2 billion.").lower().split())
+    cell = set(normalize_for_lexical("Total net sales $ 416,161 6 %").lower().split())
+
+    assert "416" in claim and "416" in cell
+    assert claim & cell
+
+
+def test_query_terms_are_or_ed():
+    """plainto_tsquery would AND every term; no twelve-word claim survives that."""
+    assert lexical_query_terms("Apple's revenue grew 14%") == "apple | s | revenue | grew | 14"
+    assert lexical_query_terms("...") == ""
+
+
+def _chunk(cid):
+    return SimpleNamespace(id=cid)
+
+
+def test_rrf_rewards_chunks_both_rankings_agree_on():
+    dense = [_chunk("a"), _chunk("b"), _chunk("c")]
+    lexical = [_chunk("c"), _chunk("d"), _chunk("a")]
+
+    fused = search.reciprocal_rank_fusion([dense, lexical])
+
+    # "a" is 1st and 3rd, "c" is 3rd and 1st: both beat items in one list only.
+    assert {c.id for c in fused[:2]} == {"a", "c"}
+    assert {c.id for c in fused} == {"a", "b", "c", "d"}
+    assert fused[0].rrf_score > fused[-1].rrf_score
+
+
+def test_retrieve_rejects_an_unknown_strategy():
+    with pytest.raises(ValueError, match="unknown retrieval strategy"):
+        search.retrieve("cid", "query", strategy="magic")

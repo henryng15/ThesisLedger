@@ -21,7 +21,7 @@ CHUNK = FakeChunk(id="11111111-1111-4111-8111-111111111111", text="Services reve
 
 def _patch(monkeypatch, llm_json: str, backend: str = "ollama"):
     """Stub retrieval and the LLM gateway, leaving the citation rule real."""
-    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [CHUNK])
+    monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [CHUNK])
     monkeypatch.setattr(
         classification, "complete_json", lambda *a, **kw: (llm_json, backend)
     )
@@ -102,7 +102,7 @@ def test_quote_matches_across_table_newlines(monkeypatch):
         text="Gross margin percentage:\nProducts\n36.8\n%\nServices\n75.4\n%",
         section="Item 7",
     )
-    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [table_chunk])
+    monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [table_chunk])
     monkeypatch.setattr(
         classification,
         "complete_json",
@@ -140,7 +140,7 @@ def test_retrieval_failure_yields_insufficient_evidence(monkeypatch):
     def llm_must_not_run(*a, **kw):
         raise AssertionError("classifier ran without retrieved evidence")
 
-    monkeypatch.setattr(classification, "search_chunks_real", unavailable)
+    monkeypatch.setattr(classification, "retrieve", unavailable)
     monkeypatch.setattr(classification, "complete_json", llm_must_not_run)
 
     result = classification.classify_claim("Services grew.", "cid", "AAPL")
@@ -164,7 +164,7 @@ def test_search_raises_instead_of_returning_unranked_chunks(monkeypatch):
 
 def test_cited_chunk_similarity_is_reported(monkeypatch):
     near = FakeChunk(id=CHUNK.id, text=CHUNK.text, section="Item 7", distance=0.25)
-    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [near])
+    monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [near])
     monkeypatch.setattr(
         classification,
         "complete_json",
@@ -217,7 +217,7 @@ def test_llm_failure_is_marked_as_an_error_not_a_verdict(monkeypatch):
     def llm_down(*a, **kw):
         raise RuntimeError("Ollama failed (no response in 5s)")
 
-    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [CHUNK])
+    monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [CHUNK])
     monkeypatch.setattr(classification, "complete_json", llm_down)
 
     result = classification.classify_claim("Services grew.", "cid", "AAPL")
@@ -292,7 +292,7 @@ def test_classify_claim_uses_nli_backend_when_configured(monkeypatch, settings):
     settings.VERIFIER_BACKEND = "nli"
     settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5
     fell = FakeChunk(id="c", text="Services revenue fell 3% in the year.", section="Item 7", distance=0.3)
-    monkeypatch.setattr(classification, "search_chunks_real", lambda *a, **kw: [fell])
+    monkeypatch.setattr(classification, "retrieve", lambda *a, **kw: [fell])
     monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
     monkeypatch.setattr(classification, "complete_json", lambda *a, **kw: pytest.fail("LLM was called"))
 

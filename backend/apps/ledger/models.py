@@ -4,7 +4,10 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.contrib.postgres.indexes import GinIndex
 from pgvector.django import VectorField
+
+from apps.ledger.lexical import lexical_vector
 
 
 class TimestampedModel(models.Model):
@@ -77,6 +80,11 @@ class Chunk(TimestampedModel):
         ordering = ["filing", "ordinal"]
         constraints = [
             models.UniqueConstraint(fields=["filing", "ordinal"], name="unique_chunk_ordinal")
+        ]
+        indexes = [
+            # Functional index, so there is no tsvector column to backfill or
+            # keep in step with `text`. See apps/ledger/lexical.py.
+            GinIndex(lexical_vector(), name="chunk_lexical_gin"),
         ]
 
     def __str__(self) -> str:

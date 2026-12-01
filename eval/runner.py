@@ -81,8 +81,13 @@ def setup_django(llm_timeout: float, allow_fallback: bool, ollama_url: str | Non
 
 
 def apply_verifier_config(cfg: dict) -> None:
-    """Point classify_claim at the verifier the config names (llm or nli)."""
+    """Point retrieval and the verdict backend at what the config names."""
     from django.conf import settings
+
+    r = cfg.get("retriever", {})
+    settings.RETRIEVAL_STRATEGY = r.get("strategy", "dense")
+    if "pool" in r:
+        settings.RETRIEVAL_POOL = r["pool"]
 
     v = cfg.get("verifier", {})
     settings.VERIFIER_BACKEND = "nli" if v.get("type") == "nli" else "llm"
@@ -160,12 +165,10 @@ class Corpus:
 
 
 def retrieve(cfg: dict, company_id: str, query: str, k: int) -> list:
-    strategy = cfg["retriever"].get("strategy", "dense")
-    if strategy == "dense":
-        from apps.ingestion.search import search_chunks_real
+    from apps.ingestion.search import retrieve as retrieve_chunks
 
-        return search_chunks_real(company_id, query, k=k)
-    raise ValueError(f"unknown retriever strategy {strategy!r}")
+    return retrieve_chunks(company_id, query, k=k, strategy=cfg["retriever"].get("strategy", "dense"),
+                           pool=cfg["retriever"].get("pool"))
 
 
 # --- stages -------------------------------------------------------------------------

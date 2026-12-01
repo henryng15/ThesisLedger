@@ -197,6 +197,11 @@ ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-opus-5")
 # Analysis mode: set to True to use real LangGraph pipeline
 USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 
+# Retrieval strategy: dense (pgvector), lexical (Postgres full-text) or
+# hybrid_rrf (both, fused by reciprocal rank over a RETRIEVAL_POOL-deep list).
+RETRIEVAL_STRATEGY = env("RETRIEVAL_STRATEGY", "dense")
+RETRIEVAL_POOL = int(env("RETRIEVAL_POOL", "30"))
+
 # Verdict backend: "llm" (prompted Ollama model) or "nli" (fine-tuned
 # cross-encoder in ONNX, see apps/rag/verifier.py and ml/verifier/).
 VERIFIER_BACKEND = env("VERIFIER_BACKEND", "llm")
