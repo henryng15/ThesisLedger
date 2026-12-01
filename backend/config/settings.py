@@ -201,7 +201,10 @@ USE_REAL_ANALYSIS = env_bool("USE_REAL_ANALYSIS", False)
 # cross-encoder in ONNX, see apps/rag/verifier.py and ml/verifier/).
 VERIFIER_BACKEND = env("VERIFIER_BACKEND", "llm")
 VERIFIER_MODEL_DIR = env("VERIFIER_MODEL_DIR", str(REPO_ROOT / "ml" / "artifacts" / "verifier" / "finetuned"))
-VERIFIER_ONNX_FILE = env("VERIFIER_ONNX_FILE", "model_int8.onnx")
+# fp32, deliberately: int8 dynamic quantization collapses DeBERTa-v3 to
+# near-single-class output (measured in ml/artifacts/verifier/metrics.json),
+# a known consequence of its disentangled attention.
+VERIFIER_ONNX_FILE = env("VERIFIER_ONNX_FILE", "model.onnx")
 VERIFIER_MAX_LEN = int(env("VERIFIER_MAX_LEN", "512"))
 VERIFIER_ENTAIL_THRESHOLD = float(env("VERIFIER_ENTAIL_THRESHOLD", "0.5"))
 VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"))

@@ -7,7 +7,7 @@ retriever:
 verifier:
   type: nli
   model_dir: ml/artifacts/verifier/finetuned
-  onnx_file: model_int8.onnx
+  onnx_file: model.onnx
   entail_threshold: 0.5
   contradict_threshold: 0.5
 datasets:
