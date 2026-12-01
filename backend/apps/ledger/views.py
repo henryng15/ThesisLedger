@@ -113,6 +113,14 @@ def claims_generate(request: Request, thesis_id: str) -> Response:
             http.HTTP_409_CONFLICT,
         )
 
+    # Each attempt starts clean. With a real worker the task has not run when
+    # this request checks the status below, so a failure left by the previous
+    # attempt would read back as this one's and answer 503 for work that is in
+    # progress - and, on a retry, about to succeed.
+    thesis.status = Thesis.Status.DRAFT
+    thesis.claims_error = ""
+    thesis.save(update_fields=["status", "claims_error", "updated_at"])
+
     # Extraction is an API call that can take tens of seconds. Hand it to a
     # worker and let the client poll the thesis, the same shape as analyze.
     try:
@@ -137,12 +145,17 @@ def claims_generate(request: Request, thesis_id: str) -> Response:
             http.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
+    # Claims only once this attempt has produced them: during a forced
+    # regenerate the previous claims are still in the table until the worker
+    # replaces them, and returning those would pass them off as the result.
+    done = thesis.status == Thesis.Status.CLAIMS_GENERATED
+    claims = thesis.claims.order_by("ordinal") if done else Claim.objects.none()
     return Response(
         {
             "thesis_id": str(thesis.id),
             "status": thesis.status,
             "claims_error": thesis.claims_error,
-            "claims": ClaimSerializer(thesis.claims.order_by("ordinal"), many=True).data,
+            "claims": ClaimSerializer(claims, many=True).data,
         },
         status=http.HTTP_202_ACCEPTED,
     )

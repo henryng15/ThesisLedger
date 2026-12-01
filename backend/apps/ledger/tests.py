@@ -615,3 +615,46 @@ def test_a_retry_after_a_failure_succeeds_and_clears_the_reason(client, thesis, 
         "Services revenue keeps growing.",
         "Gross margin expands.",
     ]
+
+
+@pytest.mark.django_db
+def test_a_retry_with_a_real_worker_is_not_reported_as_the_old_failure(client, thesis, monkeypatch):
+    """With a real (non-eager) worker the task has not run when the view answers.
+
+    The previous attempt's claims_failed must not be read back as this one's:
+    that told the UI the retry had failed while it was still running.
+    """
+    thesis.status = Thesis.Status.CLAIMS_FAILED
+    thesis.claims_error = "NotFoundError: model: claude-does-not-exist"
+    thesis.save()
+
+    queued = []
+    monkeypatch.setattr(
+        "apps.ledger.tasks.generate_claims_task.apply_async",
+        lambda args, retry: queued.append(args),  # enqueued, not run yet
+    )
+
+    response = post_json(client, reverse("claims-generate", args=[thesis.id]))
+
+    assert response.status_code == 202
+    assert queued == [[str(thesis.id)]]
+    body = response.json()
+    assert body["status"] == "draft"
+    assert body["claims_error"] == ""
+    assert body["claims"] == []
+
+
+@pytest.mark.django_db
+def test_a_forced_regenerate_in_flight_does_not_return_the_old_claims(client, thesis, claims, monkeypatch):
+    """The previous claims are still in the table until the worker replaces them."""
+    thesis.status = Thesis.Status.CLAIMS_GENERATED
+    thesis.save()
+    monkeypatch.setattr(
+        "apps.ledger.tasks.generate_claims_task.apply_async", lambda args, retry: None
+    )
+
+    response = post_json(client, reverse("claims-generate", args=[thesis.id]), {"force": True})
+
+    assert response.status_code == 202
+    assert response.json()["claims"] == []
+    assert thesis.claims.count() == len(claims)  # untouched until the worker runs

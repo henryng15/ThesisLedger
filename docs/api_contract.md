@@ -116,6 +116,11 @@ with `status: "claims_failed"` and `claims_error` holding the reason, which the
 UI shows next to a retry. Retrying is just calling this endpoint again — no
 claims exist, so `force` is not needed.
 
+Every request resets the thesis to `draft` with an empty `claims_error` before
+queuing, so a retry answers `202` and the client polls as usual. Without that,
+the previous attempt's failure would read back as the retry's before the worker
+had run.
+
 The client learns about the failure one of two ways:
 
 - **While polling**, `GET /api/theses/{id}/` returns
