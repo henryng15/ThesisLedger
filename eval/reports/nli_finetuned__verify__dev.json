@@ -1,0 +1,763 @@
+{
+  "meta": {
+    "config": "nli_finetuned",
+    "config_body": {
+      "name": "nli_finetuned",
+      "retriever": {
+        "strategy": "dense",
+        "k": 5,
+        "max_k": 10
+      },
+      "verifier": {
+        "type": "nli",
+        "model_dir": "ml/artifacts/verifier/finetuned",
+        "onnx_file": "model.onnx",
+        "entail_threshold": 0.5,
+        "contradict_threshold": 0.5
+      },
+      "datasets": [
+        "xbrl_claims.jsonl"
+      ],
+      "include_human": true
+    },
+    "stage": "verify",
+    "split": "dev",
+    "source": null,
+    "ticker": null,
+    "sample": null,
+    "seed": 0,
+    "n_claims": 44,
+    "git": "1993725-dirty",
+    "finished_at": "2026-12-01 02:35 UTC",
+    "wall_time_s": 175.4
+  },
+  "summary": {
+    "n_scored": 44,
+    "n_errors": 0,
+    "accuracy": {
+      "value": 0.6818181818181818,
+      "ci_low": 0.5454545454545454,
+      "ci_high": 0.8181818181818182
+    },
+    "macro_f1": {
+      "value": 0.668148148148148,
+      "ci_low": 0.5148809523809524,
+      "ci_high": 0.8024408848207476
+    },
+    "per_class": {
+      "supported": {
+        "precision": 0.7,
+        "recall": 0.4666666666666667,
+        "f1": 0.56,
+        "support": 15
+      },
+      "contradicted": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6666666666666665,
+        "support": 15
+      },
+      "insufficient_evidence": {
+        "precision": 0.6363636363636364,
+        "recall": 1.0,
+        "f1": 0.7777777777777778,
+        "support": 14
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 7,
+        "contradicted": 3,
+        "insufficient_evidence": 5
+      },
+      "contradicted": {
+        "supported": 3,
+        "contradicted": 9,
+        "insufficient_evidence": 3
+      },
+      "insufficient_evidence": {
+        "supported": 0,
+        "contradicted": 0,
+        "insufficient_evidence": 14
+      }
+    },
+    "citation": {
+      "verdicts_with_citation": 22,
+      "cites_gold_evidence": 0.36363636363636365,
+      "n_judged": 22
+    },
+    "latency_s": {
+      "p50": 4.079307671000002,
+      "p95": 6.428498569400011
+    },
+    "by_source": {
+      "xbrl": {
+        "n": 44,
+        "accuracy": 0.6818181818181818,
+        "macro_f1": 0.668148148148148
+      }
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "xbrl-XOM-Assets-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "acdcea15-39ff-4dfa-9837-73456c56f48a",
+      "quote": "Income from equity affiliates 18,319 5,052 21,923 6,095 24,595 6,993 Current assets 46,577 16,738 50,779 18,286 53,081 18,713 Long-term assets 138,809 37,398 145,671 39,092 150,198 40,986 Total assets 185,386 54,136 196,450 57,378 203,279 59,699 Current liabilities 28,135 8,947 26,786 8,699 30,721 9,652 Long-term",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.97).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9736940860748291,
+      "scores": {
+        "p_entail": 0.00022915426234249026,
+        "p_contradict": 0.9736940860748291
+      },
+      "latency_s": 7.9731703169999975
+    },
+    {
+      "claim_id": "xbrl-XOM-Assets-2025-12-31-value_true",
+      "predicted": "contradicted",
+      "chunk_id": "acdcea15-39ff-4dfa-9837-73456c56f48a",
+      "quote": "Income from equity affiliates 18,319 5,052 21,923 6,095 24,595 6,993 Current assets 46,577 16,738 50,779 18,286 53,081 18,713 Long-term assets 138,809 37,398 145,671 39,092 150,198 40,986 Total assets 185,386 54,136 196,450 57,378 203,279 59,699 Current liabilities 28,135 8,947 26,786 8,699 30,721 9,652 Long-term",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.93).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9259757399559021,
+      "scores": {
+        "p_entail": 0.00017949656466953456,
+        "p_contradict": 0.9259757399559021
+      },
+      "latency_s": 4.093041778
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "Total cash and cash equivalents were $23.2 billion at the end of 2024, down $8.4 billion from the prior year.",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.86).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.8587618470191956,
+      "scores": {
+        "p_entail": 0.12987342476844788,
+        "p_contradict": 0.8587618470191956
+      },
+      "latency_s": 3.9837953800000037
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.13, best contradiction 0.01).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.8689364939928055,
+      "scores": {
+        "p_entail": 0.13106350600719452,
+        "p_contradict": 0.0073105646297335625
+      },
+      "latency_s": 3.4333516680000002
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9997024895856157,
+      "scores": {
+        "p_entail": 0.00018770415044855326,
+        "p_contradict": 0.0002975104143843055
+      },
+      "latency_s": 3.110300050999996
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9953557252883911,
+      "scores": {
+        "p_entail": 0.0019784176256507635,
+        "p_contradict": 0.9953557252883911
+      },
+      "latency_s": 3.460852210999988
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9983000159263611,
+      "scores": {
+        "p_entail": 0.001188160153105855,
+        "p_contradict": 0.9983000159263611
+      },
+      "latency_s": 3.652518896000018
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9994066948420368,
+      "scores": {
+        "p_entail": 0.00014482864935416728,
+        "p_contradict": 0.0005933051579631865
+      },
+      "latency_s": 3.155946720000003
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9911110643297434,
+      "scores": {
+        "p_entail": 0.008888935670256615,
+        "p_contradict": 0.0007596046780236065
+      },
+      "latency_s": 3.774593978000013
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "39158a13-8707-4102-a262-fe4d486fa35e",
+      "quote": "billion from 2024. Income tax expense, both current and deferred, was $11.5 billion compared to $13.8 billion in 2024. The effective tax rate, which is calculated based on consolidated company income taxes and ExxonMobil\u2019s share of equity company income taxes, was 31 percent.",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9947556257247925,
+      "scores": {
+        "p_entail": 0.0325532890856266,
+        "p_contradict": 0.9947556257247925
+      },
+      "latency_s": 3.730144967000001
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "47056812-037a-4a0d-9d50-a5158e3268b4",
+      "quote": "TAXES (millions of dollars) 2025 2024 2023 Income taxes 11,504 13,810 15,429 Effective income tax rate 31% 33% 33% Total other taxes and duties 28,930 29,894 32,191 Total 40,434 43,704 47,620 2025 Total taxes on the Corporation\u2019s income statement were $40.4 billion in 2025, a decrease of $3.3 billion from 2024.",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.998980700969696,
+      "scores": {
+        "p_entail": 0.998980700969696,
+        "p_contradict": 0.7094287872314453
+      },
+      "latency_s": 4.105396835999983
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9993713333969936,
+      "scores": {
+        "p_entail": 0.0006286666030064225,
+        "p_contradict": 0.0006179276970215142
+      },
+      "latency_s": 3.6225431260000107
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "a453c221-fe53-45b2-980f-fe5953591d79",
+      "quote": "9 184 25,167 Total costs and other deductions 45,322 30,138 114,487 167,177 13,531 18,694 6,126 10,765 406,240 Segment income (loss) before income taxes 6,167 25,524 4,010 5,942 978 ( 221 ) 1,529 2,040 45,969 Income tax expense (benefit) 1,104 8,753 792 1,097 75 ( 144 ) 327 362 12,366 Segment net income (loss) incl.",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.98).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9807182550430298,
+      "scores": {
+        "p_entail": 0.008057733066380024,
+        "p_contradict": 0.9807182550430298
+      },
+      "latency_s": 4.4807225769999945
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9985832462552935,
+      "scores": {
+        "p_entail": 0.0002429621381452307,
+        "p_contradict": 0.0014167537447065115
+      },
+      "latency_s": 3.642502457000006
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_true",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9989673306699842,
+      "scores": {
+        "p_entail": 0.00017707888036966324,
+        "p_contradict": 0.0010326693300157785
+      },
+      "latency_s": 3.535261160999994
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9990810236195102,
+      "scores": {
+        "p_entail": 0.0006302032852545381,
+        "p_contradict": 0.0009189763804897666
+      },
+      "latency_s": 3.1411736409999946
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9983730623498559,
+      "scores": {
+        "p_entail": 0.0003220988146495074,
+        "p_contradict": 0.0016269376501441002
+      },
+      "latency_s": 3.120814840999998
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9997100482287351,
+      "scores": {
+        "p_entail": 0.00017641873273532838,
+        "p_contradict": 0.0002899517712648958
+      },
+      "latency_s": 3.2660361260000172
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "ee942967-3f4e-43a2-9945-562e630f35a3",
+      "quote": "Cash Flow From Operations and Asset Sales (millions of dollars) 2025 2024 2023 Net cash provided by operating activities 51,970 55,022 55,369 Proceeds associated with sales of subsidiaries, property, plant, and equipment, and sales and returns of investments 3,158 4,987 4,078 Cash flow from operations and asset sales",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9993100166320801,
+      "scores": {
+        "p_entail": 0.9993100166320801,
+        "p_contradict": 0.009231788106262684
+      },
+      "latency_s": 4.5014738259999945
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "ther payables increase/(reduction) ( 222 ) 5,627 ( 4,727 ) Net (gain)/loss on asset sales 17 ( 1,113 ) ( 1,223 ) ( 513 ) All other items - net 2,777 2,310 2,410 Net cash provided by operating activities 51,970 55,022 55,369 CASH FLOWS FROM INVESTING ACTIVITIES Additions to property, plant, and equipment ( 28,358 ) (",
+      "explanation": "A passage supports the claim (verifier confidence 0.74).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.7440253496170044,
+      "scores": {
+        "p_entail": 0.7440253496170044,
+        "p_contradict": 0.2540190815925598
+      },
+      "latency_s": 4.8447455060000095
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "ee942967-3f4e-43a2-9945-562e630f35a3",
+      "quote": "Cash Flow From Operations and Asset Sales (millions of dollars) 2025 2024 2023 Net cash provided by operating activities 51,970 55,022 55,369 Proceeds associated with sales of subsidiaries, property, plant, and equipment, and sales and returns of investments 3,158 4,987 4,078 Cash flow from operations and asset sales",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9965240359306335,
+      "scores": {
+        "p_entail": 0.0009099764283746481,
+        "p_contradict": 0.9965240359306335
+      },
+      "latency_s": 4.215612949000018
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "activities ( 25,927 ) ( 19,938 ) ( 19,274 ) CASH FLOWS FROM FINANCING ACTIVITIES Additions to long-term debt (1) 2,311 899 939 Reductions in long-term debt ( 1,108 ) ( 1,150 ) ( 15 ) Additions to short-term debt (2) (3) 2,359 \u2014 \u2014 Reductions in short-term debt (3) ( 5,404 ) ( 4,743 ) ( 879 ) Additions/(reductions) in",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.93).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9322271943092346,
+      "scores": {
+        "p_entail": 0.08631400018930435,
+        "p_contradict": 0.9322271943092346
+      },
+      "latency_s": 7.614071338000002
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "ther payables increase/(reduction) ( 222 ) 5,627 ( 4,727 ) Net (gain)/loss on asset sales 17 ( 1,113 ) ( 1,223 ) ( 513 ) All other items - net 2,777 2,310 2,410 Net cash provided by operating activities 51,970 55,022 55,369 CASH FLOWS FROM INVESTING ACTIVITIES Additions to property, plant, and equipment ( 28,358 ) (",
+      "explanation": "A passage supports the claim (verifier confidence 0.92).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9168640971183777,
+      "scores": {
+        "p_entail": 0.9168640971183777,
+        "p_contradict": 0.08224789053201675
+      },
+      "latency_s": 5.972777933999993
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9996833396144211,
+      "scores": {
+        "p_entail": 0.00020408371347002685,
+        "p_contradict": 0.0003166603855788708
+      },
+      "latency_s": 3.3437800709999976
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.994391564745456,
+      "scores": {
+        "p_entail": 0.00560843525454402,
+        "p_contradict": 0.0018850502092391253
+      },
+      "latency_s": 4.1841808540000045
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9988917708396912,
+      "scores": {
+        "p_entail": 0.9988917708396912,
+        "p_contradict": 0.9971500039100647
+      },
+      "latency_s": 4.718515687000007
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-comparison_decreased",
+      "predicted": "supported",
+      "chunk_id": "856af6f7-f328-46f4-a96d-7a8c6d8a4a43",
+      "quote": "GAAP) 5,063 16,291 21,354 6,426 18,964 25,390 4,202 17,106 21,308 Impairments (662) (422) (1,084) (360) (48) (408) (1,978) (686) (2,664) Gain/(loss) on sale of assets \u2014 \u2014 \u2014 \u2014 385 385 305 \u2014 305 Tax-related items 192 \u2014 192 \u2014 238 238 184 (126) 58 Identified Items (471) (422) (893) (360) 575 215 (1,489) (812) (2,301)",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9788541793823242,
+      "scores": {
+        "p_entail": 0.9788541793823242,
+        "p_contradict": 0.265258252620697
+      },
+      "latency_s": 4.957404810000014
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-value_true",
+      "predicted": "contradicted",
+      "chunk_id": "5bdf8b1d-3d78-4cc1-907c-67c4a739f578",
+      "quote": "CONSOLIDATED STATEMENT OF CASH FLOWS (millions of dollars) Note Reference Number 2025 2024 2023 CASH FLOWS FROM OPERATING ACTIVITIES Net income (loss) including noncontrolling interests 29,764 35,063 37,354 Adjustments for noncash transactions Depreciation and depletion (includes impairments) 9 25,993 23,442 20,641",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9981416463851929,
+      "scores": {
+        "p_entail": 0.9976141452789307,
+        "p_contradict": 0.9981416463851929
+      },
+      "latency_s": 4.57372322400002
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9979507327079773,
+      "scores": {
+        "p_entail": 0.0016271936474367976,
+        "p_contradict": 0.9979507327079773
+      },
+      "latency_s": 5.176378835999998
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9993417038931511,
+      "scores": {
+        "p_entail": 0.00014912086771801114,
+        "p_contradict": 0.0006582961068488657
+      },
+      "latency_s": 5.492621283999995
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9991554772714153,
+      "scores": {
+        "p_entail": 0.00012336380314081907,
+        "p_contradict": 0.0008445227285847068
+      },
+      "latency_s": 3.3839962069999956
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "The major uses of funds included spending for additions to property, plant, and equipment of $24.3 billion; dividends to shareholders of $16.7 billion; the purchase of ExxonMobil stock of $19.6 billion; debt repayment of $5.9 billion; additional investments and advances of $3.3 billion; and a change in working capital",
+      "explanation": "A passage supports the claim (verifier confidence 0.94).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9398662447929382,
+      "scores": {
+        "p_entail": 0.9398662447929382,
+        "p_contradict": 0.2159062772989273
+      },
+      "latency_s": 4.065573564000005
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "The major uses of funds included spending for additions to property, plant, and equipment of $24.3 billion; dividends to shareholders of $16.7 billion; the purchase of ExxonMobil stock of $19.6 billion; debt repayment of $5.9 billion; additional investments and advances of $3.3 billion; and a change in working capital",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9992745518684387,
+      "scores": {
+        "p_entail": 0.9992745518684387,
+        "p_contradict": 0.9986949563026428
+      },
+      "latency_s": 4.335077511999998
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "costs 547 (1,554) (551) Earnings (loss) excluding financing costs (Non-GAAP) 28,297 35,234 36,561 Average capital employed (Non-GAAP) 305,775 278,102 243,440 Return on average capital employed \u2013 Corporate total (Non-GAAP) 9.3% 12.7% 15.0% Selected Earnings Driver Definitions The updated earnings drivers introduced in",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9822757244110107,
+      "scores": {
+        "p_entail": 0.9822757244110107,
+        "p_contradict": 0.236618772149086
+      },
+      "latency_s": 4.026857187000019
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9976996972691268,
+      "scores": {
+        "p_entail": 0.002300302730873227,
+        "p_contradict": 0.0007693407242186368
+      },
+      "latency_s": 3.6704563680000035
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9993226153892465,
+      "scores": {
+        "p_entail": 0.0006773846107535064,
+        "p_contradict": 0.00019213007180951536
+      },
+      "latency_s": 3.4189057950000006
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "The major uses of funds included spending for additions to property, plant, and equipment of $24.3 billion; dividends to shareholders of $16.7 billion; the purchase of ExxonMobil stock of $19.6 billion; debt repayment of $5.9 billion; additional investments and advances of $3.3 billion; and a change in working capital",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.76).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.7598403096199036,
+      "scores": {
+        "p_entail": 0.001121673732995987,
+        "p_contradict": 0.7598403096199036
+      },
+      "latency_s": 3.714024015000007
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.06, best contradiction 0.02).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9433668665587902,
+      "scores": {
+        "p_entail": 0.05663313344120979,
+        "p_contradict": 0.02350999042391777
+      },
+      "latency_s": 4.244436247999971
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9949087696149945,
+      "scores": {
+        "p_entail": 0.005091230385005474,
+        "p_contradict": 0.0007750423974357545
+      },
+      "latency_s": 4.651297149999948
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.999749933835119,
+      "scores": {
+        "p_entail": 0.00014104624278843403,
+        "p_contradict": 0.000250066164880991
+      },
+      "latency_s": 6.508919858000013
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2024-12-31-comparison_increased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9989418511977419,
+      "scores": {
+        "p_entail": 0.0010581488022580743,
+        "p_contradict": 0.0004522751260083169
+      },
+      "latency_s": 4.770823888999985
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9988764493027702,
+      "scores": {
+        "p_entail": 0.00022562708181794733,
+        "p_contradict": 0.0011235506972298026
+      },
+      "latency_s": 3.622967480999989
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9996550214709714,
+      "scores": {
+        "p_entail": 0.00022943799558561295,
+        "p_contradict": 0.0003449785290285945
+      },
+      "latency_s": 4.6115914669999825
+    },
+    {
+      "claim_id": "xbrl-XOM-StockholdersEquity-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "ipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion ; additional investments and advances of $4.1 billion; and a change in working capital of $7.7 billion.",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9936352968215942,
+      "scores": {
+        "p_entail": 0.9936352968215942,
+        "p_contradict": 0.004877045750617981
+      },
+      "latency_s": 4.861194957999999
+    }
+  ]
+}
