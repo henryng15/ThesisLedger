@@ -1,0 +1,19 @@
+# dense retrieval with the task prefixes nomic-embed-text was trained with.
+# Only valid against a corpus re-embedded with the same document prefix:
+#   manage.py reembed_chunks --document-prefix "search_document: "
+name: prefix_dense
+retriever:
+  strategy: dense
+  k: 5
+  max_k: 10
+  document_prefix: "search_document: "
+  query_prefix: "search_query: "
+verifier:
+  type: nli
+  model_dir: ml/artifacts/verifier/finetuned
+  onnx_file: model.onnx
+  entail_threshold: 0.5
+  contradict_threshold: 0.5
+datasets:
+  - xbrl_claims.jsonl
+include_human: true

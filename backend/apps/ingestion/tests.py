@@ -268,3 +268,22 @@ def test_a_filing_without_a_sidecar_still_ingests_and_warns(tmp_path, company, c
 
     assert _Filing.objects.filter(company=company).count() == 1
     assert "no .meta.json" in capsys.readouterr().out
+
+
+@pytest.mark.django_db
+def test_form_filter_holds_the_corpus_fixed(tmp_path, company):
+    """An experiment changing one variable must be able to keep the corpus still."""
+    _write_filing(tmp_path, company.ticker, "10k_2025", {
+        "ticker": company.ticker, "cik": company.cik, "form": "10-K",
+        "accession_number": "a-1", "period_end": "2025-09-27",
+        "filed_at": "2025-10-31", "source_url": "https://sec.gov/k.htm",
+    })
+    _write_filing(tmp_path, company.ticker, "10q_2026-03-28", {
+        "ticker": company.ticker, "cik": company.cik, "form": "10-Q",
+        "accession_number": "a-2", "period_end": "2026-03-28",
+        "filed_at": "2026-05-01", "source_url": "https://sec.gov/q.htm",
+    })
+
+    call_command("ingest_filings", data_dir=str(tmp_path), form="10-K")
+
+    assert [f.filing_type for f in _Filing.objects.filter(company=company)] == ["10-K"]

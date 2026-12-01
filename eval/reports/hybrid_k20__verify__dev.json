@@ -1,0 +1,764 @@
+{
+  "meta": {
+    "config": "hybrid_k20",
+    "config_body": {
+      "name": "hybrid_k20",
+      "retriever": {
+        "strategy": "hybrid_rrf",
+        "k": 20,
+        "max_k": 10,
+        "pool": 30
+      },
+      "verifier": {
+        "type": "nli",
+        "model_dir": "ml/artifacts/verifier/finetuned",
+        "onnx_file": "model.onnx",
+        "entail_threshold": 0.5,
+        "contradict_threshold": 0.5
+      },
+      "datasets": [
+        "xbrl_claims.jsonl"
+      ],
+      "include_human": true
+    },
+    "stage": "verify",
+    "split": "dev",
+    "source": null,
+    "ticker": null,
+    "sample": null,
+    "seed": 0,
+    "n_claims": 44,
+    "git": "fe38dee-dirty",
+    "finished_at": "2026-12-01 03:32 UTC",
+    "wall_time_s": 397.3
+  },
+  "summary": {
+    "n_scored": 44,
+    "n_errors": 0,
+    "accuracy": {
+      "value": 0.7727272727272727,
+      "ci_low": 0.6363636363636364,
+      "ci_high": 0.8863636363636364
+    },
+    "macro_f1": {
+      "value": 0.7810816634346045,
+      "ci_low": 0.651382885555273,
+      "ci_high": 0.8882882882882882
+    },
+    "per_class": {
+      "supported": {
+        "precision": 0.631578947368421,
+        "recall": 0.8,
+        "f1": 0.7058823529411765,
+        "support": 15
+      },
+      "contradicted": {
+        "precision": 0.7692307692307693,
+        "recall": 0.6666666666666666,
+        "f1": 0.7142857142857142,
+        "support": 15
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.923076923076923,
+        "support": 14
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 12,
+        "contradicted": 3,
+        "insufficient_evidence": 0
+      },
+      "contradicted": {
+        "supported": 5,
+        "contradicted": 10,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "supported": 2,
+        "contradicted": 0,
+        "insufficient_evidence": 12
+      }
+    },
+    "citation": {
+      "verdicts_with_citation": 32,
+      "cites_gold_evidence": 0.43333333333333335,
+      "n_judged": 30
+    },
+    "latency_s": {
+      "p50": 9.898300800000015,
+      "p95": 10.631665031699914
+    },
+    "by_source": {
+      "xbrl": {
+        "n": 44,
+        "accuracy": 0.7727272727272727,
+        "macro_f1": 0.7810816634346045
+      }
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "xbrl-XOM-Assets-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "716c05d5-1b40-4dbf-ba21-212e4f8f065c",
+      "quote": "31, 2024 46,238 470,903 ( 14,619 ) ( 238,817 ) 263,705 6,901 270,606 Amortization of stock-based awards 812 \u2014 \u2014 \u2014 812 \u2014 812 Other ( 900 ) ( 22 ) \u2014 \u2014 ( 922 ) 762 ( 160 ) Net income (loss) for the year \u2014 28,844 \u2014 \u2014 28,844 920 29,764 Dividends - common shares \u2014 ( 17,231 ) \u2014 \u2014 ( 17,231 ) ( 947 ) ( 18,178 ) Other",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9992268085479736,
+      "scores": {
+        "p_entail": 0.0005773061420768499,
+        "p_contradict": 0.9992268085479736
+      },
+      "latency_s": 10.55468840200001
+    },
+    {
+      "claim_id": "xbrl-XOM-Assets-2025-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "833543d7-c992-412d-a415-a5f07b0b690c",
+      "quote": "47,200 Property, plant, and equipment, at cost, less accumulated depreciation and depletion 9 299,373 294,318 Other assets, including intangibles \u2013 net 20,908 19,967 Total Assets 448,980 453,475 LIABILITIES Current liabilities Notes and loans payable 10 9,296 4,955 Accounts payable and accrued liabilities 10 60,911",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9994922876358032,
+      "scores": {
+        "p_entail": 0.9994922876358032,
+        "p_contradict": 0.9259757399559021
+      },
+      "latency_s": 10.081172873000014
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "faef1312-e87e-4428-9f95-a81612bf6486",
+      "quote": "exchange rate changes 532 (676) 105 Increase/(decrease) in cash and cash equivalents (12,506) (8,381) 1,903 Total cash and cash equivalents (December 31) 10,681 23,187 31,568 Total cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5 billion from the prior year.",
+      "explanation": "A passage supports the claim (verifier confidence 0.88).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.8785092234611511,
+      "scores": {
+        "p_entail": 0.8785092234611511,
+        "p_contradict": 0.8587618470191956
+      },
+      "latency_s": 9.212605023999913
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "faef1312-e87e-4428-9f95-a81612bf6486",
+      "quote": "exchange rate changes 532 (676) 105 Increase/(decrease) in cash and cash equivalents (12,506) (8,381) 1,903 Total cash and cash equivalents (December 31) 10,681 23,187 31,568 Total cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5 billion from the prior year.",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.90).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.8997163772583008,
+      "scores": {
+        "p_entail": 0.13106350600719452,
+        "p_contradict": 0.8997163772583008
+      },
+      "latency_s": 8.914955420999831
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.991472315043211,
+      "scores": {
+        "p_entail": 0.008527684956789017,
+        "p_contradict": 0.002326143439859152
+      },
+      "latency_s": 10.078879998000048
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9953557252883911,
+      "scores": {
+        "p_entail": 0.26304179430007935,
+        "p_contradict": 0.9953557252883911
+      },
+      "latency_s": 10.729985759000101
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9983000159263611,
+      "scores": {
+        "p_entail": 0.02040650136768818,
+        "p_contradict": 0.9983000159263611
+      },
+      "latency_s": 10.392778298999929
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9938279893249273,
+      "scores": {
+        "p_entail": 0.00617201067507267,
+        "p_contradict": 0.0010364387417212129
+      },
+      "latency_s": 9.383122910000111
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9911110643297434,
+      "scores": {
+        "p_entail": 0.008888935670256615,
+        "p_contradict": 0.0007596046780236065
+      },
+      "latency_s": 9.83153522199973
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "d935af5c-2755-4c08-ac37-5f5d8cc1309f",
+      "quote": "1,563 Cash income taxes paid for 2024 and 2023 were $ 13,293 million and $ 15,473 million respectively. 106 Table of Contents Financial Table of Contents NOTES TO CONSOLIDATED FINANCIAL STATEMENTS Deferred income taxes reflect the impact of temporary differences between the amount of assets and liabilities recognized",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9983977675437927,
+      "scores": {
+        "p_entail": 0.9970293045043945,
+        "p_contradict": 0.9983977675437927
+      },
+      "latency_s": 10.264184794000357
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "3dd5a565-a455-4c7c-8861-994bbefd0728",
+      "quote": "expense 603 996 849 Other taxes and duties 15 25,167 26,288 29,011 Total costs and other deductions 290,970 300,712 291,799 Income (loss) before income taxes 41,268 48,873 52,783 Income tax expense (benefit) 15 11,504 13,810 15,429 Net income (loss) including noncontrolling interests 29,764 35,063 37,354 Net income",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9994584918022156,
+      "scores": {
+        "p_entail": 0.9994584918022156,
+        "p_contradict": 0.9268156290054321
+      },
+      "latency_s": 10.324250578999909
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9972368655726314,
+      "scores": {
+        "p_entail": 0.0007330483640544116,
+        "p_contradict": 0.002763134427368641
+      },
+      "latency_s": 10.450162052999985
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "f17e9147-fc06-4efa-9c45-f5b29cebb058",
+      "quote": "57 Other ( 452 ) ( 259 ) Total income tax expense (credit) 13,810 15,429 Income tax expense (credit) 13,810 15,429 ExxonMobil share of equity company income taxes 3,197 3,058 Total income tax expense (credit) 17,007 18,487 Net income (loss) including noncontrolling interests 35,063 37,354 Total income (loss) before",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9987142086029053,
+      "scores": {
+        "p_entail": 0.04673711210489273,
+        "p_contradict": 0.9987142086029053
+      },
+      "latency_s": 10.63675212599992
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "833543d7-c992-412d-a415-a5f07b0b690c",
+      "quote": "61,297 Income taxes payable 2,123 4,055 Total current liabilities 72,330 70,307 Long-term debt 12 34,241 36,755 Postretirement benefits reserves 4 8,847 9,700 Deferred income tax liabilities 15 40,216 39,042 Long-term obligations to equity companies 542 1,346 Other long-term obligations 26,178 25,719 Total Liabilities",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.999269425868988,
+      "scores": {
+        "p_entail": 0.00046701153041794896,
+        "p_contradict": 0.999269425868988
+      },
+      "latency_s": 10.107044835000124
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "833543d7-c992-412d-a415-a5f07b0b690c",
+      "quote": "182,354 182,869 Commitments and contingencies 7 EQUITY Common stock without par value ( 9,000 million shares authorized, 8,019 million shares issued) 46,150 46,238 Earnings reinvested 482,494 470,903 Accumulated other comprehensive income 5 ( 10,863 ) ( 14,619 ) Common stock held in treasury ( 3,840 million shares in",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9995299577713013,
+      "scores": {
+        "p_entail": 0.9995299577713013,
+        "p_contradict": 0.9990535378456116
+      },
+      "latency_s": 9.803693272000146
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "5bdf8b1d-3d78-4cc1-907c-67c4a739f578",
+      "quote": "ares in 2024) ( 258,395 ) ( 238,817 ) ExxonMobil share of equity 259,386 263,705 Noncontrolling interests 7,240 6,901 Total Equity 266,626 270,606 Total Liabilities and Equity 448,980 453,475 73 Table of Contents Financial Table of Contents The information in the Notes to Consolidated Financial Statements is an",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9961249232292175,
+      "scores": {
+        "p_entail": 0.3783031702041626,
+        "p_contradict": 0.9961249232292175
+      },
+      "latency_s": 11.13999842999965
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "5bdf8b1d-3d78-4cc1-907c-67c4a739f578",
+      "quote": "ares in 2024) ( 258,395 ) ( 238,817 ) ExxonMobil share of equity 259,386 263,705 Noncontrolling interests 7,240 6,901 Total Equity 266,626 270,606 Total Liabilities and Equity 448,980 453,475 73 Table of Contents Financial Table of Contents The information in the Notes to Consolidated Financial Statements is an",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.996099591255188,
+      "scores": {
+        "p_entail": 0.996099591255188,
+        "p_contradict": 0.8086414933204651
+      },
+      "latency_s": 10.052422708999984
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9989384398795664,
+      "scores": {
+        "p_entail": 0.0005982878501527011,
+        "p_contradict": 0.001061560120433569
+      },
+      "latency_s": 9.519988808000107
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "ther payables increase/(reduction) ( 222 ) 5,627 ( 4,727 ) Net (gain)/loss on asset sales 17 ( 1,113 ) ( 1,223 ) ( 513 ) All other items - net 2,777 2,310 2,410 Net cash provided by operating activities 51,970 55,022 55,369 CASH FLOWS FROM INVESTING ACTIVITIES Additions to property, plant, and equipment ( 28,358 ) (",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9995211362838745,
+      "scores": {
+        "p_entail": 0.9995211362838745,
+        "p_contradict": 0.06889376044273376
+      },
+      "latency_s": 10.396356393000133
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "faef1312-e87e-4428-9f95-a81612bf6486",
+      "quote": "FINANCIAL CONDITION AND RESULTS OF OPERATIONS LIQUIDITY AND CAPITAL RESOURCES Sources and Uses of Cash (millions of dollars) 2025 2024 2023 Net cash provided by/(used in) Operating activities 51,970 55,022 55,369 Investing activities (25,927) (19,938) (19,274) Financing activities (39,081) (42,789) (34,297) Effect of",
+      "explanation": "A passage supports the claim (verifier confidence 0.88).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.8751226663589478,
+      "scores": {
+        "p_entail": 0.8751226663589478,
+        "p_contradict": 0.8281084895133972
+      },
+      "latency_s": 10.35287442300023
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "ther payables increase/(reduction) ( 222 ) 5,627 ( 4,727 ) Net (gain)/loss on asset sales 17 ( 1,113 ) ( 1,223 ) ( 513 ) All other items - net 2,777 2,310 2,410 Net cash provided by operating activities 51,970 55,022 55,369 CASH FLOWS FROM INVESTING ACTIVITIES Additions to property, plant, and equipment ( 28,358 ) (",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9984700083732605,
+      "scores": {
+        "p_entail": 0.24495452642440796,
+        "p_contradict": 0.9984700083732605
+      },
+      "latency_s": 9.357055897999999
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "faef1312-e87e-4428-9f95-a81612bf6486",
+      "quote": "FINANCIAL CONDITION AND RESULTS OF OPERATIONS LIQUIDITY AND CAPITAL RESOURCES Sources and Uses of Cash (millions of dollars) 2025 2024 2023 Net cash provided by/(used in) Operating activities 51,970 55,022 55,369 Investing activities (25,927) (19,938) (19,274) Financing activities (39,081) (42,789) (34,297) Effect of",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9804688096046448,
+      "scores": {
+        "p_entail": 0.9246724247932434,
+        "p_contradict": 0.9804688096046448
+      },
+      "latency_s": 9.386040732999845
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "faef1312-e87e-4428-9f95-a81612bf6486",
+      "quote": "FINANCIAL CONDITION AND RESULTS OF OPERATIONS LIQUIDITY AND CAPITAL RESOURCES Sources and Uses of Cash (millions of dollars) 2025 2024 2023 Net cash provided by/(used in) Operating activities 51,970 55,022 55,369 Investing activities (25,927) (19,938) (19,274) Financing activities (39,081) (42,789) (34,297) Effect of",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9810537695884705,
+      "scores": {
+        "p_entail": 0.9810537695884705,
+        "p_contradict": 0.861408531665802
+      },
+      "latency_s": 9.719154720999995
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-future_period",
+      "predicted": "supported",
+      "chunk_id": "654c27e8-d262-4839-a7af-e404cab4f5d8",
+      "quote": "ther payables increase/(reduction) ( 222 ) 5,627 ( 4,727 ) Net (gain)/loss on asset sales 17 ( 1,113 ) ( 1,223 ) ( 513 ) All other items - net 2,777 2,310 2,410 Net cash provided by operating activities 51,970 55,022 55,369 CASH FLOWS FROM INVESTING ACTIVITIES Additions to property, plant, and equipment ( 28,358 ) (",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9823197722434998,
+      "scores": {
+        "p_entail": 0.9823197722434998,
+        "p_contradict": 0.0024716847110539675
+      },
+      "latency_s": 10.178493503000027
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9919125298038125,
+      "scores": {
+        "p_entail": 0.008087470196187496,
+        "p_contradict": 0.0018850502092391253
+      },
+      "latency_s": 10.378572361999886
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "3dd5a565-a455-4c7c-8861-994bbefd0728",
+      "quote": "(loss) attributable to noncontrolling interests 920 1,383 1,344 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Earnings (loss) per common share (dollars) 2 6.70 7.84 8.89 Earnings (loss) per common share - assuming dilution (dollars) 2 6.70 7.84 8.89 71 Table of Contents Financial Table of Contents",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9995162487030029,
+      "scores": {
+        "p_entail": 0.9995162487030029,
+        "p_contradict": 0.9971500039100647
+      },
+      "latency_s": 10.331511036999927
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-comparison_decreased",
+      "predicted": "supported",
+      "chunk_id": "f17e9147-fc06-4efa-9c45-f5b29cebb058",
+      "quote": "57 Other ( 452 ) ( 259 ) Total income tax expense (credit) 13,810 15,429 Income tax expense (credit) 13,810 15,429 ExxonMobil share of equity company income taxes 3,197 3,058 Total income tax expense (credit) 17,007 18,487 Net income (loss) including noncontrolling interests 35,063 37,354 Total income (loss) before",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9908211827278137,
+      "scores": {
+        "p_entail": 0.9908211827278137,
+        "p_contradict": 0.265258252620697
+      },
+      "latency_s": 10.602838163999877
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "3dd5a565-a455-4c7c-8861-994bbefd0728",
+      "quote": "(loss) attributable to noncontrolling interests 920 1,383 1,344 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Earnings (loss) per common share (dollars) 2 6.70 7.84 8.89 Earnings (loss) per common share - assuming dilution (dollars) 2 6.70 7.84 8.89 71 Table of Contents Financial Table of Contents",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9994133710861206,
+      "scores": {
+        "p_entail": 0.9994133710861206,
+        "p_contradict": 0.9981416463851929
+      },
+      "latency_s": 9.759918080000261
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "670712d5-f060-4283-94f8-ff355fee2fd9",
+      "quote": "erage Capital Employed (millions of dollars) 2025 2024 2023 Net income (loss) attributable to ExxonMobil 28,844 33,680 36,010 Financing costs (after-tax) Gross third-party debt (1,360) (1,106) (1,175) ExxonMobil share of equity companies (165) (196) (307) All other financing costs \u2013 net 2,072 (252) 931 Total financing",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9979507327079773,
+      "scores": {
+        "p_entail": 0.19890183210372925,
+        "p_contradict": 0.9979507327079773
+      },
+      "latency_s": 9.483195272000103
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9976411340758204,
+      "scores": {
+        "p_entail": 0.0005538265104405582,
+        "p_contradict": 0.002358865924179554
+      },
+      "latency_s": 10.026356417999978
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9991554772714153,
+      "scores": {
+        "p_entail": 0.0005070612533017993,
+        "p_contradict": 0.0008445227285847068
+      },
+      "latency_s": 8.105203358999916
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "8b8644f0-144c-4353-97f3-5b2e81d9e86d",
+      "quote": "4,241 36,755 37,483 ExxonMobil share of equity 259,386 263,705 204,802 Less noncontrolling interests share of total debt (1,655) (1,168) (1,142) Add ExxonMobil share of equity company debt 2,793 3,242 3,481 Total capital employed (Non-GAAP) 304,061 307,489 248,714 31 Table of Contents Financial Table of Contents",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9800983667373657,
+      "scores": {
+        "p_entail": 0.9800983667373657,
+        "p_contradict": 0.8300415873527527
+      },
+      "latency_s": 9.116667899999811
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "The major uses of funds included spending for additions to property, plant, and equipment of $24.3 billion; dividends to shareholders of $16.7 billion; the purchase of ExxonMobil stock of $19.6 billion; debt repayment of $5.9 billion; additional investments and advances of $3.3 billion; and a change in working capital",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9992745518684387,
+      "scores": {
+        "p_entail": 0.9992745518684387,
+        "p_contradict": 0.9986949563026428
+      },
+      "latency_s": 9.384289790999901
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "2329f429-3c96-4ffa-ac2f-3c283398ab44",
+      "quote": "233 58 150 31 Total Equity Companies 2,847 402 3,613 425 2,863 407 3,791 461 Total gross and net productive wells 34,364 20,681 10,293 3,554 39,133 22,008 14,849 6,137 There were 22,778 gross and 20,151 net operated wells at year-end 2025 and 25,610 gross and 22,837 net operated wells at year-end 2024.",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9953535795211792,
+      "scores": {
+        "p_entail": 0.9953535795211792,
+        "p_contradict": 0.236618772149086
+      },
+      "latency_s": 9.718769614999928
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.01).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.990608574822545,
+      "scores": {
+        "p_entail": 0.002300302730873227,
+        "p_contradict": 0.009391425177454948
+      },
+      "latency_s": 8.080750918999911
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9988946864614263,
+      "scores": {
+        "p_entail": 0.0011053135385736823,
+        "p_contradict": 0.0007189998868852854
+      },
+      "latency_s": 7.886324653999964
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "c34edee2-bc40-43c7-a540-8860f0507a82",
+      "quote": "Flow from Financing Activities 2025",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9962014555931091,
+      "scores": {
+        "p_entail": 0.5026478171348572,
+        "p_contradict": 0.9962014555931091
+      },
+      "latency_s": 8.988202898000054
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "37fdb56e-6dc2-4b19-afe9-17abfe058346",
+      "quote": "Miscellaneous Financial Information Research and development expenses totaled $ 1.2 billion in 2025, $ 1.0 billion in 2024, and $ 0.9 billion in 2023.",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9791343212127686,
+      "scores": {
+        "p_entail": 0.9791343212127686,
+        "p_contradict": 0.5751667618751526
+      },
+      "latency_s": 8.672227465000105
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2025-12-31-future_period",
+      "predicted": "supported",
+      "chunk_id": "8d04d7c9-1f08-4058-b593-d8264a01c020",
+      "quote": "7 \u2014 \u2014 \u2014 775 136 Asia 462 134 \u2014 \u2014 4,782 1,394 Total Equity Company 476 137 \u2014 \u2014 5,812 1,582 Total Developed 4,705 1,263 2,230 288 22,890 12,304 Undeveloped Consolidated Subsidiaries United States 1,558 988 \u2014 \u2014 5,581 3,476 Canada/Other Americas (1) 609 \u2014 100 \u2014 171 737 Europe \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 Africa 32 \u2014 \u2014 \u2014 2 32 Asia 1,089 23",
+      "explanation": "A passage supports the claim (verifier confidence 0.55).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.5488498210906982,
+      "scores": {
+        "p_entail": 0.5488498210906982,
+        "p_contradict": 0.14734449982643127
+      },
+      "latency_s": 9.965066378000301
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9994822694570757,
+      "scores": {
+        "p_entail": 0.0002988427586387843,
+        "p_contradict": 0.0005177305429242551
+      },
+      "latency_s": 8.544860443999823
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "ff2a538e-7d48-45a4-8042-7e85d38d5c88",
+      "quote": "2 Total 323,905 339,247 334,697 Geographic Sales and other operating revenue (millions of dollars) 2025 2024 2023 United States 137,639 138,657 127,374 Non-U.S. 186,266 200,590 207,323 Total 323,905 339,247 334,697 Significant non-U.S. revenue sources include: (1) Canada 27,363 29,746 28,994 (1) Revenue is determined",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9933886528015137,
+      "scores": {
+        "p_entail": 0.9933886528015137,
+        "p_contradict": 0.8258332014083862
+      },
+      "latency_s": 10.282629160999932
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "ff2a538e-7d48-45a4-8042-7e85d38d5c88",
+      "quote": "2 Total 323,905 339,247 334,697 Geographic Sales and other operating revenue (millions of dollars) 2025 2024 2023 United States 137,639 138,657 127,374 Non-U.S. 186,266 200,590 207,323 Total 323,905 339,247 334,697 Significant non-U.S. revenue sources include: (1) Canada 27,363 29,746 28,994 (1) Revenue is determined",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9955739974975586,
+      "scores": {
+        "p_entail": 0.9372732639312744,
+        "p_contradict": 0.9955739974975586
+      },
+      "latency_s": 10.181679625000015
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9994266316643916,
+      "scores": {
+        "p_entail": 0.000573368335608393,
+        "p_contradict": 0.0005115907988511026
+      },
+      "latency_s": 9.824541531999785
+    },
+    {
+      "claim_id": "xbrl-XOM-StockholdersEquity-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "a6bf3eae-9bc5-4e94-be2d-074592c7cdfc",
+      "quote": "ipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion ; additional investments and advances of $4.1 billion; and a change in working capital of $7.7 billion.",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9936352968215942,
+      "scores": {
+        "p_entail": 0.9936352968215942,
+        "p_contradict": 0.03885740041732788
+      },
+      "latency_s": 8.834737313999995
+    }
+  ]
+}

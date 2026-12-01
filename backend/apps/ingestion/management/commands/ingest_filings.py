@@ -32,6 +32,12 @@ class Command(BaseCommand):
             help="Only ingest filings for specific ticker",
         )
         parser.add_argument(
+            "--form",
+            type=str,
+            help="Only ingest this form, e.g. 10-K. Lets an experiment hold the "
+                 "corpus fixed while something else changes.",
+        )
+        parser.add_argument(
             "--skip-existing",
             action="store_true",
             help="Skip filings that already exist in database",
@@ -65,7 +71,7 @@ class Command(BaseCommand):
                 continue
 
             filing_count, chunk_count = self._ingest_company(
-                company, company_dir, skip_existing
+                company, company_dir, skip_existing, options["form"]
             )
             total_filings += filing_count
             total_chunks += chunk_count
@@ -77,16 +83,16 @@ class Command(BaseCommand):
         )
 
     def _ingest_company(
-        self, company: Company, company_dir: Path, skip_existing: bool
+        self, company: Company, company_dir: Path, skip_existing: bool, form: str | None = None
     ) -> tuple[int, int]:
         """Ingest all filings for a company."""
         filing_count = 0
         chunk_count = 0
 
-        for filing_path in company_dir.glob("*.htm*"):
+        for filing_path in sorted(company_dir.glob("*.htm*")):
             try:
                 f_count, c_count = self._ingest_filing(
-                    company, filing_path, skip_existing
+                    company, filing_path, skip_existing, form
                 )
                 filing_count += f_count
                 chunk_count += c_count
@@ -101,7 +107,7 @@ class Command(BaseCommand):
         return filing_count, chunk_count
 
     def _ingest_filing(
-        self, company: Company, filing_path: Path, skip_existing: bool
+        self, company: Company, filing_path: Path, skip_existing: bool, form: str | None = None
     ) -> tuple[int, int]:
         """Ingest a single filing file."""
         meta = self._read_sidecar(filing_path)
@@ -111,6 +117,8 @@ class Command(BaseCommand):
             filed_at = date.fromisoformat(meta["filed_at"])
             accession_number = meta["accession_number"]
             source_url = meta["source_url"]
+            if form and filing_type != form:
+                return 0, 0
         else:
             # No sidecar (hand-placed file): fall back to the filename and say so,
             # because the citation this produces cannot be traced back to EDGAR.
@@ -118,6 +126,8 @@ class Command(BaseCommand):
             period_end = filed_at = date(period_year, 12, 31)
             accession_number = self._generate_accession(company.cik, period_year)
             source_url = f"file://{filing_path.absolute()}"
+            if form and filing_type != form:
+                return 0, 0
             self.stdout.write(self.style.WARNING(
                 f"{filing_path.name}: no .meta.json, guessing period {period_end} "
                 f"and inventing an accession number"
