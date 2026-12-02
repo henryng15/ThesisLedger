@@ -218,6 +218,11 @@ def score_verify(claim: EvalClaim, cfg: dict, corpus: Corpus) -> dict:
         "backend": result.backend,
         "confidence": result.confidence,
         "scores": result.scores,
+        "passages": [
+            {**p, "is_relevant": (is_relevant(corpus.text_by_id.get(p["chunk_id"], ""), claim.evidence_patterns)
+                                  if claim.has_gold_evidence else None)}
+            for p in (result.passages or [])
+        ],
         "latency_s": latency,
     }
 

@@ -101,6 +101,11 @@ class ClassificationResult(BaseModel):
         description="Best P(entailment) and P(contradiction) over the passages (nli backend), "
         "kept so decision thresholds can be tuned offline"
     )
+    passages: Optional[list] = Field(
+        default=None,
+        description="Per retrieved passage, in retrieval order: chunk id, filing form and "
+        "period, and the verifier's three probabilities (nli backend). For offline analysis."
+    )
 
 
 CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages([
@@ -327,7 +332,8 @@ def _classify_with_nli(claim_text: str, chunks: list) -> ClassificationResult:
     from apps.rag import verifier
 
     try:
-        v = verifier.decide(claim_text, chunks)
+        probs = verifier.score_passages(claim_text, chunks)
+        v = verifier.decide(claim_text, chunks, probs=probs)
     except Exception as e:
         logger.error(f"NLI verification failed: {e}")
         return ClassificationResult(
@@ -338,6 +344,7 @@ def _classify_with_nli(claim_text: str, chunks: list) -> ClassificationResult:
         )
 
     scores = {"p_entail": v.p_entail, "p_contradict": v.p_contradict}
+    passages = [_passage_record(chunk, row) for chunk, row in zip(chunks, probs)]
     if v.chunk is None:
         return ClassificationResult(
             status="insufficient_evidence",
@@ -349,6 +356,7 @@ def _classify_with_nli(claim_text: str, chunks: list) -> ClassificationResult:
             backend="nli",
             confidence=v.confidence,
             scores=scores,
+            passages=passages,
         )
 
     distance = getattr(v.chunk, "distance", None)
@@ -363,7 +371,21 @@ def _classify_with_nli(claim_text: str, chunks: list) -> ClassificationResult:
         backend="nli",
         confidence=v.confidence,
         scores=scores,
+        passages=passages,
     )
+
+
+def _passage_record(chunk, probs) -> dict:
+    filing = getattr(chunk, "filing", None)
+    period = getattr(filing, "period_end", None)
+    return {
+        "chunk_id": str(chunk.id),
+        "form": getattr(filing, "filing_type", None),
+        "period_end": period.isoformat() if period else None,
+        "p_entail": round(float(probs[0]), 4),
+        "p_neutral": round(float(probs[1]), 4),
+        "p_contradict": round(float(probs[2]), 4),
+    }
 
 
 def classify_claim_simple(

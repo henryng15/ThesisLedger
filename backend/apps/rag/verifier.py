@@ -90,11 +90,19 @@ def get_verifier() -> NLIVerifier:
     return _verifier
 
 
-def decide(claim: str, chunks: list["Chunk"]) -> Verdict:
-    """Verdict, cited chunk and quote for a claim over its retrieved chunks."""
-    verifier = get_verifier()
-    passages = [normalize(c.text) for c in chunks]
-    probs = verifier.probabilities(passages, claim)
+def score_passages(claim: str, chunks: list["Chunk"]) -> np.ndarray:
+    """(P(entailment), P(neutral), P(contradiction)) for each chunk, in order."""
+    return get_verifier().probabilities([normalize(c.text) for c in chunks], claim)
+
+
+def decide(claim: str, chunks: list["Chunk"], probs: np.ndarray | None = None) -> Verdict:
+    """Verdict, cited chunk and quote for a claim over its retrieved chunks.
+
+    `probs` lets a caller that already scored the chunks (the eval logs every
+    passage's scores) reuse them instead of running the model twice.
+    """
+    if probs is None:
+        probs = score_passages(claim, chunks)
     e_idx, c_idx = int(probs[:, 0].argmax()), int(probs[:, 2].argmax())
     p_entail, p_contra = float(probs[e_idx, 0]), float(probs[c_idx, 2])
 
