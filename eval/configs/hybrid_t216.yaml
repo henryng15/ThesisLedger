@@ -1,0 +1,18 @@
+# The shipping hybrid config with the displayed confidence temperature-scaled.
+# Verdicts are decided on raw probabilities, so they must match hybrid.yaml.
+name: hybrid_t216
+retriever:
+  strategy: hybrid_rrf
+  k: 5
+  max_k: 10
+  pool: 30
+verifier:
+  type: nli
+  model_dir: ml/artifacts/verifier/finetuned
+  onnx_file: model.onnx
+  entail_threshold: 0.5
+  contradict_threshold: 0.5
+  display_temperature: 2.16   # eval/analysis/calibration.md
+datasets:
+  - xbrl_claims.jsonl
+include_human: true

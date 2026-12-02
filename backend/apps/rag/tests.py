@@ -290,6 +290,22 @@ def test_decide_abstains_below_threshold(monkeypatch, settings):
     assert v.status == "insufficient_evidence" and v.chunk is None and v.quote == ""
 
 
+def test_display_temperature_changes_confidence_not_verdict(monkeypatch, settings):
+    settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5
+    monkeypatch.setattr(verifier, "get_verifier", lambda: FakeNLI())
+    chunks = [FakeChunk(id="a", text="Unrelated text."), FakeChunk(id="b", text="Services revenue grew 14%.")]
+
+    settings.VERIFIER_DISPLAY_TEMPERATURE = 1.0
+    raw = verifier.decide("Services grew.", chunks)
+    settings.VERIFIER_DISPLAY_TEMPERATURE = 2.0
+    scaled = verifier.decide("Services grew.", chunks)
+
+    assert (scaled.status, scaled.chunk.id, scaled.p_entail) == (raw.status, raw.chunk.id, raw.p_entail)
+    assert raw.confidence == pytest.approx(0.9)
+    # p ** (1/T) renormalised: 0.9**0.5 / (0.9**0.5 + 2 * 0.05**0.5)
+    assert scaled.confidence == pytest.approx(0.9 ** 0.5 / (0.9 ** 0.5 + 2 * 0.05 ** 0.5))
+
+
 def test_classify_claim_uses_nli_backend_when_configured(monkeypatch, settings):
     settings.VERIFIER_BACKEND = "nli"
     settings.VERIFIER_ENTAIL_THRESHOLD = settings.VERIFIER_CONTRADICT_THRESHOLD = 0.5

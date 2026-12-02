@@ -233,12 +233,17 @@ VERIFIER_MAX_LEN = int(env("VERIFIER_MAX_LEN", "512"))
 # 0 lets onnxruntime choose (one thread per core). Measured on a 16-core box,
 # 4 threads beat that: 383 vs 498 ms per pair, the rest lost to contention.
 VERIFIER_THREADS = int(env("VERIFIER_THREADS", "4"))
+# Temperature for the confidence shown with a verdict, not for the verdict
+# itself. Fitted by NLL on held-out 10-K pairs: ECE 0.070 -> 0.040 on companies
+# it was not fitted on. Verdict-level confidence stays optimistic on a new
+# company (eval/analysis/calibration.md); 1.0 restores the raw softmax.
+VERIFIER_DISPLAY_TEMPERATURE = float(env("VERIFIER_DISPLAY_TEMPERATURE", "2.16"))
 VERIFIER_ENTAIL_THRESHOLD = float(env("VERIFIER_ENTAIL_THRESHOLD", "0.5"))
 VERIFIER_CONTRADICT_THRESHOLD = float(env("VERIFIER_CONTRADICT_THRESHOLD", "0.5"))
 
 # Part of the analysis cache key. Bump it whenever the model, prompt or
 # retrieval changes, so verdicts produced by the old pipeline are not served.
-PIPELINE_VERSION = env("PIPELINE_VERSION", "4")
+PIPELINE_VERSION = env("PIPELINE_VERSION", "5")
 
 # nomic-embed-text is trained with the task prefixes "search_document: " on
 # indexed text and "search_query: " on queries, and does not add them itself.

@@ -100,7 +100,8 @@ def apply_verifier_config(cfg: dict) -> None:
     settings.VERIFIER_BACKEND = "nli" if v.get("type") == "nli" else "llm"
     for key, setting in (("model_dir", "VERIFIER_MODEL_DIR"), ("onnx_file", "VERIFIER_ONNX_FILE"),
                          ("entail_threshold", "VERIFIER_ENTAIL_THRESHOLD"),
-                         ("contradict_threshold", "VERIFIER_CONTRADICT_THRESHOLD")):
+                         ("contradict_threshold", "VERIFIER_CONTRADICT_THRESHOLD"),
+                         ("display_temperature", "VERIFIER_DISPLAY_TEMPERATURE")):
         if key in v:
             value = v[key]
             if key == "model_dir" and not Path(value).is_absolute():

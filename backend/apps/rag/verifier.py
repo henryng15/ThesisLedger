@@ -106,11 +106,30 @@ def decide(claim: str, chunks: list["Chunk"], probs: np.ndarray | None = None) -
     e_idx, c_idx = int(probs[:, 0].argmax()), int(probs[:, 2].argmax())
     p_entail, p_contra = float(probs[e_idx, 0]), float(probs[c_idx, 2])
 
+    # The verdict is decided on the raw probabilities; only the confidence shown
+    # to the user is temperature-scaled (see display_probabilities).
+    shown = display_probabilities(probs)
     if p_entail >= settings.VERIFIER_ENTAIL_THRESHOLD and p_entail >= p_contra:
-        status, idx, confidence = "supported", e_idx, p_entail
+        status, idx, confidence = "supported", e_idx, float(shown[e_idx, 0])
     elif p_contra >= settings.VERIFIER_CONTRADICT_THRESHOLD:
-        status, idx, confidence = "contradicted", c_idx, p_contra
+        status, idx, confidence = "contradicted", c_idx, float(shown[c_idx, 2])
     else:
-        return Verdict("insufficient_evidence", 1 - max(p_entail, p_contra), None, "", p_entail, p_contra)
+        best = max(float(shown[:, 0].max()), float(shown[:, 2].max())) if len(shown) else 0.0
+        return Verdict("insufficient_evidence", 1 - best, None, "", p_entail, p_contra)
 
     return Verdict(status, confidence, chunks[idx], chunks[idx].text, p_entail, p_contra)
+
+
+def display_probabilities(probs: np.ndarray) -> np.ndarray:
+    """Temperature-scaled probabilities, for the confidence a user sees.
+
+    softmax(logits / T) equals p ** (1 / T) renormalised, so the raw
+    probabilities suffice. At T=1 this is the identity. T is fitted on held-out
+    10-K pairs (eval/analysis/calibration.md); it changes no argmax, and the
+    decision thresholds keep using the raw probabilities, so no verdict moves.
+    """
+    t = float(getattr(settings, "VERIFIER_DISPLAY_TEMPERATURE", 1.0))
+    if t == 1.0 or len(probs) == 0:
+        return probs
+    scaled = np.power(np.clip(probs, 1e-12, 1.0), 1.0 / t)
+    return scaled / scaled.sum(axis=1, keepdims=True)
