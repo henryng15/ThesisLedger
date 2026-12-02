@@ -22,7 +22,7 @@ C and D are run with both bge-reranker-v2-m3 and bge-reranker-base.
 - **dev** (XOM, 44 claims): selection.
 - **train** (MSFT, NVDA, 90): secondary check only. Both verifiers trained on these
   companies' 10-K pairs, and the new one also on their 10-Q pairs.
-- **test** (AAPL, V, 15 hand-written): already read, exploratory.
+- **test** (AAPL, V; 100 claims, 15 of them hand-written): already read, exploratory.
 - **holdout** (ADBE, LLY, 86 claims): added for this round, used for no training data
   and no selection, run once after the configuration is fixed. One ambiguous label
   was removed before any run (Eli Lilly operating cash flow for fiscal year 2026: the
@@ -126,7 +126,7 @@ Noise floors:
 - pairdev is built by the same templates the new verifier trained on, so its 0.95 is
   largely in-distribution.
 
-**A shortcut risk, partly verified.** The neutral training pairs exclude passages with
+**A shortcut risk: plausible, mixed evidence.** The neutral training pairs exclude passages with
 a full-year marker by construction. The new verifier returns `neutral` on 10-K gold
 pairs that lack such a marker more often than the control does:
 
@@ -136,8 +136,10 @@ pairs that lack such a marker more often than the control does:
 | holdout | 0.20 | 0.13 | 61 |
 | `dev.jsonl` | 0.10 | 0.11 | — |
 
-The effect appears on test and holdout but not on `dev.jsonl`. It is consistent with
-the extra abstentions with gold in hand seen below.
+Paired discordant pairs: test 7/0 (p = 0.02), holdout 6/2 (p = 0.29), `dev.jsonl`
+8/13, XOM 1/8 (new is *less* neutral, p = 0.04). One set supports it, one weakly, one
+is null and one is reversed. Two same-seed controls already differ on 18 of 319 XOM
+pairs. The risk is plausible, not established.
 
 ## Pipeline: dev (XOM, 44 claims) - selection
 
@@ -157,10 +159,12 @@ One dev fix cites "Income tax expense ... was $11.5 billion compared to $13.8 bi
 2024", which the proxy scores as non-gold.
 
 **Applying the rule:**
-- Only the two Ds pass (fixed − broken ≥ 4 and fixed ≥ 3x broken). They are within one
-  claim of each other (38 vs 37 correct), so the cheaper **D with bge-base is chosen**.
-- Against its own noise control (bge-base + control), D is 10/3 (p = 0.09): the 10-Q
-  data adds something beyond retraining, behind the reranker.
+- Only the two Ds pass (fixed − broken ≥ 4 and fixed ≥ 3x broken). **D with bge-base is
+  chosen** on the higher dev macro-F1 (0.859 vs 0.841); the tie rule (38 vs 37 correct)
+  would pick it too.
+- Against its own noise control (bge-base + control), D is 10/3 (p = 0.09). But 6 of
+  the 10 fixes are "fiscal year not yet reported" claims; without that family it is
+  4/3 (see Revised conclusion).
 - B against hybrid + control is 7/5: no clear effect without the reranker.
 
 **By claim family (dev):**
@@ -217,13 +221,14 @@ One dev fix cites "Income tax expense ... was $11.5 billion compared to $13.8 bi
 - **About 13 of 15 fixes are real:** 10 future-period abstentions, a fiscal-year-end
   total-assets claim proven by the prior-year column of a 10-Q balance sheet, and
   fiscal-2023 cash-flow and tax claims now cited to the right table.
-- **5 of 8 broken are real losses** of verdicts A had right on gold evidence:
+- **5 of 8 broken are real losses** of verdicts A had right on a gold-cited passage:
   - the new verifier abstains with gold in the top 5 (Adobe cash, Adobe revenue
     increase, Adobe fiscal-2023 cost of revenue)
-  - it reads "Cost of services and other revenue decreased" as total cost of revenue
-    and operating income (2)
+  - it reads "Cost of services and other revenue decreased" as operating income
   - the reranker pushes Lilly's cash-flow table out of the top 5
-- The other 3 had been right on unrelated passages.
+- The other 3 had been right on passages without the gold evidence. They include the
+  two Adobe cost-of-revenue comparisons, now wrong through the same "cost of services"
+  sentence.
 - By family: the new verifier lowers comparison-contradicted from 16/16 to 12/16 and
   comparison-supported from 14/16 to 13/16, while fixing the 10 future-period claims.
   It trades comparison reading for period discipline.
@@ -260,13 +265,8 @@ claim p50, and about 23 s p95 if the two p95s are summed. D with bge-v2-m3 costs
 | 4b. holdout sign test p < 0.2 | ❌ p = 0.21 |
 | 4c. CPU p95 < 30 s | ✅ about 23 s (composed) |
 
-**Not integrated.** (Test, exploratory, agrees in direction: 18/7, but adds nothing on hand-written claims.)
-- The result is promising but not convincing by the bar set in advance: it misses the
-  holdout gate narrowly, train disagrees, part of the dev gain is retraining noise, and
-  there is a plausible shortcut in the 10-Q neutral data.
-- It is a real step forward in one respect: claims about a fiscal year a filing cannot
-  yet report go from mostly wrong to always right on dev and holdout.
-- It costs some comparison reading and adds abstentions with the gold evidence in hand.
+**Not integrated.** See the revised conclusion below; the first wording here called D
+"promising" overall, which the family breakdown does not support.
 
 ## Cost
 
@@ -285,3 +285,81 @@ the balance is $0.68.
 
 **Fix before the next job:** put a lifetime limit on the pod side, not only around the
 command.
+
+---
+
+# Revised conclusion (after an independent review of the conclusions)
+
+A second read-only review checked every table against the reports (all match) and the
+commit timeline (the rule and its amendment precede every B/D result; nothing was
+re-chosen after holdout or test). It found the interpretation too favourable to D. The
+points below were verified with the same reports before being written here.
+
+## The net gain is one claim family
+
+Paired flips of the chosen D (bge-base + new verifier), with and without the
+"fiscal year not yet reported" (`future_period`) claims:
+
+| comparison | all claims | without future_period |
+|---|---|---|
+| dev: D vs A | 14/3 (p = 0.01) | 9/3 (p = 0.15) |
+| dev: D vs bge-base + control | 10/3 (p = 0.09) | 4/3 (p = 1.00) |
+| holdout: D vs A | 15/8 (p = 0.21) | **5/8** (p = 0.58) |
+| holdout: D vs bge-base + control | 13/6 (p = 0.17) | **2/6** (p = 0.29) |
+| test (expl.): D vs A | 18/7 (p = 0.04) | 8/7 (p = 1.00) |
+| train: D vs C bge-base (only the verifier differs) | **1/8** (p = 0.04) | 1/8 |
+
+- **What the 10-Q verifier adds beyond retraining is the future_period family:** 2/7 →
+  7/7 on dev, 3/13 → 13/13 on holdout and on test.
+- On every other family it is neutral on dev and negative on holdout (2/6 against its
+  own control).
+- On train, behind the same reranker, it loses 8 verdicts and fixes 1. The losses are
+  in comparisons: comparison-contradicted 15 → 12, comparison-supported 12 → 9. That
+  happens on the very companies it trained on, though without a train control it
+  includes retraining noise.
+- This is the clearest evidence for "it trades comparison reading for period
+  discipline". Earlier, the train disagreement was put down mainly to abstentions on
+  retrieval misses; that explains B, not D.
+
+**Headline:** the 10-Q fine-tune is a fix for one template family, with neutral to
+negative effects elsewhere. It is not a general improvement in reading evidence, and
+it does nothing for the 15 hand-written claims (10 right against A's 11).
+
+## Limitations added
+
+- **Thresholds and calibration.** Thresholds stayed at 0.5 while the new verifier
+  commits fewer verdicts (dev 33 → 27, holdout 64 → 54, test 61 → 51). Part of every
+  difference is calibration, not reading.
+- **Single seed** for the new verifier. Two same-seed control runs already differ on
+  about 6% of XOM pairs.
+- **Winner's curse.** Dev p = 0.01 is the best of three new candidates.
+- **Template overlap.** Every XBRL split shares claim templates with the 10-Q training
+  hypotheses, not only future_period.
+- **Holdout timing.** Holdout pair scores were written by the GPU job at 02:10, before
+  dev selection. That they were first read after selection is my account and cannot
+  be checked from the files. The choice was not committed before the holdout run,
+  although it follows mechanically from the dev reports committed first.
+- **This holdout is spent.** Any later decision needs new holdout companies.
+- **Latency.** The p95 comes from 10 claims with no concurrent database or Ollama load.
+
+## Decision
+
+- **Keep the baseline (A).**
+- Do not integrate D, the 10-Q verifier, or a reranker alone:
+  - C did not pass on dev (5/3) and was flat on holdout (4/4).
+  - bge-v2-m3 costs about 61 s per claim on CPU.
+- The pre-registered procedure was followed and reached "not integrated" on its own.
+  The family breakdown removes the case for calling D a near miss.
+
+## Next step, if any (no new training)
+
+The one real gain — abstaining on a fiscal year the newest filing cannot yet report —
+might not need a model at all. A pre-registered, dev-first comparison:
+
+- the old verifier, plus a **claim-level** rule: "the claim names a fiscal year that
+  ends after the newest filing's period end → insufficient_evidence".
+- `period_end` is already on every logged passage.
+- This differs from the passage-level period gate stopped in `c2289-errors.md`.
+
+It would test whether the future_period fix can be had without the cost to comparison
+reading. It needs new holdout companies to confirm.
