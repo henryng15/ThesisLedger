@@ -112,6 +112,40 @@ def apply_verifier_config(cfg: dict) -> None:
               f"contradict >= {settings.VERIFIER_CONTRADICT_THRESHOLD})", flush=True)
 
 
+def install_precomputed_rerank(cfg: dict, claims: list[EvalClaim]) -> None:
+    """Rerank the hybrid candidate union with scores computed offline on a GPU.
+
+    Eval only: lets a reranker's effect on verdicts be measured with the verifier
+    unchanged and without running the reranker on this CPU. classify_claim's
+    retrieve() is replaced by one that fetches the full RRF union over
+    dense[:pool] and lexical[:pool], orders it by the stored score for this claim
+    and cuts to k. A candidate with no stored score is an error, not a guess.
+    """
+    rr = cfg.get("retriever", {}).get("rerank")
+    if not rr:
+        return
+    from apps.ingestion import search
+    from apps.rag import classification
+
+    scores: dict[str, dict[str, float]] = {}
+    for line in (ROOT / rr["scores"]).read_text().splitlines():
+        row = json.loads(line)
+        scores[row["claim_id"]] = row["scores"]
+    by_text = {c.text: c.claim_id for c in claims}
+    pool = int(rr.get("pool", 30))
+
+    def reranked(company_id: str, query: str, k: int = 5, **_: Any) -> list:
+        union = search.retrieve(company_id, query, k=10 ** 6, strategy="hybrid_rrf", pool=pool)
+        claim_scores = scores[by_text[query]]
+        missing = [str(c.id) for c in union if str(c.id) not in claim_scores]
+        if missing:
+            raise search.RetrievalUnavailable(f"no rerank score for {len(missing)} candidates")
+        return sorted(union, key=lambda c: -claim_scores[str(c.id)])[:k]
+
+    classification.retrieve = reranked
+    print(f"rerank: {rr['scores']} over the pool-{pool} union", flush=True)
+
+
 def git_revision() -> str:
     try:
         rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
@@ -418,6 +452,7 @@ def main() -> int:
 
     setup_django(args.llm_timeout, args.allow_fallback, args.ollama_url)
     apply_verifier_config(cfg)
+    install_precomputed_rerank(cfg, claims)
     corpus = Corpus(sorted({c.ticker for c in claims}))
     missing = sorted({c.ticker for c in claims} - set(corpus.company_ids))
     if missing:

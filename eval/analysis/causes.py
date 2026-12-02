@@ -1,6 +1,7 @@
 """Assign each verify-report error one evidenced cause (see eval/analysis/c2289-errors.md).
 
     python eval/analysis/causes.py dev train test
+    EVAL_CONFIG=rerank_bge-v2-m3 python eval/analysis/causes.py dev
 """
 import json, os, sys
 from collections import Counter
@@ -12,8 +13,9 @@ from apps.ledger.models import Chunk
 from eval.analyze import claims_by_id
 from periods import mismatch, claim_is_annual
 cl=claims_by_id()
+CONFIG = os.environ.get('EVAL_CONFIG', 'hybrid')
 for split in sys.argv[1:]:
-    rows=json.load(open(f'{ROOT}/eval/reports/hybrid__verify__{split}__c2289.json'))['rows']
+    rows=json.load(open(f'{ROOT}/eval/reports/{CONFIG}__verify__{split}__c2289.json'))['rows']
     causes=Counter(); lucky=0; correct_cited=0
     for r in rows:
         c=cl[r['claim_id']]; ps={p['chunk_id']:p for p in r['passages']}
