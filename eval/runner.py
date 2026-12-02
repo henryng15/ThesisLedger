@@ -128,9 +128,11 @@ def install_precomputed_rerank(cfg: dict, claims: list[EvalClaim]) -> None:
     from apps.rag import classification
 
     scores: dict[str, dict[str, float]] = {}
-    for line in (ROOT / rr["scores"]).read_text().splitlines():
-        row = json.loads(line)
-        scores[row["claim_id"]] = row["scores"]
+    files = [rr["scores"]] if isinstance(rr["scores"], str) else rr["scores"]
+    for name in files:
+        for line in (ROOT / name).read_text().splitlines():
+            row = json.loads(line)
+            scores[row["claim_id"]] = row["scores"]
     by_text = {c.text: c.claim_id for c in claims}
     pool = int(rr.get("pool", 30))
 
@@ -143,7 +145,7 @@ def install_precomputed_rerank(cfg: dict, claims: list[EvalClaim]) -> None:
         return sorted(union, key=lambda c: -claim_scores[str(c.id)])[:k]
 
     classification.retrieve = reranked
-    print(f"rerank: {rr['scores']} over the pool-{pool} union", flush=True)
+    print(f"rerank: {', '.join(files)} over the pool-{pool} union", flush=True)
 
 
 def git_revision() -> str:

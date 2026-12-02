@@ -1,0 +1,24 @@
+# hybrid_rrf candidates (pool-30 union of dense and lexical), reordered by the
+# off-the-shelf cross-encoder bge-v2-m3 (scores precomputed on a GPU by
+# ml/reranker/score.py), top 5 to the verifier retrained with 10-Q pairs.
+name: rerank_bge-v2-m3_newv
+retriever:
+  strategy: hybrid_rrf
+  k: 5
+  max_k: 10
+  pool: 30
+  rerank:
+    scores:
+      - ml/artifacts/reranker/scores_bge-v2-m3.jsonl
+      - ml/artifacts/reranker/scores_bge-v2-m3_holdout.jsonl
+    pool: 30
+verifier:
+  type: nli
+  model_dir: ml/artifacts/verifier_new/finetuned
+  onnx_file: model.onnx
+  entail_threshold: 0.5
+  contradict_threshold: 0.5
+datasets:
+  - xbrl_claims.jsonl
+  - holdout_claims.jsonl
+include_human: true

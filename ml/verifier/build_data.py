@@ -123,7 +123,7 @@ def main() -> int:
     args = parser.parse_args()
 
     splits = load_splits()
-    test_tickers = {t for t, s in splits.items() if s == "test"}
+    test_tickers = {t for t, s in splits.items() if s in ("test", "holdout")}
     dev_tickers = {t for t, s in splits.items() if s == "dev"} | DEV_EXTRA
     user_agent = next((line.split("=", 1)[1].strip().strip('"') for line in (ROOT / ".env").read_text().splitlines()
                        if line.startswith("SEC_USER_AGENT=")), "")

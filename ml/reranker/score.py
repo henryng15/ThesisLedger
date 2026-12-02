@@ -31,12 +31,14 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--models", nargs="+", default=list(MODELS))
     parser.add_argument("--max-length", type=int, default=512)
+    parser.add_argument("--pools", type=Path, default=POOLS)
+    parser.add_argument("--tag", default="", help="suffix for the output files, e.g. _holdout")
     args = parser.parse_args()
 
     import torch
     from sentence_transformers import CrossEncoder
 
-    rows = [json.loads(line) for line in POOLS.read_text().splitlines()]
+    rows = [json.loads(line) for line in args.pools.read_text().splitlines()]
     if args.smoke:
         rows = rows[:2]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -47,7 +49,7 @@ def main() -> int:
         model = CrossEncoder(MODELS[name], max_length=args.max_length, device="cuda" if torch.cuda.is_available() else "cpu",
                              model_kwargs={"torch_dtype": torch.float16} if torch.cuda.is_available() else {})
         started = time.time()
-        out_path = OUT / (f"smoke_{name}.jsonl" if args.smoke else f"scores_{name}.jsonl")
+        out_path = OUT / (f"smoke_{name}{args.tag}.jsonl" if args.smoke else f"scores_{name}{args.tag}.jsonl")
         with out_path.open("w") as f:
             for r in rows:
                 pairs = [(r["claim"], " ".join(c["text"].split())) for c in r["candidates"]]

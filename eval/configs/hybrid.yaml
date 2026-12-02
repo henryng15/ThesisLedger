@@ -15,4 +15,5 @@ verifier:
   contradict_threshold: 0.5
 datasets:
   - xbrl_claims.jsonl
+  - holdout_claims.jsonl
 include_human: true

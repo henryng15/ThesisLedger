@@ -91,7 +91,28 @@ def vitaminc_sample(n: int, seed: int) -> list[dict]:
             for r in rows]
 
 
-def export_onnx(model, tokenizer, out_dir: Path) -> Path:
+def score_pairs(model, tokenizer, label2id: dict, paths: list[Path], out_dir: Path, max_len: int,
+                limit: int | None = None) -> None:
+    """Write (P(entailment), P(neutral), P(contradiction)) for every pair in each file."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    device = next(model.parameters()).device
+    model.eval()
+    order = [label2id[label] for label in LABELS]
+    for path in paths:
+        rows = read_jsonl(path)[:limit]
+        with (out_dir / path.name).open("w") as f, torch.no_grad():
+            for i in range(0, len(rows), 32):
+                batch = rows[i:i + 32]
+                enc = tokenizer([" ".join(r["premise"].split()) for r in batch], [r["hypothesis"] for r in batch],
+                                truncation="only_first", max_length=max_len, padding=True, return_tensors="pt").to(device)
+                probs = torch.softmax(model(**enc).logits.float(), dim=-1)[:, order].cpu().tolist()
+                for r, p in zip(batch, probs):
+                    f.write(json.dumps({"claim_id": r.get("claim_id"), "hypothesis": r["hypothesis"],
+                                        "label": r["label"], "probs": [round(x, 5) for x in p]}) + "\n")
+        print(f"scored {len(rows)} pairs from {path.name}", flush=True)
+
+
+def export_onnx(model, tokenizer, out_dir: Path, int8: bool = True) -> Path:
     """TorchScript exporter first (stable for DeBERTa), dynamo as a fallback."""
     out_dir.mkdir(parents=True, exist_ok=True)
     model = model.float().cpu().eval()
@@ -108,9 +129,10 @@ def export_onnx(model, tokenizer, out_dir: Path) -> Path:
         torch.onnx.export(model, args, str(path), dynamo=True, **kwargs)
     tokenizer.save_pretrained(out_dir)
     model.config.save_pretrained(out_dir)
-    from onnxruntime.quantization import QuantType, quantize_dynamic
+    if int8:
+        from onnxruntime.quantization import QuantType, quantize_dynamic
 
-    quantize_dynamic(str(path), str(out_dir / "model_int8.onnx"), weight_type=QuantType.QInt8)
+        quantize_dynamic(str(path), str(out_dir / "model_int8.onnx"), weight_type=QuantType.QInt8)
     return path
 
 
@@ -144,6 +166,14 @@ def main() -> int:
     parser.add_argument("--onnx-dev-limit", type=int, default=400, help="dev pairs scored per ONNX graph on CPU")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=ROOT / "ml" / "artifacts" / "verifier")
+    parser.add_argument("--extra-train", type=Path, nargs="*", default=[],
+                        help="more domain pairs (e.g. ml/data/verifier_10q/train.jsonl), mixed in --extra-upsample times")
+    parser.add_argument("--extra-upsample", type=int, default=1)
+    parser.add_argument("--score-sets", type=Path, nargs="*", default=[],
+                        help="pair files to score with the fine-tuned model; probabilities go to <out>/pair_scores/")
+    parser.add_argument("--no-base-export", action="store_true", help="skip exporting the base checkpoint")
+    parser.add_argument("--no-int8", action="store_true", help="skip int8 quantization (it collapses DeBERTa-v3)")
+    parser.add_argument("--no-export", action="store_true", help="skip ONNX export entirely (control runs)")
     parser.add_argument("--smoke", action="store_true",
                         help="run every step on a few dozen examples, to catch errors before a long run")
     args = parser.parse_args()
@@ -165,10 +195,16 @@ def main() -> int:
     dev_rows = read_jsonl(DATA / "dev.jsonl")
     if args.smoke:
         train_rows, dev_rows = train_rows[:64], dev_rows[:32]
-    mix = train_rows * args.domain_upsample + vitaminc_sample(args.vitaminc, args.seed)
+    extra_rows = [r for path in args.extra_train for r in read_jsonl(path)]
+    if args.smoke:
+        extra_rows = extra_rows[:32]
+    # VitaminC is sampled first and from its own generator, so a run with and a
+    # run without --extra-train see the same VitaminC pairs.
+    mix = train_rows * args.domain_upsample + vitaminc_sample(args.vitaminc, args.seed) \
+        + extra_rows * args.extra_upsample
     random.shuffle(mix)
-    print(f"train mix: {len(train_rows)} domain x{args.domain_upsample} + {args.vitaminc} VitaminC = {len(mix)}; "
-          f"dev {len(dev_rows)}", flush=True)
+    print(f"train mix: {len(train_rows)} domain x{args.domain_upsample} + {args.vitaminc} VitaminC "
+          f"+ {len(extra_rows)} extra x{args.extra_upsample} = {len(mix)}; dev {len(dev_rows)}", flush=True)
 
     train_ds = to_dataset(mix, tokenizer, label2id, args.max_len)
     dev_ds = to_dataset(dev_rows, tokenizer, label2id, args.max_len)
@@ -191,7 +227,8 @@ def main() -> int:
                       data_collator=DataCollatorWithPadding(tokenizer), compute_metrics=compute_metrics)
 
     metrics: dict = {"base": args.base, "args": {k: str(v) for k, v in vars(args).items()},
-                     "data": {"domain_train": len(train_rows), "dev": len(dev_rows), "mix": len(mix)}}
+                     "data": {"domain_train": len(train_rows), "extra_train": len(extra_rows),
+                              "dev": len(dev_rows), "mix": len(mix)}}
     metrics["zero_shot_dev"] = trainer.evaluate()
     print("zero-shot dev:", metrics["zero_shot_dev"], flush=True)
 
@@ -202,14 +239,21 @@ def main() -> int:
     metrics["log_history"] = trainer.state.log_history
     print("fine-tuned dev:", metrics["finetuned_dev"], flush=True)
 
+    if args.score_sets:
+        score_pairs(trainer.model, tokenizer, label2id, args.score_sets, args.out / "pair_scores", args.max_len,
+                    limit=16 if args.smoke else None)
+
     sample = random.Random(args.seed).sample(dev_rows, min(args.onnx_dev_limit, len(dev_rows)))
-    for name, m in (("finetuned", trainer.model),
-                    ("base", AutoModelForSequenceClassification.from_pretrained(args.base))):
+    models = [] if args.no_export else [("finetuned", trainer.model)]
+    if not args.no_export and not args.no_base_export:
+        models.append(("base", AutoModelForSequenceClassification.from_pretrained(args.base)))
+    graphs = ("model.onnx",) if args.no_int8 else ("model.onnx", "model_int8.onnx")
+    for name, m in models:
         out_dir = args.out / name
-        export_onnx(m, tokenizer, out_dir)
+        export_onnx(m, tokenizer, out_dir, int8=not args.no_int8)
         metrics[f"{name}_onnx"] = {
             graph: onnx_dev_scores(out_dir / graph, tokenizer, sample, label2id, args.max_len)
-            for graph in ("model.onnx", "model_int8.onnx")
+            for graph in graphs
         }
         print(name, "onnx dev:", metrics[f"{name}_onnx"], flush=True)
 

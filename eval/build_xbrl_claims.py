@@ -76,6 +76,8 @@ DISPLAY_NAMES = {
     "PEP": "PepsiCo", "WMT": "Walmart", "COST": "Costco", "HD": "Home Depot",
     "MCD": "McDonald's", "CVX": "Chevron", "COP": "ConocoPhillips", "CAT": "Caterpillar",
     "BA": "Boeing", "CSCO": "Cisco", "ORCL": "Oracle", "INTC": "Intel", "NFLX": "Netflix",
+    # holdout eval companies, used nowhere else (eval/datasets/holdout_claims.jsonl)
+    "ADBE": "Adobe", "LLY": "Eli Lilly",
 }
 
 

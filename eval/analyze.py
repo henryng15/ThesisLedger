@@ -26,7 +26,8 @@ from eval.metrics import classification_scores  # noqa: E402
 
 
 def claims_by_id() -> dict:
-    out = {c.claim_id: c for c in load_claims([DATASET_DIR / "xbrl_claims.jsonl"])}
+    files = [DATASET_DIR / "xbrl_claims.jsonl", DATASET_DIR / "holdout_claims.jsonl"]
+    out = {c.claim_id: c for c in load_claims([f for f in files if f.exists()])}
     out |= {c.claim_id: c for c in load_human_claims()}
     return out
 

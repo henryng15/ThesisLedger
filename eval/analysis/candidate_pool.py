@@ -47,7 +47,7 @@ args = parser.parse_args()
 companies = {c.ticker: str(c.id) for c in Company.objects.all()}
 out = open(args.out, 'w') if args.out else None
 for split in args.splits:
-    claims = load_claims([DATASET_DIR / 'xbrl_claims.jsonl'], splits=[split])
+    claims = load_claims([DATASET_DIR / 'xbrl_claims.jsonl', DATASET_DIR / 'holdout_claims.jsonl'], splits=[split])
     if args.human and split == 'test':
         claims += load_human_claims()
     stats = Counter(); n_gold = 0

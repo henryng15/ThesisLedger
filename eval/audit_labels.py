@@ -21,7 +21,8 @@ whether any filing in the corpus reports that year for the line item at all.
 Uses the cached SEC companyfacts in eval/.sec_cache and the accession numbers in
 data/raw/*/*.meta.json - only facts filed in a corpus filing count.
 
-    python eval/audit_labels.py
+    python eval/audit_labels.py                       # eval/datasets/xbrl_claims.jsonl
+    python eval/audit_labels.py holdout_claims.jsonl
 """
 
 from __future__ import annotations
@@ -78,7 +79,8 @@ def facts_for(meta: dict, concept: str) -> list[dict]:
 
 
 def main() -> int:
-    claims = [c for c in load_claims([DATASET_DIR / "xbrl_claims.jsonl"])
+    files = sys.argv[1:] or ["xbrl_claims.jsonl"]
+    claims = [c for c in load_claims([DATASET_DIR / f for f in files])
               if c.claim_type in ("future_period", "past_period")]
     filings = corpus_filings()
     counts: dict[str, int] = defaultdict(int)

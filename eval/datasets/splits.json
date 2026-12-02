@@ -4,5 +4,8 @@
   "NVDA": "train",
   "XOM": "dev",
   "AAPL": "test",
-  "V": "test"
+  "V": "test",
+  "_comment_holdout": "ADBE and LLY were added after every direction so far was chosen; they are used for no training data and no selection, only for one final evaluation (eval/datasets/holdout_claims.jsonl).",
+  "ADBE": "holdout",
+  "LLY": "holdout"
 }
