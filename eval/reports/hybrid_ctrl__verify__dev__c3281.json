@@ -1,0 +1,2839 @@
+{
+  "meta": {
+    "config": "hybrid_ctrl",
+    "config_body": {
+      "name": "hybrid_ctrl",
+      "retriever": {
+        "strategy": "hybrid_rrf",
+        "k": 5,
+        "max_k": 10,
+        "pool": 30
+      },
+      "verifier": {
+        "type": "nli",
+        "model_dir": "ml/artifacts/verifier_control_export/finetuned",
+        "onnx_file": "model.onnx",
+        "entail_threshold": 0.5,
+        "contradict_threshold": 0.5
+      },
+      "datasets": [
+        "xbrl_claims.jsonl",
+        "holdout_claims.jsonl"
+      ],
+      "include_human": true
+    },
+    "stage": "verify",
+    "split": "dev",
+    "source": null,
+    "ticker": null,
+    "sample": null,
+    "seed": 0,
+    "n_claims": 44,
+    "git": "6cc904f",
+    "corpus": {
+      "filings": 21,
+      "chunks": 3281
+    },
+    "finished_at": "2026-12-02 14:44 UTC",
+    "wall_time_s": 165.3
+  },
+  "summary": {
+    "n_scored": 44,
+    "n_errors": 0,
+    "accuracy": {
+      "value": 0.6818181818181818,
+      "ci_low": 0.5454545454545454,
+      "ci_high": 0.8181818181818182
+    },
+    "macro_f1": {
+      "value": 0.6865177832919768,
+      "ci_low": 0.5340930674264007,
+      "ci_high": 0.8068294100552165
+    },
+    "per_class": {
+      "supported": {
+        "precision": 0.6875,
+        "recall": 0.7333333333333333,
+        "f1": 0.7096774193548386,
+        "support": 15
+      },
+      "contradicted": {
+        "precision": 0.5625,
+        "recall": 0.6,
+        "f1": 0.5806451612903225,
+        "support": 15
+      },
+      "insufficient_evidence": {
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307692,
+        "support": 14
+      }
+    },
+    "confusion": {
+      "supported": {
+        "supported": 11,
+        "contradicted": 3,
+        "insufficient_evidence": 1
+      },
+      "contradicted": {
+        "supported": 5,
+        "contradicted": 9,
+        "insufficient_evidence": 1
+      },
+      "insufficient_evidence": {
+        "supported": 0,
+        "contradicted": 4,
+        "insufficient_evidence": 10
+      }
+    },
+    "citation": {
+      "verdicts_with_citation": 32,
+      "cites_gold_evidence": 0.2857142857142857,
+      "n_judged": 28,
+      "quote_contains_gold_patterns": 0.2857142857142857,
+      "n_quote_judged": 28
+    },
+    "latency_s": {
+      "p50": 3.700426213006722,
+      "p95": 5.336210300750827
+    },
+    "by_source": {
+      "xbrl": {
+        "n": 44,
+        "accuracy": 0.6818181818181818,
+        "macro_f1": 0.6865177832919768
+      }
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "xbrl-XOM-Assets-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "b85687fc-5a6f-484b-ab7c-ff90894d9d0c",
+      "quote": "3,948\n7,994\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nMarch 31, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equivalents\n8,435\n10,681\nNotes and accounts receivable \u2013 net\n61,783\n44,562\nInventories\nCrude oil, products and merchandise\n21,838\n22,979\nMaterials and supplies\n3,137\n3,323\nOther current assets\n2,594\n1,837\nTotal current assets\n97,787\n83,382\nInvestments, advances and long-term receivables\n46,125\n45,317\nProperty, plant and equipment \u2013 net\n298,781\n299,373\nOther assets, including intangibles \u2013 net\n21,717\n20,908\nTotal Assets\n464,410\n448,980\nLIABILITIES\nCurrent liabilities\nNotes and loans payable\n14,531\n9,296\nAccounts payable and accrued liabilities\n77,088\n60,911\nIncome taxes payable\n2,759\n2,123\nTotal current liabilities\n94,378\n72,330\nLong-term debt\n33,130\n34,241\nPostretirement benefits reserves\n8,940\n8,847\nDeferred income tax liabilities\n40,018\n40,216\nLong-term obligations to equity companies\n562\n542\nOther long-term obligations\n26,386\n26,178\nTotal Liabilities\n203,414\n182,354\nCommitments and contingencies\n7\nEQUITY\nCommon stock without par value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,426\n46,150\nEarnings reinvested\n482,344\n482,494\nAccumulated other comprehensive income\n5\n(\n11,098\n)\n(\n10,863\n)\nCommon stock held in treasury \n(\n3,874\nmillion shares at \nMarch\u00a031, 2026\nand\n3,840\nmillion shares at December 31, \n2025\n)\n(\n263,291\n)\n(\n258,395\n)\nExxonMobil share of equity\n",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.65).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.6466270089149475,
+      "scores": {
+        "p_entail": 0.3514273762702942,
+        "p_contradict": 0.6466270089149475
+      },
+      "passages": [
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "b85687fc-5a6f-484b-ab7c-ff90894d9d0c",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.002,
+          "p_neutral": 0.3513,
+          "p_contradict": 0.6466,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.3514,
+          "p_neutral": 0.3495,
+          "p_contradict": 0.299,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 7.2719209600036265
+    },
+    {
+      "claim_id": "xbrl-XOM-Assets-2025-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "706cb478-e4f4-427a-8500-e154f52a4315",
+      "quote": "9\nComprehensive income (loss) attributable to noncontrolling interests\n280\n571\n474\n901\nComprehensive income (loss) attributable to ExxonMobil\n14,074\n8,984\n18,022\n16,978\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nJune 30, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equivalents\n10,588\n10,681\nNotes and accounts receivable \u2013 net\n60,558\n44,562\nInventories\nCrude oil, products and merchandise\n22,363\n22,979\nMaterials and supplies\n3,200\n3,323\nOther current assets\n4,084\n1,837\nTotal current assets\n100,793\n83,382\nInvestments, advances and long-term receivables\n45,605\n45,317\nProperty, plant and equipment \u2013 net\n296,298\n299,373\nOther assets, including intangibles \u2013 net\n21,786\n20,908\nTotal Assets\n464,482\n448,980\nLIABILITIES\nCurrent liabilities\nNotes and loans payable\n10,139\n9,296\nAccounts payable and accrued liabilities\n74,491\n60,911\nIncome taxes payable\n4,200\n2,123\nTotal current liabilities\n88,830\n72,330\nLong-term debt\n32,229\n34,241\nPostretirement benefits reserves\n9,068\n8,847\nDeferred income tax liabilities\n39,546\n40,216\nLong-term obligations to equity companies\n549\n542\nOther long-term obligations\n28,149\n26,178\nTotal Liabilities\n198,371\n182,354\nCommitments and contingencies\n7\nEQUITY\nCommon stock without par value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,636\n46,150\nEarnings reinvested\n492,569\n482,494\nAccumulated other comprehensive income\n5\n(\n11,549\n)\n(\n10,863\n)\nCommon stock he",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9997430443763733,
+      "scores": {
+        "p_entail": 0.9997430443763733,
+        "p_contradict": 0.0033701923675835133
+      },
+      "passages": [
+        {
+          "chunk_id": "b85687fc-5a6f-484b-ab7c-ff90894d9d0c",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.9997,
+          "p_neutral": 0.0001,
+          "p_contradict": 0.0002,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "2109c8ff-a278-4c11-b49e-2f42ace775f8",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.9996,
+          "p_neutral": 0.0002,
+          "p_contradict": 0.0002,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "22d96f2c-83c0-4a57-823b-a46f0536f1cd",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.9996,
+          "p_neutral": 0.0002,
+          "p_contradict": 0.0002,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "c6724184-5a34-4b17-a708-3cdbca5c3569",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.8953,
+          "p_neutral": 0.1013,
+          "p_contradict": 0.0034,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "706cb478-e4f4-427a-8500-e154f52a4315",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.9997,
+          "p_neutral": 0.0001,
+          "p_contradict": 0.0002,
+          "is_relevant": true
+        }
+      ],
+      "latency_s": 4.3732066939992364
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+      "quote": " $1.4 billion in 2024, with the increase mainly due to higher financing costs.\n2024\nCorporate and Financing expenses were $1.4 billion in 2024 compared to $1.8 billion in 2023, with the decrease mainly due to lower financing costs.\n57 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nLIQUIDITY AND CAPITAL RESOURCES\nSources and Uses of Cash\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by/(used in)\nOperating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nInvesting activities\n(25,927)\n(19,938)\n(19,274)\nFinancing activities\n(39,081)\n(42,789)\n(34,297)\nEffect of exchange rate changes\n532\u00a0\n(676)\n105\u00a0\nIncrease/(decrease) in cash and cash equivalents\n(12,506)\n(8,381)\n1,903\nTotal cash and cash equivalents (December 31)\n10,681\n23,187\n31,568\nTotal cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5\u00a0billion from the prior year. The major sources of funds in 2025 were net income including noncontrolling interests of $29.8 billion, the adjustment for the noncash provision of $26.0 billion for depreciation and depletion, proceeds from asset sales of $3.2 billion, and other investing activities of $3.4\u00a0billion. The major uses of funds included spending for additions to property, plant, and equipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion\n; \nadditional investments and advances of $4.1 billion; and a change in working c",
+      "explanation": "A passage supports the claim (verifier confidence 0.87).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.8660791516304016,
+      "scores": {
+        "p_entail": 0.8660791516304016,
+        "p_contradict": 0.24264390766620636
+      },
+      "passages": [
+        {
+          "chunk_id": "dd814cf8-c51f-4882-b5ff-49c4cd5f5fdb",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.7551,
+          "p_neutral": 0.0022,
+          "p_contradict": 0.2426,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.8661,
+          "p_neutral": 0.0018,
+          "p_contradict": 0.1321,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "a98f526d-be02-4712-9ac5-d6ca92858fac",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.781,
+          "p_neutral": 0.0017,
+          "p_contradict": 0.2173,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8e2f15ba-004b-4b21-9181-3b72eb1df259",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.799099397001555
+    },
+    {
+      "claim_id": "xbrl-XOM-CashAndCashEquivalentsAtCarryingValue-2025-12-31-value_perturbed",
+      "predicted": "supported",
+      "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+      "quote": "n increase\nof \n$2.0 billion\ncompared to the\nprior year. Spending for additions to property, plant and equipment of \n$13.0 billion\nwas \n$0.8 billion\nhigher\nthan \n2025\n. Proceeds\nfrom asset sales were \n$0.6 billion\n,\na decrease\nof \n$1.4 billion\ncompared to the prior year. Net investments and advances\ndecreased\n$0.2 billion\nfrom \n$0.1 billion\nin \n2025\n.\nNet cash \nused in\nfinancing activities was \n$19.9 billion\nin the first \nsix\nmonths of \n2026\n, including \n$10.0 billion\nfor the purchase\nof\n66.7 million\nshares of ExxonMobil stock, as part of the previously announced buyback program. This compares to net cash\nused in\nfinancing activities of \n$22.3 billion\nin the prior year. Total debt at the end of the \nsecond\nquarter of \n2026\nwas \n$42.4\nbillion\ncompared to \n$43.5 billion\nat year-end \n2025\n. The Corporation's debt to total capital ratio was \n13.7 percent\nat the end of\nthe \nsecond\nquarter of \n2026\ncompared to \n14.0 percent\nat year-end \n2025\n. The net debt to capital \nratio \n(1)\nwas \n10.7 percent\nat the\nend of the \nsecond\nquarter, \na decrease\nof \n0.3\npercentage points from year-end \n2025\n. The Corporation's capital allocation\npriorities are investing in competitively advantaged, high-return projects, maintaining a strong balance sheet, and sharing our\nsuccess with our shareholders through more consistent share repurchases and a growing dividend. The Corporation distributed a\ntotal of \n$8.6 billion\nto shareholders in the first \nsix\nmonths of \n2026\nthrough dividends.\nThe Corporation h",
+      "explanation": "A passage supports the claim (verifier confidence 0.56).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.5622905492782593,
+      "scores": {
+        "p_entail": 0.5622905492782593,
+        "p_contradict": 0.2938283681869507
+      },
+      "passages": [
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9972,
+          "p_contradict": 0.0027,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0421,
+          "p_neutral": 0.9061,
+          "p_contradict": 0.0518,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0007,
+          "p_neutral": 0.999,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.5623,
+          "p_neutral": 0.1439,
+          "p_contradict": 0.2938,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "32d99093-20e7-4ffa-befb-2d41153bed1c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.332385689995135
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9997004073811695,
+      "scores": {
+        "p_entail": 0.0001369073725072667,
+        "p_contradict": 0.00029959261883050203
+      },
+      "passages": [
+        {
+          "chunk_id": "9c0e2622-6d9f-448c-880f-44cd9bda1782",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "cf8f9c12-702a-4f51-bbb8-7d5595b5cbc1",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "a7bed49a-078a-4f9b-89a5-9a2d1a302512",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "e50b05ac-0001-433e-8132-b39fed7cfbec",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "c95f5588-bbc6-49ff-97a6-bdeba8497267",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 5.626038101996528
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2023-12-31-value_perturbed",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.01).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9910892294719815,
+      "scores": {
+        "p_entail": 0.0003620609932113439,
+        "p_contradict": 0.008910770528018475
+      },
+      "passages": [
+        {
+          "chunk_id": "cf8f9c12-702a-4f51-bbb8-7d5595b5cbc1",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9c0e2622-6d9f-448c-880f-44cd9bda1782",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0005,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "a7bed49a-078a-4f9b-89a5-9a2d1a302512",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9908,
+          "p_contradict": 0.0089,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "c95f5588-bbc6-49ff-97a6-bdeba8497267",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5e7f7afa-03de-4ec8-ac50-85016086b4fb",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.8336434079974424
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "85963a08-0c7f-4a83-a6cf-96df89fa0297",
+      "quote": "erage Capital Employed\n(millions of dollars)\n2025\n2024\n2023\nNet income (loss) attributable to ExxonMobil\n28,844\u00a0\n33,680\u00a0\n36,010\u00a0\nFinancing costs (after-tax)\nGross third-party debt\n(1,360)\n(1,106)\n(1,175)\nExxonMobil share of equity companies\n(165)\n(196)\n(307)\nAll other financing costs \u2013 net\n2,072\u00a0\n(252)\n931\u00a0\nTotal financing costs\n547\u00a0\n(1,554)\n(551)\nEarnings (loss) excluding financing costs\n(Non-GAAP)\n28,297\n35,234\n36,561\nAverage capital employed (Non-GAAP)\n305,775\u00a0\n278,102\u00a0\n243,440\u00a0\nReturn on average capital employed \u2013 Corporate total \n(Non-GAAP)\n9.3%\n12.7%\n15.0%\nSelected Earnings Driver Definitions\nThe updated earnings drivers introduced in the first quarter of 2024 provide additional visibility into our business results. The Company evaluates these drivers periodically to determine if any enhancements may provide helpful insights to the market. Listed below are descriptions of the earnings drivers:\nAdvantaged Volume Growth.\nRepresents earnings impacts from change in volume/mix from advantaged assets, advantaged projects, and high-value products. \n\u2022\nAdvantaged Assets (Advantaged growth projects)\n. Includes Permian, Guyana, and LNG.\n\u2022\nAdvantaged Projects.\nIncludes capital projects and programs of work that contribute to Energy, Chemical, and/or Specialty Products segments that drive integration of segments/businesses, increase yield of higher value products, or deliver higher than average returns. \n\u2022\nHigh-Value Products.\nIncludes performance products and lower-emission fuels. ",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9983078241348267,
+      "scores": {
+        "p_entail": 0.0011721478076651692,
+        "p_contradict": 0.9983078241348267
+      },
+      "passages": [
+        {
+          "chunk_id": "cf8f9c12-702a-4f51-bbb8-7d5595b5cbc1",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0004,
+          "p_neutral": 0.999,
+          "p_contradict": 0.0005,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9c0e2622-6d9f-448c-880f-44cd9bda1782",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9727,
+          "p_contradict": 0.0269,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8e2f15ba-004b-4b21-9181-3b72eb1df259",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "c95f5588-bbc6-49ff-97a6-bdeba8497267",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "85963a08-0c7f-4a83-a6cf-96df89fa0297",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0012,
+          "p_neutral": 0.0005,
+          "p_contradict": 0.9983,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.2922889970068354
+    },
+    {
+      "claim_id": "xbrl-XOM-EarningsPerShareDiluted-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9972007786855102,
+      "scores": {
+        "p_entail": 0.0004043659719172865,
+        "p_contradict": 0.0027992213144898415
+      },
+      "passages": [
+        {
+          "chunk_id": "9c0e2622-6d9f-448c-880f-44cd9bda1782",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9971,
+          "p_contradict": 0.0028,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "cf8f9c12-702a-4f51-bbb8-7d5595b5cbc1",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.999,
+          "p_contradict": 0.0008,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "c95f5588-bbc6-49ff-97a6-bdeba8497267",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "a7bed49a-078a-4f9b-89a5-9a2d1a302512",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0004,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "e50b05ac-0001-433e-8132-b39fed7cfbec",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9973,
+          "p_contradict": 0.0023,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.951138980992255
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9992282574530691,
+      "scores": {
+        "p_entail": 0.0007717425469309092,
+        "p_contradict": 0.0004964094259776175
+      },
+      "passages": [
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0005,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "75cdfa9f-a1be-4e3f-b178-119610dd5122",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "b422deaf-fc88-45a8-b384-4dfdf27921eb",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0008,
+          "p_neutral": 0.9988,
+          "p_contradict": 0.0004,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.3127463460114086
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+      "quote": " billion from 2024. Income tax expense, both current and deferred, was $11.5 billion compared to $13.8 billion in 2024. The effective tax rate, which is calculated based on consolidated company income taxes and ExxonMobil\u2019s share of equity company income taxes, was 31 percent. This is down two percentage points compared to 2024 due primarily to favorable one-time items. Total other taxes and duties of $28.9 billion in 2025 decreased $1.0 billion.\n2024\nTotal taxes on the Corporation\u2019s income statement were $43.7 billion in 2024, a decrease of $3.9\u00a0billion from 2023. Income tax expense, both current and deferred, was $13.8 billion compared to $15.4 billion in 2023. The effective tax rate, which is calculated based on consolidated company income taxes and ExxonMobil\u2019s share of equity company income taxes, was 33 percent. This is flat compared to 2023. Total other taxes and duties of $29.9 billion in 2024 decreased $2.3\u00a0billion from 2023.\n61 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nENVIRONMENTAL MATTERS\nEnvironmental Expenditures\n(millions of dollars)\n2025\n2024\nCapital expenditures\n3,053\u00a0\n3,607\u00a0\nOther expenditures\n4,580\u00a0\n5,348\u00a0\nTotal\n7,633\n8,955\nThroughout ExxonMobil\u2019s businesses, new and ongoing measures are taken to prevent and minimize the impact of our operations on air, water, and ground. These include significant investments in refining infrastructure and technology to manufacture cl",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9904513359069824,
+      "scores": {
+        "p_entail": 0.9800256490707397,
+        "p_contradict": 0.9904513359069824
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0018,
+          "p_neutral": 0.0078,
+          "p_contradict": 0.9905,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0006,
+          "p_neutral": 0.9986,
+          "p_contradict": 0.0008,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "75cdfa9f-a1be-4e3f-b178-119610dd5122",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0018,
+          "p_neutral": 0.9967,
+          "p_contradict": 0.0015,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "e7dbe5f0-4243-44ad-9092-966a228ef506",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.98,
+          "p_neutral": 0.0149,
+          "p_contradict": 0.0051,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 2.947515242994996
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+      "quote": " billion from 2024. Income tax expense, both current and deferred, was $11.5 billion compared to $13.8 billion in 2024. The effective tax rate, which is calculated based on consolidated company income taxes and ExxonMobil\u2019s share of equity company income taxes, was 31 percent. This is down two percentage points compared to 2024 due primarily to favorable one-time items. Total other taxes and duties of $28.9 billion in 2025 decreased $1.0 billion.\n2024\nTotal taxes on the Corporation\u2019s income statement were $43.7 billion in 2024, a decrease of $3.9\u00a0billion from 2023. Income tax expense, both current and deferred, was $13.8 billion compared to $15.4 billion in 2023. The effective tax rate, which is calculated based on consolidated company income taxes and ExxonMobil\u2019s share of equity company income taxes, was 33 percent. This is flat compared to 2023. Total other taxes and duties of $29.9 billion in 2024 decreased $2.3\u00a0billion from 2023.\n61 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nENVIRONMENTAL MATTERS\nEnvironmental Expenditures\n(millions of dollars)\n2025\n2024\nCapital expenditures\n3,053\u00a0\n3,607\u00a0\nOther expenditures\n4,580\u00a0\n5,348\u00a0\nTotal\n7,633\n8,955\nThroughout ExxonMobil\u2019s businesses, new and ongoing measures are taken to prevent and minimize the impact of our operations on air, water, and ground. These include significant investments in refining infrastructure and technology to manufacture cl",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9988759160041809,
+      "scores": {
+        "p_entail": 0.9988759160041809,
+        "p_contradict": 0.4411650002002716
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9989,
+          "p_neutral": 0.0008,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9984,
+          "p_contradict": 0.0013,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "75cdfa9f-a1be-4e3f-b178-119610dd5122",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0024,
+          "p_neutral": 0.9831,
+          "p_contradict": 0.0145,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "e7dbe5f0-4243-44ad-9092-966a228ef506",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.2547,
+          "p_neutral": 0.3041,
+          "p_contradict": 0.4412,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.257727040007012
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.23, best contradiction 0.09).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.7719555199146271,
+      "scores": {
+        "p_entail": 0.22804448008537292,
+        "p_contradict": 0.09354128688573837
+      },
+      "passages": [
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.228,
+          "p_neutral": 0.7003,
+          "p_contradict": 0.0716,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9062,
+          "p_contradict": 0.0935,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "75cdfa9f-a1be-4e3f-b178-119610dd5122",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0007,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.680007998002111
+    },
+    {
+      "claim_id": "xbrl-XOM-IncomeTaxExpenseBenefit-2025-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "e7dbe5f0-4243-44ad-9092-966a228ef506",
+      "quote": "e taxes\n43,314\nEffective income tax rate\n31\n%\n105 \nTable of Contents\nFinancial Table of Contents\nNOTES TO CONSOLIDATED FINANCIAL STATEMENTS\nThe reconciliation between income tax expense (credit) and a theoretical U.S. tax computed by applying a rate of \n21\npercent for 2024, and 2023 is as follows:\n(millions of dollars)\n2024\n2023\nIncome (loss) before income taxes\nUnited States\n12,258\n14,786\nNon-U.S.\n36,615\n37,997\nTotal\n48,873\n52,783\nTheoretical tax\n10,263\n11,084\nEffect of equity method of accounting\n(\n1,301\n)\n(\n1,341\n)\nNon-U.S. taxes in excess of/(less than) theoretical U.S. tax\n4,986\n5,888\nState taxes, net of federal tax benefit\n314\n57\nOther \n(\n452\n)\n(\n259\n)\nTotal income tax expense (credit)\n13,810\n15,429\nIncome tax expense (credit)\n13,810\n15,429\nExxonMobil share of equity company income taxes\n3,197\n3,058\nTotal income tax expense (credit)\n17,007\n18,487\nNet income (loss) including noncontrolling interests\n35,063\n37,354\nTotal income (loss) before taxes\n52,070\n55,841\nEffective income tax rate\n33\n%\n33\n%\nIncome taxes paid for 2025 U.S. and non-U.S. are shown in the table below: \n(millions of dollars)\n2025\nIncome taxes paid\nU.S. Federal\n944\nU.S. State \n170\nU.S.\n1,114\nCanada\n1,207\nGuyana\n1,100\nUnited Arab Emirates\n5,000\nAll Other Countries\n3,142\nNon-U.S.\n10,449\nTotal income taxes paid\n11,563\nCash income taxes paid for 2024 and 2023 were $\n13,293\nmillion and $\n15,473\nmillion respectively. \n106 \nTable of Contents\nFinancial Table of Contents\nNOTES TO CONSOLIDATED FINANCIAL STATEMENTS\nD",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9984285235404968,
+      "scores": {
+        "p_entail": 0.0037400834262371063,
+        "p_contradict": 0.9984285235404968
+      },
+      "passages": [
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0009,
+          "p_neutral": 0.0013,
+          "p_contradict": 0.9978,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "75cdfa9f-a1be-4e3f-b178-119610dd5122",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9597,
+          "p_contradict": 0.04,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0019,
+          "p_neutral": 0.9267,
+          "p_contradict": 0.0714,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0037,
+          "p_neutral": 0.0087,
+          "p_contradict": 0.9875,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "e7dbe5f0-4243-44ad-9092-966a228ef506",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.0012,
+          "p_contradict": 0.9984,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.228491267000209
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "b85687fc-5a6f-484b-ab7c-ff90894d9d0c",
+      "quote": "3,948\n7,994\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nMarch 31, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equivalents\n8,435\n10,681\nNotes and accounts receivable \u2013 net\n61,783\n44,562\nInventories\nCrude oil, products and merchandise\n21,838\n22,979\nMaterials and supplies\n3,137\n3,323\nOther current assets\n2,594\n1,837\nTotal current assets\n97,787\n83,382\nInvestments, advances and long-term receivables\n46,125\n45,317\nProperty, plant and equipment \u2013 net\n298,781\n299,373\nOther assets, including intangibles \u2013 net\n21,717\n20,908\nTotal Assets\n464,410\n448,980\nLIABILITIES\nCurrent liabilities\nNotes and loans payable\n14,531\n9,296\nAccounts payable and accrued liabilities\n77,088\n60,911\nIncome taxes payable\n2,759\n2,123\nTotal current liabilities\n94,378\n72,330\nLong-term debt\n33,130\n34,241\nPostretirement benefits reserves\n8,940\n8,847\nDeferred income tax liabilities\n40,018\n40,216\nLong-term obligations to equity companies\n562\n542\nOther long-term obligations\n26,386\n26,178\nTotal Liabilities\n203,414\n182,354\nCommitments and contingencies\n7\nEQUITY\nCommon stock without par value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,426\n46,150\nEarnings reinvested\n482,344\n482,494\nAccumulated other comprehensive income\n5\n(\n11,098\n)\n(\n10,863\n)\nCommon stock held in treasury \n(\n3,874\nmillion shares at \nMarch\u00a031, 2026\nand\n3,840\nmillion shares at December 31, \n2025\n)\n(\n263,291\n)\n(\n258,395\n)\nExxonMobil share of equity\n",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9867679476737976,
+      "scores": {
+        "p_entail": 0.0003465356130618602,
+        "p_contradict": 0.9867679476737976
+      },
+      "passages": [
+        {
+          "chunk_id": "b85687fc-5a6f-484b-ab7c-ff90894d9d0c",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.0129,
+          "p_contradict": 0.9868,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5b4ce96f-f962-4ee4-844c-955df401d941",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "2bc92f34-cd00-4ccb-8752-828e9908986f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "c4e7b606-9653-40d4-a527-61aa9d4f6033",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.175442489999114
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2024-12-31-value_true",
+      "predicted": "contradicted",
+      "chunk_id": "706cb478-e4f4-427a-8500-e154f52a4315",
+      "quote": "9\nComprehensive income (loss) attributable to noncontrolling interests\n280\n571\n474\n901\nComprehensive income (loss) attributable to ExxonMobil\n14,074\n8,984\n18,022\n16,978\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nJune 30, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equivalents\n10,588\n10,681\nNotes and accounts receivable \u2013 net\n60,558\n44,562\nInventories\nCrude oil, products and merchandise\n22,363\n22,979\nMaterials and supplies\n3,200\n3,323\nOther current assets\n4,084\n1,837\nTotal current assets\n100,793\n83,382\nInvestments, advances and long-term receivables\n45,605\n45,317\nProperty, plant and equipment \u2013 net\n296,298\n299,373\nOther assets, including intangibles \u2013 net\n21,786\n20,908\nTotal Assets\n464,482\n448,980\nLIABILITIES\nCurrent liabilities\nNotes and loans payable\n10,139\n9,296\nAccounts payable and accrued liabilities\n74,491\n60,911\nIncome taxes payable\n4,200\n2,123\nTotal current liabilities\n88,830\n72,330\nLong-term debt\n32,229\n34,241\nPostretirement benefits reserves\n9,068\n8,847\nDeferred income tax liabilities\n39,546\n40,216\nLong-term obligations to equity companies\n549\n542\nOther long-term obligations\n28,149\n26,178\nTotal Liabilities\n198,371\n182,354\nCommitments and contingencies\n7\nEQUITY\nCommon stock without par value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,636\n46,150\nEarnings reinvested\n492,569\n482,494\nAccumulated other comprehensive income\n5\n(\n11,549\n)\n(\n10,863\n)\nCommon stock he",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9944747090339661,
+      "scores": {
+        "p_entail": 0.001800059573724866,
+        "p_contradict": 0.9944747090339661
+      },
+      "passages": [
+        {
+          "chunk_id": "5b4ce96f-f962-4ee4-844c-955df401d941",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "706cb478-e4f4-427a-8500-e154f52a4315",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0018,
+          "p_neutral": 0.0037,
+          "p_contradict": 0.9945,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "c4e7b606-9653-40d4-a527-61aa9d4f6033",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9f6704f2-5dab-4201-a05c-2b5773dad16f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0005,
+          "p_neutral": 0.9987,
+          "p_contradict": 0.0008,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.797570752998581
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_decreased",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9987934153759852,
+      "scores": {
+        "p_entail": 0.0012065846240147948,
+        "p_contradict": 0.00037901836913079023
+      },
+      "passages": [
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5b4ce96f-f962-4ee4-844c-955df401d941",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "c4e7b606-9653-40d4-a527-61aa9d4f6033",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9f6704f2-5dab-4201-a05c-2b5773dad16f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0012,
+          "p_neutral": 0.9984,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.94553073499992
+    },
+    {
+      "claim_id": "xbrl-XOM-Liabilities-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "30e8f754-07bd-4038-8007-252bc6ab756d",
+      "quote": ",024\n1,107\n350\n1\n2027\n1,017\n1,121\n347\n1\n2028\n1,049\n1,135\n346\n1\n2029\n1,053\n1,149\n346\n1\n2030\n1,060\n1,149\n348\n1\n2031 - 2035\n5,701\n5,759\n1,775\n3\n91 \nTable of Contents\nFinancial Table of Contents\nNOTES TO CONSOLIDATED FINANCIAL STATEMENTS\nNote 5. Other Comprehensive Income Information\nExxonMobil Share of Accumulated Other\nComprehensive Income \n(millions of dollars)\nCumulative Foreign Exchange Translation Adjustment\nPostretirement Benefits Reserves Adjustment\nTotal\nBalance as of December 31, 2022\n(\n14,591\n)\n1,321\n(\n13,270\n)\nCurrent period change excluding amounts reclassified from accumulated other comprehensive income\n(1)\n1,108\n(\n305\n)\n803\nAmounts reclassified from accumulated other comprehensive income\n427\n51\n478\nTotal change in accumulated other comprehensive income\n1,535\n(\n254\n)\n1,281\nBalance as of December 31, 2023\n(\n13,056\n)\n1,067\n(\n11,989\n)\nCurrent period change excluding amounts reclassified from accumulated other comprehensive income\n(1)\n(\n3,110\n)\n449\n(\n2,661\n)\nAmounts reclassified from accumulated other comprehensive income\n\u2014\n31\n31\nTotal change in accumulated other comprehensive income\n(\n3,110\n)\n480\n(\n2,630\n)\nBalance as of December 31, 2024\n(\n16,166\n)\n1,547\n(\n14,619\n)\nCurrent period change excluding amounts reclassified from accumulated other comprehensive income\n(1)\n2,360\n952\n3,312\nAmounts reclassified from accumulated other comprehensive income\n408\n36\n444\nTotal change in accumulated other comprehensive income\n2,768\n988\n3,756\nBalance as of December 31, 2025\n(\n13,398\n)\n2,",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.91).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9100914001464844,
+      "scores": {
+        "p_entail": 0.08480316400527954,
+        "p_contradict": 0.9100914001464844
+      },
+      "passages": [
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "30e8f754-07bd-4038-8007-252bc6ab756d",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0848,
+          "p_neutral": 0.0051,
+          "p_contradict": 0.9101,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "4bdf13b6-5168-4d1a-b4f2-524042176595",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.998,
+          "p_contradict": 0.0015,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "c4e7b606-9653-40d4-a527-61aa9d4f6033",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9f6704f2-5dab-4201-a05c-2b5773dad16f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0005,
+          "p_neutral": 0.9988,
+          "p_contradict": 0.0007,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.2480819250049535
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.999654454208212,
+      "scores": {
+        "p_entail": 0.00018541926692705601,
+        "p_contradict": 0.0003455457917880267
+      },
+      "passages": [
+        {
+          "chunk_id": "32d99093-20e7-4ffa-befb-2d41153bed1c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "3e7d3140-d270-48f6-8cfe-750ca7b7ad1a",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "d56e2857-3fcc-4702-bea0-705f15422efb",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.914855130002252
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "af4d2422-d711-4d8a-a3c8-99d26d6c9331",
+      "quote": "from the Consolidated Statement of Cash Flows. This cash flow reflects the total sources of cash both from operating the Corporation\u2019s assets and from the divesting of assets. The Corporation employs a long-standing and regular, disciplined review process to ensure that assets are contributing to the Corporation\u2019s strategic objectives. Assets are divested when they are no longer meeting these objectives or are worth considerably more to others. Because of the regular nature of this activity, the Company believes it is useful for investors to consider proceeds associated with the sales of subsidiaries; property, plant, and equipment; and sales and returns of investments together with cash provided by operating activities when evaluating cash available for investment in the business and financing activities, including shareholder distributions.\nCash Flow From Operations and Asset Sales\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by operating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nProceeds associated with sales of subsidiaries, property, plant, and equipment, and sales and returns of investments\n3,158\u00a0\n4,987\u00a0\n4,078\u00a0\nCash flow from operations and asset sales\n(Non-GAAP)\n55,128\n60,009\n59,447\nCapital Employed \n(Non-GAAP)\nCapital employed is a measure of net investment. When viewed from the perspective of how the capital is used by the businesses, it includes ExxonMobil\u2019s net share of property, plant, and equipment, and other assets less liabilities, excluding both short-term ",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9992917776107788,
+      "scores": {
+        "p_entail": 0.9992917776107788,
+        "p_contradict": 0.005274856463074684
+      },
+      "passages": [
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0005,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "af4d2422-d711-4d8a-a3c8-99d26d6c9331",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9993,
+          "p_neutral": 0.0005,
+          "p_contradict": 0.0002,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9946,
+          "p_contradict": 0.0053,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "32d99093-20e7-4ffa-befb-2d41153bed1c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.701887549003004
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+      "quote": " $1.4 billion in 2024, with the increase mainly due to higher financing costs.\n2024\nCorporate and Financing expenses were $1.4 billion in 2024 compared to $1.8 billion in 2023, with the decrease mainly due to lower financing costs.\n57 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nLIQUIDITY AND CAPITAL RESOURCES\nSources and Uses of Cash\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by/(used in)\nOperating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nInvesting activities\n(25,927)\n(19,938)\n(19,274)\nFinancing activities\n(39,081)\n(42,789)\n(34,297)\nEffect of exchange rate changes\n532\u00a0\n(676)\n105\u00a0\nIncrease/(decrease) in cash and cash equivalents\n(12,506)\n(8,381)\n1,903\nTotal cash and cash equivalents (December 31)\n10,681\n23,187\n31,568\nTotal cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5\u00a0billion from the prior year. The major sources of funds in 2025 were net income including noncontrolling interests of $29.8 billion, the adjustment for the noncash provision of $26.0 billion for depreciation and depletion, proceeds from asset sales of $3.2 billion, and other investing activities of $3.4\u00a0billion. The major uses of funds included spending for additions to property, plant, and equipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion\n; \nadditional investments and advances of $4.1 billion; and a change in working c",
+      "explanation": "A passage supports the claim (verifier confidence 0.87).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.8725919127464294,
+      "scores": {
+        "p_entail": 0.8725919127464294,
+        "p_contradict": 0.3101111352443695
+      },
+      "passages": [
+        {
+          "chunk_id": "3f13e9a0-85cc-4805-bdad-b9b6b3d6a44f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.6881,
+          "p_neutral": 0.0018,
+          "p_contradict": 0.3101,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ca096d79-ef5f-4709-9e2e-93aba9e27c73",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.1013,
+          "p_neutral": 0.6015,
+          "p_contradict": 0.2972,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.8138,
+          "p_neutral": 0.01,
+          "p_contradict": 0.1762,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.8726,
+          "p_neutral": 0.001,
+          "p_contradict": 0.1264,
+          "is_relevant": true
+        }
+      ],
+      "latency_s": 3.7586964660004014
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2024-12-31-value_perturbed",
+      "predicted": "contradicted",
+      "chunk_id": "af4d2422-d711-4d8a-a3c8-99d26d6c9331",
+      "quote": "from the Consolidated Statement of Cash Flows. This cash flow reflects the total sources of cash both from operating the Corporation\u2019s assets and from the divesting of assets. The Corporation employs a long-standing and regular, disciplined review process to ensure that assets are contributing to the Corporation\u2019s strategic objectives. Assets are divested when they are no longer meeting these objectives or are worth considerably more to others. Because of the regular nature of this activity, the Company believes it is useful for investors to consider proceeds associated with the sales of subsidiaries; property, plant, and equipment; and sales and returns of investments together with cash provided by operating activities when evaluating cash available for investment in the business and financing activities, including shareholder distributions.\nCash Flow From Operations and Asset Sales\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by operating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nProceeds associated with sales of subsidiaries, property, plant, and equipment, and sales and returns of investments\n3,158\u00a0\n4,987\u00a0\n4,078\u00a0\nCash flow from operations and asset sales\n(Non-GAAP)\n55,128\n60,009\n59,447\nCapital Employed \n(Non-GAAP)\nCapital employed is a measure of net investment. When viewed from the perspective of how the capital is used by the businesses, it includes ExxonMobil\u2019s net share of property, plant, and equipment, and other assets less liabilities, excluding both short-term ",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9918809533119202,
+      "scores": {
+        "p_entail": 0.0003518941521178931,
+        "p_contradict": 0.9918809533119202
+      },
+      "passages": [
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9988,
+          "p_contradict": 0.0011,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9993,
+          "p_contradict": 0.0006,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9983,
+          "p_contradict": 0.0015,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "32d99093-20e7-4ffa-befb-2d41153bed1c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "af4d2422-d711-4d8a-a3c8-99d26d6c9331",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.0079,
+          "p_contradict": 0.9919,
+          "is_relevant": true
+        }
+      ],
+      "latency_s": 3.5636382140073692
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+      "quote": "value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,636\n46,150\nEarnings reinvested\n492,569\n482,494\nAccumulated other comprehensive income\n5\n(\n11,549\n)\n(\n10,863\n)\nCommon stock held in treasury \n(\n3,907\nmillion shares at \nJune\u00a030, 2026\nand\n3,840\nmillion shares at December 31, \n2025\n)\n(\n268,276\n)\n(\n258,395\n)\nExxonMobil share of equity\n259,380\n259,386\nNoncontrolling interests\n6,731\n7,240\nTotal Equity\n266,111\n266,626\nTotal Liabilities and Equity\n464,482\n448,980\n6\nTable of Contents\nCONDENSED CONSOLIDATED STATEMENT OF CASH FLOWS\n(millions of dollars)\nSix Months Ended June 30,\n2026\n2025\nCASH FLOWS FROM OPERATING ACTIVITIES\nNet income (loss) including noncontrolling interests\n19,353\n15,387\nDepreciation and depletion (includes impairments)\n15,460\n11,803\nChanges in operational working capital, excluding cash and debt\n(\n3,857\n)\n(\n4,848\n)\nAll other items \u2013 net\n1,304\n2,161\nNet cash provided by operating activities\n32,260\n24,503\nCASH FLOWS FROM INVESTING ACTIVITIES\nAdditions to property, plant and equipment\n(\n12,997\n)\n(\n12,181\n)\nProceeds from asset sales and returns of investments\n649\n1,999\nAdditional investments and advances\n(\n711\n)\n(\n472\n)\nOther investing activities including collection of advances\n734\n339\nNet cash used in investing activities\n(\n12,325\n)\n(\n10,315\n)\nCASH FLOWS FROM FINANCING ACTIVITIES\nAdditions to long-term debt\n894\n883\nReductions in long-term debt\n(\n135\n)\n(\n13\n)\nAdditions to short-term debt\n(1)\n\u2014\n172\nReductions in short-term debt\n(1)\n(\n5,500\n)\n(\n4,",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9904617667198181,
+      "scores": {
+        "p_entail": 0.5416292548179626,
+        "p_contradict": 0.9904617667198181
+      },
+      "passages": [
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.5416,
+          "p_neutral": 0.1888,
+          "p_contradict": 0.2696,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0077,
+          "p_neutral": 0.0018,
+          "p_contradict": 0.9905,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "dd814cf8-c51f-4882-b5ff-49c4cd5f5fdb",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0113,
+          "p_neutral": 0.9632,
+          "p_contradict": 0.0255,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.2904,
+          "p_neutral": 0.3434,
+          "p_contradict": 0.3662,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.2585661549965153
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "3f13e9a0-85cc-4805-bdad-b9b6b3d6a44f",
+      "quote": "ther payables\nincrease/(reduction)\n(\n222\n)\n5,627\n(\n4,727\n)\nNet (gain)/loss on asset sales\n17\n(\n1,113\n)\n(\n1,223\n)\n(\n513\n)\nAll other items - net\n2,777\n2,310\n2,410\nNet cash provided by operating activities\n51,970\n55,022\n55,369\nCASH FLOWS FROM INVESTING ACTIVITIES\nAdditions to property, plant, and equipment\n(\n28,358\n)\n(\n24,306\n)\n(\n21,919\n)\nProceeds from asset sales and returns of investments\n3,158\n4,987\n4,078\nAdditional investments and advances\n(\n4,133\n)\n(\n3,299\n)\n(\n2,995\n)\nOther investing activities including collection of advances\n3,406\n1,926\n1,562\nCash acquired from mergers and acquisitions\n\u2014\n754\n\u2014\nNet cash used in investing activities\n(\n25,927\n)\n(\n19,938\n)\n(\n19,274\n)\nCASH FLOWS FROM FINANCING ACTIVITIES\nAdditions to long-term debt \n(1)\n2,311\n899\n939\nReductions in long-term debt\n(\n1,108\n)\n(\n1,150\n)\n(\n15\n)\nAdditions to short-term debt \n(2) (3)\n2,359\n\u2014\n\u2014\nReductions in short-term debt\n(3)\n(\n5,404\n)\n(\n4,743\n)\n(\n879\n)\nAdditions/(reductions) in commercial paper, and debt with three months or less maturity\n1,895\n(\n18\n)\n(\n284\n)\nContingent consideration payments\n(\n79\n)\n(\n27\n)\n(\n68\n)\nCash dividends to ExxonMobil shareholders\n(\n17,231\n)\n(\n16,704\n)\n(\n14,941\n)\nCash dividends to noncontrolling interests\n(\n935\n)\n(\n658\n)\n(\n531\n)\nChanges in noncontrolling interests\n(\n704\n)\n(\n791\n)\n(\n894\n)\nInflows from noncontrolling interests for major projects\n88\n32\n124\nCommon stock acquired\n(\n20,273\n)\n(\n19,629\n)\n(\n17,748\n)\nNet cash provided by (used in) financing activities\n(\n39,081\n)\n(\n42,789\n)\n(\n34,297\n)\nE",
+      "explanation": "A passage supports the claim (verifier confidence 0.80).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.795564591884613,
+      "scores": {
+        "p_entail": 0.795564591884613,
+        "p_contradict": 0.2618221938610077
+      },
+      "passages": [
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.4866,
+          "p_neutral": 0.2561,
+          "p_contradict": 0.2573,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "3f13e9a0-85cc-4805-bdad-b9b6b3d6a44f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.7956,
+          "p_neutral": 0.0012,
+          "p_contradict": 0.2032,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "6981c8cf-68c0-4318-aed1-e22e2d70644e",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5813102b-8a9c-4f02-93ba-744391f83843",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.002,
+          "p_neutral": 0.9783,
+          "p_contradict": 0.0197,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.6271,
+          "p_neutral": 0.1111,
+          "p_contradict": 0.2618,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.833607551001478
+    },
+    {
+      "claim_id": "xbrl-XOM-NetCashProvidedByUsedInOperatingActivities-2025-12-31-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+      "quote": "value \n(\n9,000\nmillion shares authorized, \n8,019\nmillion shares issued)\n46,636\n46,150\nEarnings reinvested\n492,569\n482,494\nAccumulated other comprehensive income\n5\n(\n11,549\n)\n(\n10,863\n)\nCommon stock held in treasury \n(\n3,907\nmillion shares at \nJune\u00a030, 2026\nand\n3,840\nmillion shares at December 31, \n2025\n)\n(\n268,276\n)\n(\n258,395\n)\nExxonMobil share of equity\n259,380\n259,386\nNoncontrolling interests\n6,731\n7,240\nTotal Equity\n266,111\n266,626\nTotal Liabilities and Equity\n464,482\n448,980\n6\nTable of Contents\nCONDENSED CONSOLIDATED STATEMENT OF CASH FLOWS\n(millions of dollars)\nSix Months Ended June 30,\n2026\n2025\nCASH FLOWS FROM OPERATING ACTIVITIES\nNet income (loss) including noncontrolling interests\n19,353\n15,387\nDepreciation and depletion (includes impairments)\n15,460\n11,803\nChanges in operational working capital, excluding cash and debt\n(\n3,857\n)\n(\n4,848\n)\nAll other items \u2013 net\n1,304\n2,161\nNet cash provided by operating activities\n32,260\n24,503\nCASH FLOWS FROM INVESTING ACTIVITIES\nAdditions to property, plant and equipment\n(\n12,997\n)\n(\n12,181\n)\nProceeds from asset sales and returns of investments\n649\n1,999\nAdditional investments and advances\n(\n711\n)\n(\n472\n)\nOther investing activities including collection of advances\n734\n339\nNet cash used in investing activities\n(\n12,325\n)\n(\n10,315\n)\nCASH FLOWS FROM FINANCING ACTIVITIES\nAdditions to long-term debt\n894\n883\nReductions in long-term debt\n(\n135\n)\n(\n13\n)\nAdditions to short-term debt\n(1)\n\u2014\n172\nReductions in short-term debt\n(1)\n(\n5,500\n)\n(\n4,",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9980015158653259,
+      "scores": {
+        "p_entail": 0.19166208803653717,
+        "p_contradict": 0.9980015158653259
+      },
+      "passages": [
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0782,
+          "p_neutral": 0.1738,
+          "p_contradict": 0.7479,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.1917,
+          "p_neutral": 0.1442,
+          "p_contradict": 0.6642,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "76832cb5-00c7-41c6-9934-ea4b9aef354d",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0012,
+          "p_neutral": 0.0008,
+          "p_contradict": 0.998,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "d56e2857-3fcc-4702-bea0-705f15422efb",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0024,
+          "p_neutral": 0.0371,
+          "p_contradict": 0.9605,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "32d99093-20e7-4ffa-befb-2d41153bed1c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.2483125569997355
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.01, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9928412609733641,
+      "scores": {
+        "p_entail": 0.007158739026635885,
+        "p_contradict": 0.0021588278468698263
+      },
+      "passages": [
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0072,
+          "p_neutral": 0.9914,
+          "p_contradict": 0.0014,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "fb3f0106-2813-4356-8ff5-152d87455d4b",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "85963a08-0c7f-4a83-a6cf-96df89fa0297",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0032,
+          "p_neutral": 0.9947,
+          "p_contradict": 0.0022,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.6989648770104395
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2023-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+      "quote": "Revenues and other income\nSales and other operating revenue\n3\n323,905\n339,247\n334,697\nIncome from equity affiliates\n8\n5,064\n6,194\n6,385\nOther income\n3,269\n4,144\n3,500\nTotal revenues and other income\n332,238\n349,585\n344,582\nCosts and other deductions\nCrude oil and product purchases\n184,248\n199,454\n193,029\nProduction and manufacturing expenses\n42,424\n39,609\n36,885\nSelling, general and administrative expenses\n11,128\n9,976\n9,919\nDepreciation and depletion (includes impairments)\n9\n25,993\n23,442\n20,641\nExploration expenses, including dry holes\n1,007\n826\n751\nNon-service pension and postretirement benefit expense\n4\n400\n121\n714\nInterest expense\n603\n996\n849\nOther taxes and duties\n15\n25,167\n26,288\n29,011\nTotal costs and other deductions\n290,970\n300,712\n291,799\nIncome (loss) before income taxes\n41,268\n48,873\n52,783\nIncome tax expense (benefit)\n15\n11,504\n13,810\n15,429\nNet income (loss) including noncontrolling interests\n29,764\n35,063\n37,354\nNet income (loss) attributable to noncontrolling interests\n920\n1,383\n1,344\nNet income (loss) attributable to ExxonMobil\n28,844\n33,680\n36,010\nEarnings (loss) per common share \n(dollars)\n2\n6.70\n7.84\n8.89\nEarnings (loss) per common share - assuming dilution \n(dollars)\n2\n6.70\n7.84\n8.89\n71 \nTable of Contents\nFinancial Table of Contents\nThe information in the Notes to Consolidated Financial Statements is an integral part of these statements.\nCONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME\n(millions of dollars)\n2025\n2024\n2023\nNet income (loss) including noncon",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.999453604221344,
+      "scores": {
+        "p_entail": 0.999453604221344,
+        "p_contradict": 0.11979978531599045
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "38e0680e-da4b-4502-bbbf-4137989035b2",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9991,
+          "p_contradict": 0.0006,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9995,
+          "p_neutral": 0.0001,
+          "p_contradict": 0.0004,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0298,
+          "p_neutral": 0.8504,
+          "p_contradict": 0.1198,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5e7f7afa-03de-4ec8-ac50-85016086b4fb",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.7431716330029303
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-comparison_decreased",
+      "predicted": "supported",
+      "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+      "quote": " other deductions\n78,171\n71,530\nIncome (loss) before income taxes\n6,967\n11,600\nIncome tax expense (benefit)\n2,495\n3,567\nNet income (loss) including noncontrolling interests\n4,472\n8,033\nNet income (loss) attributable to noncontrolling interests\n289\n320\nNet income (loss) attributable to ExxonMobil\n4,183\n7,713\nEarnings (loss) per common share \n(dollars)\n2\n1.00\n1.76\nEarnings (loss) per common share - assuming dilution \n(dollars)\n2\n1.00\n1.76\n4\nTable of Contents\nCONDENSED CONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME\n(millions of dollars)\nThree Months Ended\nMarch 31,\n2026\n2025\nNet income (loss) including noncontrolling interests\n4,472\n8,033\nOther comprehensive income (net of income taxes)\nForeign exchange translation adjustment\n(\n263\n)\n302\nAdjustment for foreign exchange translation (gain)/loss \nincluded in net income\n(\n5\n)\n\u2014\nPostretirement benefits reserves adjustment (excluding amortization)\n(\n35\n)\n(\n34\n)\nAmortization and settlement of postretirement benefits reserves adjustment included in net periodic \nbenefit costs\n(\n27\n)\n23\nTotal other comprehensive income (loss)\n(\n330\n)\n291\nComprehensive income (loss) including noncontrolling interests\n4,142\n8,324\nComprehensive income (loss) attributable to noncontrolling interests\n194\n330\nComprehensive income (loss) attributable to ExxonMobil\n3,948\n7,994\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nMarch 31, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equi",
+      "explanation": "A passage supports the claim (verifier confidence 0.81).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.8110329508781433,
+      "scores": {
+        "p_entail": 0.8110329508781433,
+        "p_contradict": 0.25058311223983765
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.811,
+          "p_neutral": 0.0133,
+          "p_contradict": 0.1756,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ac5c4df6-0c2b-40cb-bee1-6f23706425f0",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0007,
+          "p_neutral": 0.9987,
+          "p_contradict": 0.0006,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "4bdf13b6-5168-4d1a-b4f2-524042176595",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "dd229264-5973-4eb6-ab82-35cbe8ad1040",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.7342,
+          "p_neutral": 0.0153,
+          "p_contradict": 0.2506,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.267054266994819
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+      "quote": "Revenues and other income\nSales and other operating revenue\n3\n323,905\n339,247\n334,697\nIncome from equity affiliates\n8\n5,064\n6,194\n6,385\nOther income\n3,269\n4,144\n3,500\nTotal revenues and other income\n332,238\n349,585\n344,582\nCosts and other deductions\nCrude oil and product purchases\n184,248\n199,454\n193,029\nProduction and manufacturing expenses\n42,424\n39,609\n36,885\nSelling, general and administrative expenses\n11,128\n9,976\n9,919\nDepreciation and depletion (includes impairments)\n9\n25,993\n23,442\n20,641\nExploration expenses, including dry holes\n1,007\n826\n751\nNon-service pension and postretirement benefit expense\n4\n400\n121\n714\nInterest expense\n603\n996\n849\nOther taxes and duties\n15\n25,167\n26,288\n29,011\nTotal costs and other deductions\n290,970\n300,712\n291,799\nIncome (loss) before income taxes\n41,268\n48,873\n52,783\nIncome tax expense (benefit)\n15\n11,504\n13,810\n15,429\nNet income (loss) including noncontrolling interests\n29,764\n35,063\n37,354\nNet income (loss) attributable to noncontrolling interests\n920\n1,383\n1,344\nNet income (loss) attributable to ExxonMobil\n28,844\n33,680\n36,010\nEarnings (loss) per common share \n(dollars)\n2\n6.70\n7.84\n8.89\nEarnings (loss) per common share - assuming dilution \n(dollars)\n2\n6.70\n7.84\n8.89\n71 \nTable of Contents\nFinancial Table of Contents\nThe information in the Notes to Consolidated Financial Statements is an integral part of these statements.\nCONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME\n(millions of dollars)\n2025\n2024\n2023\nNet income (loss) including noncon",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9993579983711243,
+      "scores": {
+        "p_entail": 0.9993579983711243,
+        "p_contradict": 0.010318901389837265
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.999,
+          "p_contradict": 0.0009,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0009,
+          "p_neutral": 0.994,
+          "p_contradict": 0.0051,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "dd229264-5973-4eb6-ab82-35cbe8ad1040",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9895,
+          "p_contradict": 0.0103,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "d7033938-922d-427a-b80d-ec72631536e0",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9994,
+          "p_neutral": 0.0001,
+          "p_contradict": 0.0005,
+          "is_relevant": true
+        }
+      ],
+      "latency_s": 3.2104701349890092
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-comparison_increased",
+      "predicted": "contradicted",
+      "chunk_id": "dd229264-5973-4eb6-ab82-35cbe8ad1040",
+      "quote": ") attributable to noncontrolling interests\n356\n272\n645\n592\nNet income (loss) attributable to ExxonMobil\n14,525\n7,082\n18,708\n14,795\nEarnings (loss) per common share \n(dollars)\n2\n3.48\n1.64\n4.47\n3.40\nEarnings (loss) per common share - assuming dilution \n(dollars)\n2\n3.48\n1.64\n4.47\n3.40\n(1)\nIncludes \n$\n40\nmillion\nrelated to the write-off of exploratory well costs in 2025 that were previously capitalized for greater than one year at \nDecember 31, 2024.\n4\nTable of Contents\nCONDENSED CONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME\n(millions of dollars)\nThree Months Ended\nJune 30,\nSix Months Ended\nJune 30,\n2026\n2025\n2026\n2025\nNet income (loss) including noncontrolling interests\n14,881\n7,354\n19,353\n15,387\nOther comprehensive income (net of income taxes)\nForeign exchange translation adjustment\n(\n452\n)\n2,206\n(\n715\n)\n2,508\nAdjustment for foreign exchange translation (gain)/loss \nincluded in net income\n1\n\u2014\n(\n4\n)\n\u2014\nPostretirement benefits reserves adjustment (excluding amortization)\n(\n51\n)\n(\n12\n)\n(\n86\n)\n(\n46\n)\nAmortization and settlement of postretirement benefits reserves \nadjustment included in net periodic benefit costs\n(\n25\n)\n7\n(\n52\n)\n30\nTotal other comprehensive income (loss)\n(\n527\n)\n2,201\n(\n857\n)\n2,492\nComprehensive income (loss) including noncontrolling interests\n14,354\n9,555\n18,496\n17,879\nComprehensive income (loss) attributable to noncontrolling interests\n280\n571\n474\n901\nComprehensive income (loss) attributable to ExxonMobil\n14,074\n8,984\n18,022\n16,978\n5\nTable of Contents\nCONDENSED C",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9913513660430908,
+      "scores": {
+        "p_entail": 0.6494629979133606,
+        "p_contradict": 0.9913513660430908
+      },
+      "passages": [
+        {
+          "chunk_id": "4bdf13b6-5168-4d1a-b4f2-524042176595",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ac5c4df6-0c2b-40cb-bee1-6f23706425f0",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.6495,
+          "p_neutral": 0.1434,
+          "p_contradict": 0.2072,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "dd229264-5973-4eb6-ab82-35cbe8ad1040",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0079,
+          "p_neutral": 0.0008,
+          "p_contradict": 0.9914,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.149157779000234
+    },
+    {
+      "claim_id": "xbrl-XOM-NetIncomeLoss-2025-12-31-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+      "quote": " other deductions\n78,171\n71,530\nIncome (loss) before income taxes\n6,967\n11,600\nIncome tax expense (benefit)\n2,495\n3,567\nNet income (loss) including noncontrolling interests\n4,472\n8,033\nNet income (loss) attributable to noncontrolling interests\n289\n320\nNet income (loss) attributable to ExxonMobil\n4,183\n7,713\nEarnings (loss) per common share \n(dollars)\n2\n1.00\n1.76\nEarnings (loss) per common share - assuming dilution \n(dollars)\n2\n1.00\n1.76\n4\nTable of Contents\nCONDENSED CONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME\n(millions of dollars)\nThree Months Ended\nMarch 31,\n2026\n2025\nNet income (loss) including noncontrolling interests\n4,472\n8,033\nOther comprehensive income (net of income taxes)\nForeign exchange translation adjustment\n(\n263\n)\n302\nAdjustment for foreign exchange translation (gain)/loss \nincluded in net income\n(\n5\n)\n\u2014\nPostretirement benefits reserves adjustment (excluding amortization)\n(\n35\n)\n(\n34\n)\nAmortization and settlement of postretirement benefits reserves adjustment included in net periodic \nbenefit costs\n(\n27\n)\n23\nTotal other comprehensive income (loss)\n(\n330\n)\n291\nComprehensive income (loss) including noncontrolling interests\n4,142\n8,324\nComprehensive income (loss) attributable to noncontrolling interests\n194\n330\nComprehensive income (loss) attributable to ExxonMobil\n3,948\n7,994\n5\nTable of Contents\nCONDENSED CONSOLIDATED BALANCE SHEET\n(millions of dollars, unless noted)\nNote\nReference\nNumber\nMarch 31, 2026\nDecember 31, 2025\nASSETS\nCurrent assets\nCash and cash equi",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9991053938865662,
+      "scores": {
+        "p_entail": 0.35008326172828674,
+        "p_contradict": 0.9991053938865662
+      },
+      "passages": [
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.004,
+          "p_neutral": 0.986,
+          "p_contradict": 0.01,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "6ce8a54f-6a9e-4914-bf9d-10c73314229b",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0005,
+          "p_neutral": 0.0004,
+          "p_contradict": 0.9991,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.3501,
+          "p_neutral": 0.4461,
+          "p_contradict": 0.2039,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.4536176230030833
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.02, best contradiction 0.02).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9821932874619961,
+      "scores": {
+        "p_entail": 0.017659367993474007,
+        "p_contradict": 0.01780671253800392
+      },
+      "passages": [
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0177,
+          "p_neutral": 0.9645,
+          "p_contradict": 0.0178,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0047,
+          "p_neutral": 0.9872,
+          "p_contradict": 0.0081,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0007,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "08e6d864-ef99-43fc-824c-037ce478776f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.3808765430003405
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+      "quote": " $1.4 billion in 2024, with the increase mainly due to higher financing costs.\n2024\nCorporate and Financing expenses were $1.4 billion in 2024 compared to $1.8 billion in 2023, with the decrease mainly due to lower financing costs.\n57 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nLIQUIDITY AND CAPITAL RESOURCES\nSources and Uses of Cash\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by/(used in)\nOperating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nInvesting activities\n(25,927)\n(19,938)\n(19,274)\nFinancing activities\n(39,081)\n(42,789)\n(34,297)\nEffect of exchange rate changes\n532\u00a0\n(676)\n105\u00a0\nIncrease/(decrease) in cash and cash equivalents\n(12,506)\n(8,381)\n1,903\nTotal cash and cash equivalents (December 31)\n10,681\n23,187\n31,568\nTotal cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5\u00a0billion from the prior year. The major sources of funds in 2025 were net income including noncontrolling interests of $29.8 billion, the adjustment for the noncash provision of $26.0 billion for depreciation and depletion, proceeds from asset sales of $3.2 billion, and other investing activities of $3.4\u00a0billion. The major uses of funds included spending for additions to property, plant, and equipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion\n; \nadditional investments and advances of $4.1 billion; and a change in working c",
+      "explanation": "A passage supports the claim (verifier confidence 0.97).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9736975431442261,
+      "scores": {
+        "p_entail": 0.9736975431442261,
+        "p_contradict": 0.16846667230129242
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.8296,
+          "p_neutral": 0.002,
+          "p_contradict": 0.1685,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.9219,
+          "p_neutral": 0.0019,
+          "p_contradict": 0.0762,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.871,
+          "p_neutral": 0.0054,
+          "p_contradict": 0.1236,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9737,
+          "p_neutral": 0.0096,
+          "p_contradict": 0.0167,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "08e6d864-ef99-43fc-824c-037ce478776f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.3226008500059834
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2024-12-31-value_true",
+      "predicted": "supported",
+      "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+      "quote": "ipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion\n; \nadditional investments and advances of $4.1 billion; and a change in working capital of $7.7 billion.\nTotal cash and cash equivalents were $23.2 billion at the end of 2024, down $8.4\u00a0billion from the prior year. The major sources of funds in 2024 were net income including noncontrolling interests of $35.1\u00a0billion, the adjustment for the noncash provision of $23.4 billion for depreciation and depletion, proceeds from asset sales of $5.0 billion, and other investing activities of $1.9 billion, and cash acquired from mergers and acquisitions of $0.8 billion. The major uses of funds included spending for additions to property, plant, and equipment of $24.3 billion; dividends to shareholders of $16.7\u00a0billion; the purchase of ExxonMobil stock of $19.6 billion; \ndebt repayment of $5.9 billion; \nadditional investments and advances of $3.3 billion; and a change in working capital of $1.8 billion.\nThe Corporation has access to significant capacity of long-term and short-term liquidity. Internally generated funds are expected to cover the majority of financial requirements, supplemented by long-term and short-term debt. Commercial paper is used to balance short-term liquidity requirements and is reflected in \"Notes and loans payable\" on the Consolidated Balance Sheet, with changes in outstanding commercial paper between periods included in the Consolidated Statement ",
+      "explanation": "A passage supports the claim (verifier confidence 1.00).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9994342923164368,
+      "scores": {
+        "p_entail": 0.9994342923164368,
+        "p_contradict": 0.9971338510513306
+      },
+      "passages": [
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9994,
+          "p_neutral": 0.0003,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.0025,
+          "p_contradict": 0.9971,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.06,
+          "p_neutral": 0.8194,
+          "p_contradict": 0.1207,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0086,
+          "p_neutral": 0.0656,
+          "p_contradict": 0.9258,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.56084433599608
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+      "quote": " $1.4 billion in 2024, with the increase mainly due to higher financing costs.\n2024\nCorporate and Financing expenses were $1.4 billion in 2024 compared to $1.8 billion in 2023, with the decrease mainly due to lower financing costs.\n57 \nTable of Contents\nFinancial Table of Contents\nMANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nLIQUIDITY AND CAPITAL RESOURCES\nSources and Uses of Cash\n(millions of dollars)\n2025\n2024\n2023\nNet cash provided by/(used in)\nOperating activities\n51,970\u00a0\n55,022\u00a0\n55,369\u00a0\nInvesting activities\n(25,927)\n(19,938)\n(19,274)\nFinancing activities\n(39,081)\n(42,789)\n(34,297)\nEffect of exchange rate changes\n532\u00a0\n(676)\n105\u00a0\nIncrease/(decrease) in cash and cash equivalents\n(12,506)\n(8,381)\n1,903\nTotal cash and cash equivalents (December 31)\n10,681\n23,187\n31,568\nTotal cash and cash equivalents were $10.7 billion at the end of 2025, down $12.5\u00a0billion from the prior year. The major sources of funds in 2025 were net income including noncontrolling interests of $29.8 billion, the adjustment for the noncash provision of $26.0 billion for depreciation and depletion, proceeds from asset sales of $3.2 billion, and other investing activities of $3.4\u00a0billion. The major uses of funds included spending for additions to property, plant, and equipment of $28.4 billion; dividends to shareholders of $17.2 billion; the purchase of ExxonMobil stock of $20.3 billion\n; \nadditional investments and advances of $4.1 billion; and a change in working c",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9878766536712646,
+      "scores": {
+        "p_entail": 0.9878766536712646,
+        "p_contradict": 0.22790811955928802
+      },
+      "passages": [
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.9635,
+          "p_neutral": 0.0025,
+          "p_contradict": 0.034,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.9804,
+          "p_neutral": 0.0007,
+          "p_contradict": 0.0189,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "08099832-65f3-47cc-80d2-8c797fa3bed4",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.77,
+          "p_neutral": 0.0021,
+          "p_contradict": 0.2279,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "58defd61-80a5-47f1-824f-e964bb61f889",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9879,
+          "p_neutral": 0.0052,
+          "p_contradict": 0.0069,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 4.0849465749925
+    },
+    {
+      "claim_id": "xbrl-XOM-PaymentsToAcquirePropertyPlantAndEquipment-2025-12-31-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+      "quote": ".8 billion\nin\n2026\nversus an \nincrease\nof \n$0.1 billion\nin \n2025\n. See the Condensed Consolidated Statement of Cash Flows for additional\ndetails.\nInvesting activities for the first \nthree\nmonths of \n2026\nused\nnet cash of \n$6.0 billion\n, \nan increase\nof \n$1.9 billion\ncompared to the\nprior year. Spending for additions to property, plant and equipment of \n$6.5 billion\nwas \n$0.6 billion\nhigher\nthan \n2025\n. Proceeds\nfrom asset sales were \n$0.2 billion\n,\na decrease\nof \n$1.6 billion\ncompared to the prior year. Net investments and advances\ndecreased\n$0.3 billion\nfrom \n$0.1 billion\nin \n2025\n.\nNet cash \nused in\nfinancing activities was \n$4.9 billion\nin the first \nthree\nmonths of \n2026\n, including \n$4.9 billion\nfor the purchase of\n33.6 million\nshares of ExxonMobil stock, as part of the previously announced buyback program. This compares to net cash\nused in\nfinancing activities of \n$13.6 billion\nin the prior year. Total debt at the end of the \nfirst\nquarter of \n2026\nwas \n$47.7 billion\ncompared to \n$43.5 billion\nat year-end \n2025\n. The Corporation's debt to total capital ratio was \n15.4 percent\nat the end of the \nfirst\nquarter of \n2026\ncompared to \n14.0 percent\nat year-end \n2025\n. The net debt to capital \nratio \n(1)\nwas \n13.1 percent\nat the end of the\nfirst\nquarter, \nan increase\nof \n2.1\npercentage points from year-end \n2025\n. The Corporation's capital allocation priorities are\ninvesting in competitively advantaged, high-return projects, maintaining a strong balance sheet, and sharing our ",
+      "explanation": "A passage contradicts the claim (verifier confidence 1.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9979549646377563,
+      "scores": {
+        "p_entail": 0.0036785949487239122,
+        "p_contradict": 0.9979549646377563
+      },
+      "passages": [
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0014,
+          "p_neutral": 0.0006,
+          "p_contradict": 0.998,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0037,
+          "p_neutral": 0.0006,
+          "p_contradict": 0.9958,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0004,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "08099832-65f3-47cc-80d2-8c797fa3bed4",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9976,
+          "p_contradict": 0.0023,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0005,
+          "p_neutral": 0.9993,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 4.187736046005739
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9997803639707854,
+      "scores": {
+        "p_entail": 0.00021092145470902324,
+        "p_contradict": 0.00021963602921459824
+      },
+      "passages": [
+        {
+          "chunk_id": "99f788de-4082-4048-9b5e-6733737f8a92",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0001,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "c95f5588-bbc6-49ff-97a6-bdeba8497267",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "ba9a0b13-1ba0-4a49-9e74-1f5826a56a35",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "e35eaf50-3e05-4af6-88f6-39ae0b8bf749",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "d8dcff85-0dba-468e-8e30-c48da51b3fa6",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.1311940059968038
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "ba9a0b13-1ba0-4a49-9e74-1f5826a56a35",
+      "quote": "ment\u2019s oversight of spending over time. This measure is useful for investors to understand the Corporation\u2019s efforts to optimize spending through disciplined expense management.\nCalculation of Structural Cost Savings\n(billions of dollars)\n2019\n2025\nComponents of Operating Costs\nFrom ExxonMobil\u2019s Consolidated Statement of Income\n(U.S. GAAP)\nProduction and manufacturing expenses\n36.8\u00a0\n42.4\u00a0\nSelling, general and administrative expenses\n11.4\u00a0\n11.1\u00a0\nDepreciation and depletion (includes impairments)\n19.0\u00a0\n26.0\u00a0\nExploration expenses, including dry holes\n1.3\u00a0\n1.0\u00a0\nNon-service pension and postretirement benefit expense\n1.2\u00a0\n0.4\u00a0\nSubtotal\n69.7\n81.0\nExxonMobil\u2019s share of equity company expenses (Non-GAAP)\n9.1\u00a0\n10.6\u00a0\nTotal Adjusted Operating Costs (Non-GAAP)\n78.8\n91.6\nTotal Adjusted Operating Costs\n(Non-GAAP)\n78.8\n91.6\nLess:\nDepreciation and depletion (includes impairments)\n19.0\u00a0\n26.0\u00a0\nNon-service pension and postretirement benefit expense\n1.2\u00a0\n0.4\u00a0\nOther adjustments (includes equity company depreciation \nand depletion)\n3.6\u00a0\n6.2\u00a0\nTotal Cash Operating Expenses (Cash Opex) (Non-GAAP)\n55.0\n59.0\nEnergy and production taxes (Non-GAAP)\n11.0\u00a0\n14.9\u00a0\nMarket\nActivity/ Other\nStructural Cost Savings\nTotal Cash Operating Expenses (Cash Opex) excluding Energy and Production Taxes\n(Non-GAAP)\n44.0\n+4.9\n+10.3\n-15.1\n44.1\nDue to rounding, numbers presented may not add up precisely to the totals indicated.\n33 \nTable of Contents\nFinancial Table of Contents\nFREQUENTLY USED TERMS\nEarnings (loss) excluding Iden",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.73).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.733138918876648,
+      "scores": {
+        "p_entail": 0.19352908432483673,
+        "p_contradict": 0.733138918876648
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0006,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ba9a0b13-1ba0-4a49-9e74-1f5826a56a35",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.1935,
+          "p_neutral": 0.0733,
+          "p_contradict": 0.7331,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "99f788de-4082-4048-9b5e-6733737f8a92",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "21398043-02c5-4e2c-94f2-20dffe89b1a6",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9989,
+          "p_contradict": 0.0009,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ecfd51c0-c8f2-4810-a14b-86e683cd5dda",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.4188941510074073
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "1c236d2b-7e1b-448a-a36c-9105bb4af2ab",
+      "quote": "future net cash flows as of December 31, 2023\n116,400\u00a0\n37,866\u00a0\n154,266\u00a0\nValue of reserves added during the year due to extensions, discoveries, improved recovery and net purchases/sales less related costs\n42,405\u00a0\n\u2014\u00a0\n42,405\u00a0\nChanges in value of previous-year reserves due to:\nSales and transfers of oil and gas produced during the year, net of production (lifting) costs\n(51,236)\n(8,268)\n(59,504)\nDevelopment costs incurred during the year\n18,924\u00a0\n1,135\u00a0\n20,059\u00a0\nNet change in prices, lifting and development costs\n(4,549)\n(5,811)\n(10,360)\nRevisions of previous reserves estimates\n20,779\u00a0\n1,690\u00a0\n22,469\u00a0\nAccretion of discount\n15,232\u00a0\n4,853\u00a0\n20,085\u00a0\nNet change in income taxes\n(6,461)\n2,705\u00a0\n(3,756)\nTotal change in the standardized measure during the year\n35,094\n(3,696)\n31,398\nDiscounted future net cash flows as of December 31, 2024\n151,494\u00a0\n34,170\u00a0\n185,664\u00a0\nConsolidated and Equity Interests\n(millions of dollars)\n2025\nConsolidated Subsidiaries\nShare of Equity Method Investees\nTotal Consolidated and Equity Interests\nDiscounted future net cash flows as of December 31, 2024\n151,494\u00a0\n34,170\u00a0\n185,664\u00a0\nValue of reserves added during the year due to extensions, discoveries, improved recovery and net purchases/sales less related costs\n12,392\u00a0\n216\u00a0\n12,608\u00a0\nChanges in value of previous-year reserves due to:\nSales and transfers of oil and gas produced during the year, net of production (lifting) costs\n(48,105)\n(7,828)\n(55,933)\nDevelopment costs incurred during the year\n18,361\u00a0\n811\u00a0\n19,172\u00a0\nNet cha",
+      "explanation": "A passage supports the claim (verifier confidence 0.95).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9496412873268127,
+      "scores": {
+        "p_entail": 0.9496412873268127,
+        "p_contradict": 0.22702361643314362
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0005,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "1c236d2b-7e1b-448a-a36c-9105bb4af2ab",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.9496,
+          "p_neutral": 0.0076,
+          "p_contradict": 0.0428,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "99f788de-4082-4048-9b5e-6733737f8a92",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9992,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "ba9a0b13-1ba0-4a49-9e74-1f5826a56a35",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.7467,
+          "p_neutral": 0.0263,
+          "p_contradict": 0.227,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "08099832-65f3-47cc-80d2-8c797fa3bed4",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9993,
+          "p_contradict": 0.0004,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.491794970992487
+    },
+    {
+      "claim_id": "xbrl-XOM-ResearchAndDevelopmentExpense-2025-12-31-future_period",
+      "predicted": "contradicted",
+      "chunk_id": "3e7d3140-d270-48f6-8cfe-750ca7b7ad1a",
+      "quote": "s otherwise noted)\nTwelve Months\nEnded December 31,\nThree Months Ended\nMarch 31,\n2019\n2025\n2025\n2026\nComponents of Operating Costs\nFrom ExxonMobil\u2019s Consolidated Statement of Income\n(U.S. GAAP)\nProduction and manufacturing expenses\n36.8\n42.4\n10.1\n10.7\nSelling, general and administrative expenses\n11.4\n11.1\n2.5\n2.7\nDepreciation and depletion (includes impairments)\n19.0\n26.0\n5.7\n6.8\nExploration expenses, including dry holes\n1.3\n1.0\n0.1\n0.1\nNon-service pension and postretirement benefit expense\n1.2\n0.4\n0.1\n0.1\nSubtotal\n69.7\n81.0\n18.5\n20.3\nExxonMobil\u2019s share of equity company expenses (Non-GAAP)\n9.1\n10.6\n2.6\n2.3\nTotal Adjusted Operating Costs \n(Non-GAAP)\n78.8\n91.6\n21.1\n22.6\nTotal Adjusted Operating Costs \n(Non-GAAP)\n78.8\n91.6\n21.1\n22.6\nLess:\nDepreciation and depletion (includes impairments)\n19.0\n26.0\n5.7\n6.8\nNon-service pension and postretirement benefit expense\n1.2\n0.4\n0.1\n0.1\nOther adjustments (includes equity company depreciation \nand depletion)\n3.6\n6.2\n1.3\n1.3\nTotal Cash Operating Expenses (Cash Opex)\n(Non-GAAP)\n55.0\n59.0\n14.1\n14.5\nEnergy and production taxes (Non-GAAP)\n11.0\n14.9\n3.9\n3.7\nTotal Cash Operating Expenses (Cash Opex) excluding Energy \nand Production Taxes\n(Non-GAAP)\n44.0\n44.1\n10.2\n10.8\nChange\nvs \n2019\nChange \nvs \n2025\nEstimated \nCumulative vs \n2019\nTotal Cash Operating Expenses (Cash Opex) excluding Energy \nand Production Taxes\n(Non-GAAP)\n0.1\n0.6\nMarket\n+4.9\n+0.5\nActivity / Other\n+10.3\n+0.6\nStructural Cost Savings\n-15.1\n-0.6\n-15.6\n20\nTable of Contents\nREVIEW OF\nFIR",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.86).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.8565337657928467,
+      "scores": {
+        "p_entail": 0.7943832874298096,
+        "p_contradict": 0.8565337657928467
+      },
+      "passages": [
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.6279,
+          "p_neutral": 0.0671,
+          "p_contradict": 0.305,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0073,
+          "p_neutral": 0.9807,
+          "p_contradict": 0.012,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0096,
+          "p_neutral": 0.9893,
+          "p_contradict": 0.001,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "3e7d3140-d270-48f6-8cfe-750ca7b7ad1a",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.1397,
+          "p_neutral": 0.0038,
+          "p_contradict": 0.8565,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.7944,
+          "p_neutral": 0.0179,
+          "p_contradict": 0.1878,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.9849427199951606
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2023-12-31-past_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.00, best contradiction 0.00).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.9996984185418114,
+      "scores": {
+        "p_entail": 0.0002822427195496857,
+        "p_contradict": 0.0003015814581885934
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "2109c8ff-a278-4c11-b49e-2f42ace775f8",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "08eb286f-d9e9-40f3-b7fd-4f592e1a7777",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8117cf9c-5ead-4656-b638-d105d5875a82",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "38e0680e-da4b-4502-bbbf-4137989035b2",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 3.58463940799993
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2024-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "028e7a72-6613-44e5-a68b-1d3b9ed07b41",
+      "quote": "any revenues from sales to ExxonMobil consolidated companies was \n10\npercent, \n9\npercent, and \n9\npercent in 2025, 2024, and 2023, respectively.\nThe Corporation\u2019s ownership in these ventures is in the form of shares in corporate joint ventures as well as interests in partnerships. Differences between the Company\u2019s carrying value of an equity investment and its underlying equity in the net assets of the affiliate are assigned, to the extent practicable, to specific assets and liabilities based on the Company\u2019s analysis of the factors giving rise to the difference. The amortization of this difference, as appropriate, is included in \u201cIncome from equity affiliates\u201d on the Consolidated Statement of Income.\nEquity Company\nFinancial Summary\n(millions of dollars)\n2025\n2024\n2023\nTotal\nExxonMobil\nShare\nTotal\nExxonMobil Share\nTotal\nExxonMobil\nShare\nTotal revenues\n111,193\n34,309\n117,036\n35,532\n132,783\n40,682\nIncome before income taxes\n26,493\n7,106\n33,357\n9,304\n35,999\n10,078\nIncome taxes\n8,174\n2,054\n11,434\n3,209\n11,404\n3,085\nIncome from equity affiliates\n18,319\n5,052\n21,923\n6,095\n24,595\n6,993\nCurrent assets\n46,577\n16,738\n50,779\n18,286\n53,081\n18,713\nLong-term assets\n138,809\n37,398\n145,671\n39,092\n150,198\n40,986\nTotal assets\n185,386\n54,136\n196,450\n57,378\n203,279\n59,699\nCurrent liabilities\n28,135\n8,947\n26,786\n8,699\n30,721\n9,652\nLong-term liabilities\n47,301\n14,361\n55,218\n16,484\n57,237\n17,059\nNet assets\n109,950\n30,828\n114,446\n32,195\n115,321\n32,988\n95 \nTable of Contents\nFinancial Table of Content",
+      "explanation": "A passage supports the claim (verifier confidence 0.99).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.9949682354927063,
+      "scores": {
+        "p_entail": 0.9949682354927063,
+        "p_contradict": 0.2146371454000473
+      },
+      "passages": [
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0002,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "028e7a72-6613-44e5-a68b-1d3b9ed07b41",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.995,
+          "p_neutral": 0.0001,
+          "p_contradict": 0.0049,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "2109c8ff-a278-4c11-b49e-2f42ace775f8",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.7251,
+          "p_neutral": 0.0603,
+          "p_contradict": 0.2146,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "39d3fe1b-0685-40b4-a501-e8b5fb5501dc",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9996,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.470004239003174
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-comparison_decreased",
+      "predicted": "contradicted",
+      "chunk_id": "08eb286f-d9e9-40f3-b7fd-4f592e1a7777",
+      "quote": "37,801\nCorporate and Financing income (loss)\n(\n1,791\n)\nNet income (loss) attributable to ExxonMobil\n36,010\n(1)\nOperating expenses, excl. depreciation and depletion includes the following GAAP line items, as reflected on the Income Statement: Production and manufacturing expenses; Selling, general and administrative expenses; Exploration expenses, including dry holes; and Non-service pension and postretirement benefit expense.\n(2)\nPrimarily Corporate and Financing Interest revenue of $\n1,628\nmillion.\nDue to rounding, numbers presented may not add up precisely to the totals indicated.\n83 \nTable of Contents\nFinancial Table of Contents\nNOTES TO CONSOLIDATED FINANCIAL STATEMENTS\nRevenue from Contracts with Customers\nSales and other operating revenue include both revenue within the scope of ASC 606 and outside the scope of ASC 606. Revenue outside the scope of ASC 606 primarily relates to physically settled commodity contracts accounted for as derivatives. Contractual terms, credit quality, and type of customer are generally similar between contracts within the scope of ASC 606 and those outside it.\nSales and other operating revenue\n(millions of dollars)\n2025\n2024\n2023\nRevenue from contracts with customers\n226,909\n245,143\n256,455\nRevenue outside the scope of ASC 606\n96,996\n94,104\n78,242\nTotal\n323,905\n339,247\n334,697\nGeographic\nSales and other operating revenue\n(millions of dollars)\n2025\n2024\n2023\nUnited States\n137,639\n138,657\n127,374\nNon-U.S.\n186,266\n200,590\n207,323\nTotal\n323,905\n3",
+      "explanation": "A passage contradicts the claim (verifier confidence 0.78).",
+      "cites_gold": false,
+      "backend": "nli",
+      "confidence": 0.7824491858482361,
+      "scores": {
+        "p_entail": 0.2395038604736328,
+        "p_contradict": 0.7824491858482361
+      },
+      "passages": [
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.1791,
+          "p_neutral": 0.668,
+          "p_contradict": 0.1529,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f643c168-ae0e-49bc-b553-1643cf1bc0a7",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "2109c8ff-a278-4c11-b49e-2f42ace775f8",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.2395,
+          "p_neutral": 0.2289,
+          "p_contradict": 0.5316,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "9f6704f2-5dab-4201-a05c-2b5773dad16f",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0003,
+          "p_neutral": 0.9994,
+          "p_contradict": 0.0003,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "08eb286f-d9e9-40f3-b7fd-4f592e1a7777",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.2161,
+          "p_neutral": 0.0015,
+          "p_contradict": 0.7824,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 3.2538077990029706
+    },
+    {
+      "claim_id": "xbrl-XOM-Revenues-2025-12-31-future_period",
+      "predicted": "insufficient_evidence",
+      "chunk_id": null,
+      "quote": "",
+      "explanation": "None of the retrieved passages clearly supports or refutes the claim (best support 0.45, best contradiction 0.25).",
+      "cites_gold": null,
+      "backend": "nli",
+      "confidence": 0.5465584993362427,
+      "scores": {
+        "p_entail": 0.4534415006637573,
+        "p_contradict": 0.25146928429603577
+      },
+      "passages": [
+        {
+          "chunk_id": "6a19727e-fe33-48e2-adf2-70336c9854ce",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.0193,
+          "p_neutral": 0.9622,
+          "p_contradict": 0.0185,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "825c3dd5-7e47-4f5f-b14d-b23ac7721710",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.2135,
+          "p_neutral": 0.5526,
+          "p_contradict": 0.2339,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "8f6c6361-20b2-4b3e-bd8c-996b6fce3c68",
+          "form": "10-Q",
+          "period_end": "2026-06-30",
+          "p_entail": 0.4534,
+          "p_neutral": 0.2951,
+          "p_contradict": 0.2515,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0004,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0001,
+          "is_relevant": null
+        },
+        {
+          "chunk_id": "29f94a56-5036-4f90-83f6-3f0caeaec092",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0001,
+          "p_neutral": 0.9995,
+          "p_contradict": 0.0004,
+          "is_relevant": null
+        }
+      ],
+      "latency_s": 5.374824559999979
+    },
+    {
+      "claim_id": "xbrl-XOM-StockholdersEquity-2025-12-31-comparison_increased",
+      "predicted": "supported",
+      "chunk_id": "06912338-0d65-491a-ad41-b84d0c0a535e",
+      "quote": "ed\nAccumulated \nOther \nComprehensive \nIncome\nCommon \nStock Held \nin Treasury\nExxonMobil \nShare of \nEquity\nNon-\ncontrolling \nInterests\nTotal \nEquity\nBalance as of December 31, 2024\n46,238\n470,903\n(\n14,619\n)\n(\n238,817\n)\n263,705\n6,901\n270,606\nAmortization of stock-based awards\n194\n\u2014\n\u2014\n\u2014\n194\n\u2014\n194\nOther\n(\n6\n)\n9\n\u2014\n\u2014\n3\n(\n4\n)\n(\n1\n)\nNet income (loss) for the period\n\u2014\n7,713\n\u2014\n\u2014\n7,713\n320\n8,033\nDividends - common shares\n\u2014\n(\n4,335\n)\n\u2014\n\u2014\n(\n4,335\n)\n(\n141\n)\n(\n4,476\n)\nOther comprehensive income (loss)\n\u2014\n\u2014\n281\n\u2014\n281\n10\n291\nShare repurchases, at cost\n\u2014\n\u2014\n\u2014\n(\n4,852\n)\n(\n4,852\n)\n\u2014\n(\n4,852\n)\nDispositions\n\u2014\n\u2014\n\u2014\n11\n11\n\u2014\n11\nBalance as of March 31, 2025\n46,426\n474,290\n(\n14,338\n)\n(\n243,658\n)\n262,720\n7,086\n269,806\nBalance as of December 31, 2025\n46,150\n482,494\n(\n10,863\n)\n(\n258,395\n)\n259,386\n7,240\n266,626\nAmortization of stock-based awards\n304\n\u2014\n\u2014\n\u2014\n304\n\u2014\n304\nOther\n(\n28\n)\n1\n\u2014\n\u2014\n(\n27\n)\n(\n637\n)\n(\n664\n)\nNet income (loss) for the period\n\u2014\n4,183\n\u2014\n\u2014\n4,183\n289\n4,472\nDividends - common shares\n\u2014\n(\n4,334\n)\n\u2014\n\u2014\n(\n4,334\n)\n(\n182\n)\n(\n4,516\n)\nOther comprehensive income (loss)\n\u2014\n\u2014\n(\n235\n)\n\u2014\n(\n235\n)\n(\n95\n)\n(\n330\n)\nShare repurchases, at cost\n\u2014\n\u2014\n\u2014\n(\n4,917\n)\n(\n4,917\n)\n\u2014\n(\n4,917\n)\nDispositions\n\u2014\n\u2014\n\u2014\n21\n21\n\u2014\n21\nBalance as of March 31, 2026\n46,426\n482,344\n(\n11,098\n)\n(\n263,291\n)\n254,381\n6,615\n260,996\nThree Months Ended March 31, 2026\nThree Months Ended March 31, 2025\nCommon Stock Share Activity\n(millions of shares)\nIssued\nHeld in \nTreasury\nOutstanding\nIssued\nHeld in \nTreasury\nOutstanding\nBalance as of December 31\n8,019\n(\n3,8",
+      "explanation": "A passage supports the claim (verifier confidence 0.98).",
+      "cites_gold": true,
+      "backend": "nli",
+      "confidence": 0.9769238829612732,
+      "scores": {
+        "p_entail": 0.9769238829612732,
+        "p_contradict": 0.022906355559825897
+      },
+      "passages": [
+        {
+          "chunk_id": "4a26a121-c077-4987-8dd2-2688fef0dcd3",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "06912338-0d65-491a-ad41-b84d0c0a535e",
+          "form": "10-Q",
+          "period_end": "2026-03-31",
+          "p_entail": 0.9769,
+          "p_neutral": 0.0002,
+          "p_contradict": 0.0229,
+          "is_relevant": true
+        },
+        {
+          "chunk_id": "678ce032-5bb5-45cb-8720-20b2caca431a",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "f831c8f9-25a9-4fa1-ab6a-1637c975fa6c",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0002,
+          "p_neutral": 0.9997,
+          "p_contradict": 0.0001,
+          "is_relevant": false
+        },
+        {
+          "chunk_id": "5e1771f3-61f5-40f9-8ec5-f703bb455d4b",
+          "form": "10-K",
+          "period_end": "2025-12-31",
+          "p_entail": 0.0027,
+          "p_neutral": 0.9968,
+          "p_contradict": 0.0005,
+          "is_relevant": false
+        }
+      ],
+      "latency_s": 5.11739616500563
+    }
+  ]
+}
